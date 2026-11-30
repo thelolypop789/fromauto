@@ -19,7 +19,8 @@
    **ระลอกแรก (เจ้าของสั่ง 30 พ.ย. "กระจาย ๆ กันไป" เปิดเมื่อครบ 100 ข้อ):** 4 กลุ่มอาชีพต่างกัน
    ✅ ช่างก่อสร้างและโยธา `B3-V-CONS` 100 ข้อ (migration `20261130150000_prep_vec_cons_major.sql`, `scripts/prep/vec_cons_bank_2026_12.py`)
    ✅ เกษตรศาสตร์ `B3-V-AGRI` 100 ข้อ (`20261130160000_prep_vec_agri_major.sql`, `vec_agri_bank_2026_12.py`)
-   ⏳ การตลาด · การโรงแรม — ทำแบบเดียวกัน: migration topic+subtopics (sort 116+, track 'vec') แล้วนำเข้า 100 ข้อพร้อมกัน
+   ✅ การตลาด `B3-V-MKT` 100 ข้อ (`20261130170000_prep_vec_mkt_major.sql`, `vec_mkt_bank_2026_12.py`)
+   ⏳ การโรงแรม — ทำแบบเดียวกัน: migration topic+subtopics (sort 116+, track 'vec') แล้วนำเข้า 100 ข้อพร้อมกัน
 
 ## เป้าและวิธีจัดคิว
 - วิชาเอก: ~300 ข้อ/เอก แบ่งตามสัดส่วนหมวดย่อยใน `docs/prep-major-blueprint.md` (เป้าหมวด ≈ 3 × น้ำหนัก) — เติมเฉพาะหมวดที่ขาด

@@ -31,7 +31,8 @@ FILES = {"bank-scenario-2026.json": "claude-scenario-2026-11", "bank-news-2026.j
          "bank-major-math-2026-11.json": "claude-major-2026-11",
          # แผนพัฒนาคลังข้อสอบ ธ.ค. 2569 (ระยะ 1): ถอนทั้งชุดได้ด้วย where ref = 'claude-bank-2026-12'
          "bank-a1-read-2026-12.json": "claude-bank-2026-12",
-         "bank-vec-cons-2026-12.json": "claude-bank-2026-12"}
+         "bank-vec-cons-2026-12.json": "claude-bank-2026-12",
+         "bank-vec-agri-2026-12.json": "claude-bank-2026-12"}
 picked = sys.argv[1:] or ["bank-scenario-2026.json", "bank-news-2026.json"]
 rows = []
 for name, tag in ((n, FILES[n]) for n in picked):

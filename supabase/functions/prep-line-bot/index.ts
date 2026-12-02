@@ -19,7 +19,7 @@ import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import {
   APP_ADMIN_TEXT, approveAllReply, isApproveAllKeyword, APP_DAILY_LIMIT, APP_LIMIT_TEXT, DEFAULT_TEXT, ANNOUNCED_PROMOS, FALLBACK_PRICES, PRESETS, SLIP_TEXT, WELCOME_TEXT, aiMessages,
-  appSystemPrompt, cleanReply, commandReply, decideReply, isPendingKeyword, pendingMessages, type TopicCount, matchPreset, parseCommand, parsePostback, planBurst,
+  answerDuringHandoff, appSystemPrompt, cleanReply, commandReply, decideReply, isPendingKeyword, pendingMessages, type TopicCount, matchPreset, parseCommand, parsePostback, planBurst,
   signatureOk, summaryPrompt, systemPrompt,
   type AppContext, type DayData, type Pending, type Price, type PromoStatus, type Turn,
 } from "./logic.ts";
@@ -176,7 +176,16 @@ async function answerBurst(user: string, id: number) {
   const userTurns = plan.said.map(t => ({ role: "user" as const, content: t }));
 
   const session = await loadSession(user);
-  if (session.handoff) { await saveSession(user, userTurns, false); return; } // an admin has this chat: log only
+  if (session.handoff) {   // an admin has this chat: log only — except pure-info presets (ลิงก์แอป/ราคา)
+    if (plan.type === "preset" && answerDuringHandoff(plan)) {
+      const out = PRESETS.find(p => p.id === plan.id)!.text(await prices(), await promos());
+      await reply(rows[rows.length - 1].reply_token, out);   // no markRead: the admin still sees the chat as unread
+      await saveSession(user, [...userTurns, { role: "assistant", content: out, src: `preset:${plan.id}` }], false); // false keeps handoff_until
+      return;
+    }
+    await saveSession(user, userTurns, false);
+    return;
+  }
 
   let out: string, src: string;
   if (plan.type === "slip") { out = SLIP_TEXT; src = "slip"; }

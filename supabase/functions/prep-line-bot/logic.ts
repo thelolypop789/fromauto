@@ -241,7 +241,8 @@ export const PRESETS: Preset[] = [
   { id: "login", keywords: ["ล็อกอิน", "เข้าไม่ได้", "login", "เข้าระบบ", "google"], text: () => LOGIN_TEXT },
   { id: "summary", keywords: ["สรุป", "แฟลชการ์ด", "แผนผัง", "ชีท"], text: () => SUMMARY_TEXT },
   { id: "mock", keywords: ["สอบจำลอง", "mock", "จับเวลา"], text: () => MOCK_TEXT },
-  { id: "install", keywords: ["แอป", "แอพ", "โหลดแอป", "โหลดแอพ", "ดาวน์โหลด", "ติดตั้ง", "app", "appstore", "playstore"], text: () => INSTALL_TEXT },
+  { id: "install", keywords: ["แอป", "แอพ", "แอบ", "โหลดแอป", "โหลดแอพ", "โหลดแอบ", "ดาวน์โหลด",
+    "ลิงก์โหลด", "ลิ้งโหลด", "ลิงค์โหลด", "ลิงก์แอป", "ลิ้งแอป", "ลิงค์แอป", "ลิ้งโหลดแอป", "ลิ้งโหลดแอบ", "ลิงก์โหลดแอป", "ลิงค์โหลดแอป", "ติดตั้ง", "app", "appstore", "playstore"], text: () => INSTALL_TEXT },
   { id: "group", keywords: ["ซื้อกลุ่ม", "ซื้อคู่", "กลุ่ม", "ซื้อหลายคน", "ซื้อเป็นกลุ่ม"], text: () => GROUP_TEXT },
   { id: "admin", keywords: ["แอดมิน", "ติดต่อ", "สอบถาม", "ปัญหา"], text: () => ADMIN_TEXT },
 ];
@@ -253,7 +254,7 @@ export function normalize(s: string): string {
 }
 
 export function matchPreset(message: string): Preset | null {
-  const m = normalize(message);
+  const m = normalize(message).replace(/^(รบกวน)?ขอ(?=.)/u, ""); // "ขอลิ้งโหลดแอบครับ" = "ลิ้งโหลดแอบ"
   if (!m) return null;
   return PRESETS.find(p => p.keywords.some(k => normalize(k) === m)) ?? null;
 }
@@ -441,6 +442,10 @@ export function planBurst(rows: Pending[]): BurstPlan {
     + (media ? "\n(ลูกค้าส่งรูปหรือไฟล์มาด้วย ถ้าน่าจะเป็นสลิป ให้แนบในหน้าซื้อเท่านั้น)" : "");
   return { type: "ai", said, question };
 }
+
+// ระหว่างรอแอดมิน (handoff) บอทเงียบ ยกเว้นพรีเซตข้อมูลล้วนที่ตอบได้แน่นอน — ตอบแล้วยังคง handoff ไว้
+export const HANDOFF_PRESETS = ["install", "price"];
+export const answerDuringHandoff = (plan: BurstPlan) => plan.type === "preset" && HANDOFF_PRESETS.includes(plan.id);
 
 // ---------- เจ้าของร้าน: ปุ่มอนุมัติ + คำสั่ง (prep-ops, docs/ops-agents.md) ----------
 // ปุ่มมาจาก confirmMessage ใน prep-ops/logic.ts (data = ops:<token>:y|n)

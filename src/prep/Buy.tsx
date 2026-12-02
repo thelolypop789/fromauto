@@ -82,6 +82,7 @@ export default function Buy({ me, email, onChanged }: { me: Me; email: string; o
       <ul className="pp-perks">
         <li><IconCheck />สร้างชุดใหม่ได้ไม่จำกัดในหมวดของแพ็ก (ชุดละสูงสุด 200 ข้อ)</li>
         <li><IconCheck />ดึงข้อใหม่จากคลังทั้งหมด พร้อมเฉลยและคำอธิบายทุกข้อ</li>
+        <li><IconCheck />ใช้บนเว็บแอป เปิดในเบราว์เซอร์ได้เลย เพิ่มไอคอนไว้หน้าจอได้ ไม่ต้องโหลดจาก Store · ทำข้อสอบในแอปแล้วตรวจเฉลยอัตโนมัติ ไม่ใช่ไฟล์/PDF</li>
         <li><IconCheck /><span>{lifeOpen
           ? <>เลือกได้ทั้ง <b>รายรอบ</b>{SHOP.roundText ? ` (${SHOP.roundText})` : ""} หรือ <b>ซื้อขาด</b> ใช้ได้ตลอด</>
           : <><b>รายปี</b> ใช้ได้ 12 เดือน หรือ <b>รายรอบ</b>{SHOP.roundText ? ` (${SHOP.roundText})` : ""}</>} · ซื้อซ้ำจะต่อเวลาจากวันหมดอายุเดิม</span></li>

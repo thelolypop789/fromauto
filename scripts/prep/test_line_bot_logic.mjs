@@ -107,5 +107,7 @@ t('lifetime: price text says the last day, then drops lifetime', L.priceText([],
 const after16 = [{ package: 'ALL', term: 'year', amount: 219 }, { package: 'ALL', term: 'round', amount: 129 }, { package: 'B', term: 'year', amount: 169 }, { package: 'B', term: 'round', amount: 99 }];
 t('new prices from 16 Nov: yearly + 3 months, no ภาค ก', L.priceText(after16, AFTER).includes('รายปี 12 เดือน 219 บาท') && L.priceText(after16, AFTER).includes('รายรอบ 3 เดือน 129 บาท') && L.priceText(after16, AFTER).includes('รายปี 169 บาท · 3 เดือน 99 บาท') && !L.priceText(after16, AFTER).includes('ภาค ก\n•') && !L.priceText(after16, AFTER).includes('📘'));
 t('before 16 Nov: announces the new yearly price, no ภาค ก pack', L.priceText([], BEFORE).includes('รายปี 219 บาท') && !L.priceText([], BEFORE).includes('📘'));
+t('install: ขอลิ้งโหลดแอบครับ / แอบ / ลิงก์โหลด → install', id('ขอลิ้งโหลดแอบครับ') === 'install' && id('แอบ') === 'install' && id('ลิงก์โหลด') === 'install' && id('ขอราคาครับ') === 'price' && id('ขอบคุณครับ') === null);
+t('handoff: install/price answered, others silent', L.answerDuringHandoff(L.planBurst([T('ขอลิ้งโหลดแอบครับ')])) && L.answerDuringHandoff(L.planBurst([T('ราคา')])) && !L.answerDuringHandoff(L.planBurst([T('ซื้อ')])) && !L.answerDuringHandoff(L.planBurst([T('แอดมิน')])) && !L.answerDuringHandoff(L.planBurst([T('แอป'), M])));
 console.log(bad ? `${bad}/${n} FAILED` : `all ${n} passed`);
 process.exit(bad ? 1 : 0);

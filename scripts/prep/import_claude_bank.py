@@ -37,7 +37,8 @@ FILES = {"bank-scenario-2026.json": "claude-scenario-2026-11", "bank-news-2026.j
          "bank-vec-hotel-2026-12.json": "claude-bank-2026-12",
          "bank-vec-eln-2026-12.json": "claude-bank-2026-12",
          # นโยบายอาชีวศึกษา 2570 — นำเข้าเป็น review (แก้ 'approved' ใน SQL ที่สร้าง) ให้เจ้าของตรวจในคิวก่อน
-         "bank-vec-policy2570-2026-12.json": "claude-bank-2026-12"}
+         "bank-vec-policy2570-2026-12.json": "claude-bank-2026-12",
+         "bank-vec-policy2570-deep-2026-12.json": "claude-bank-2026-12"}
 picked = sys.argv[1:] or ["bank-scenario-2026.json", "bank-news-2026.json"]
 rows = []
 for name, tag in ((n, FILES[n]) for n in picked):

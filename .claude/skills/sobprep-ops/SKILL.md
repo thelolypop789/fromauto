@@ -19,8 +19,10 @@ description: SOBPREP back-office agent run by the Claude Code scheduled task "SO
 
 - **อนุมัติ/ปฏิเสธสลิปไม่ใช่งานของ Claude** — prep-ops + ปุ่มของเจ้าของเท่านั้น ห้ามแก้ `prep.orders.status`
 - เรื่องที่ "น่าสงสัย" ต้อง `ops.py ask` แล้วหยุดรอ (ปุ่มจะปลุก job `action` ใหม่) — ได้แก่:
-  เปลี่ยนเฉลย (`answer`), ซ่อนข้อเพราะกำกวม (`hide`), ข้อเสนอแนะลูกค้าที่จะทำ (`feedback`), แก้บอท LINE (`bot`),
+  ข้อเสนอแนะลูกค้าที่จะทำ (`feedback`), แก้บอท LINE (`bot`),
   ส่งข้อความหาลูกค้าหลายคน/แจ้งเตือนในแอป/broadcast (`broadcast`), merge+migration+deploy (`deploy`), เนื้อหาใหม่ขึ้นแอป (`content`)
+- **ข้อสอบที่ต้องให้เจ้าของตัดสิน (เปลี่ยนเฉลย, ซ่อนเพราะกำกวม, ไม่แน่ใจ) ไม่ส่ง LINE แล้ว** — ส่งเข้า "ข้อสอบรอตรวจ" ในหน้าแอดมินตาม §3.2
+  (เจ้าของสั่ง 3 ธ.ค. 69) ห้ามใช้ `ops.py ask answer|hide` อีก
 - ทำเองได้ไม่ต้องถาม: อ่าน/วิเคราะห์ DB, ซ่อนข้อที่เสียชัดเจน (บทอ่านหาย, ตัวเลือกซ้ำ/ว่าง, OCR เพี้ยนจนอ่านไม่ได้),
   แก้คำผิดในคำอธิบาย (ไม่เปลี่ยนความหมาย), เขียนเนื้อหาใหม่เข้า DB เป็น `status='review'`, เปิด branch + PR
 - แก้โค้ด: branch `ops/<วันที่>-<เรื่อง>` จาก `main`, รัน `npm run build` + เทสต์ `node scripts/prep/test_*_logic.mjs` ที่เกี่ยวข้อง, เปิด PR
@@ -37,7 +39,7 @@ description: SOBPREP back-office agent run by the Claude Code scheduled task "SO
 3. funnel: visit → buy_view (`prep.events`) → ส่งสลิป (`prep.orders.created_at`) → approved
 4. `?src=` ที่ได้ผู้ใช้/ยอดมากสุด 3 อันดับ (ดูวิธีนับใน `AdminOverview.tsx` / migration `prep_pay_funnel`)
 5. ตรวจสลิปอัตโนมัติเมื่อวาน: อนุมัติเอง N (`auto_approved`), ส่งให้เจ้าของ N, ยังค้าง N + รายการ #id ที่อนุมัติเอง
-6. ข่าวรอบ 06:30 (job news ล่าสุด .result + `prep.news_items` ใหม่ ข่าวละ 1 บรรทัดพร้อมลิงก์) · ผลตรวจข้อสอบเมื่อคืน (owner_commands kind job body quality ล่าสุด .result) + รายงานข้อสอบเมื่อวาน (job reports: ปิด/แก้/ซ่อน/รออนุมัติ) + เรื่องที่ยังรออนุมัติ (`ops_actions` pending)
+6. ข่าวรอบ 06:30 (job news ล่าสุด .result + `prep.news_items` ใหม่ ข่าวละ 1 บรรทัดพร้อมลิงก์) · ผลตรวจข้อสอบเมื่อคืน (owner_commands kind job body quality ล่าสุด .result) + ยอดข้อรอตรวจจากเอเจนต์ (§3.2 ข้อ 4) + รายงานข้อสอบเมื่อวาน (job reports: ปิด/แก้/ซ่อน/รออนุมัติ) + เรื่องที่ยังรออนุมัติ (`ops_actions` pending)
 7. ข้อเสนอแนะลูกค้า: `prep.feedback` ใหม่, `prep.chat_summaries` ของเมื่อวาน, `prep.reports` open — รวมเรื่องซ้ำ,
    เลือก ≤ 5 เรื่องที่คุ้มสุด → แต่ละเรื่อง `ops.py ask feedback <id> "<สิ่งที่จะทำ ≤ 60 ตัว>" '<detail: แผน, ไฟล์, แรงที่ใช้ S/M/L>'`
    คำถามที่บอทตอบไม่ได้/ผิดจากสรุปแชท → `ops.py ask bot ...` พร้อมร่างพรีเซต/ข้อเท็จจริง (ใน detail)
@@ -60,8 +62,8 @@ description: SOBPREP back-office agent run by the Claude Code scheduled task "SO
    on conflict (question_id) do update set n_at = excluded.n_at, checked_at = now(), checked_by = null` (ข้อจะหายจาก
    "เฉลยน่าสงสัย" ในหน้าแอดมินจนมีคนตอบเพิ่ม 50%); report ที่เกี่ยวข้อง → rejected
 4. broken (เสียชัดเจน) → ซ่อนเอง (`prep.questions.status='hidden'`) + ปิด report; typo ในคำอธิบาย (ไม่เปลี่ยนความหมาย) → แก้เอง
-5. key_wrong / ambiguous → `ops.py ask answer|hide <qid> "<ข้อ #id: เสนออะไร>" '{"qid":..,"from":..,"to":..,"why":..,"explanation":..}'`
-   **ไม่เกิน 10 ปุ่มต่อคืน** (เรียงจากมั่นใจสุด) ที่เหลือไม่ต้องบันทึก item_checks ให้คืนถัดไปหยิบใหม่
+5. key_wrong / ambiguous → ส่งเข้า "ข้อสอบรอตรวจ" ตาม §3.2 (ไม่ส่ง LINE) ไม่เกิน 30 ข้อต่อคืน เรียงจากมั่นใจสุด
+   ที่เหลือไม่ต้องบันทึก item_checks ให้คืนถัดไปหยิบใหม่
    การเปลี่ยนเฉลยต้องมีคำอธิบายใหม่เสมอ (SQL guard `explanation_required`)
    ใช้ข้อเท็จจริงจาก `content/summaries/*.ts` เท่านั้นสำหรับกฎหมาย/วิชาครู; ไม่แน่ใจ = ambiguous ไม่เดา
 6. ปิดงานด้วย `done ... --quiet` (ถ้ามาจากคำสั่ง "สั่ง:" ไม่ต้อง quiet) — result =
@@ -78,14 +80,34 @@ description: SOBPREP back-office agent run by the Claude Code scheduled task "SO
 - **พิมพ์ผิด/จัดรูปแบบ ที่ไม่เปลี่ยนคำตอบหรือความหมาย** → แก้เอง (stem/choices/explanation) + `content_hash = prep.content_hash(stem, choices)`
   + ปิดรายงานเป็น `fixed` พร้อมข้อความว่าแก้อะไร
 - **ข้อเสียชัดเจน** (บทอ่าน/รูปหาย, ตัวเลือกซ้ำ/ว่าง) → ซ่อนเอง + ปิดรายงานเป็น `fixed` พร้อมข้อความ
-- **เฉลยผิด / มีคำตอบได้หลายข้อ / ต้องใช้ความรู้เฉพาะที่ไม่แน่ใจ** → ไม่แตะคำถาม ไม่ปิดรายงาน → `ops.py ask answer|hide <qid> ...`
-  (detail ต้องมี fix ครบ: answer + explanation ใหม่ และ message ถึงผู้รายงาน — ตอนเจ้าของกด ✅ job action จะแก้ข้อ + ปิดรายงานด้วยข้อความนั้น)
+- **เฉลยผิด / มีคำตอบได้หลายข้อ / ต้องใช้ความรู้เฉพาะที่ไม่แน่ใจ** → ไม่แก้คำถาม ไม่ปิดรายงาน → ส่งเข้า "ข้อสอบรอตรวจ" ตาม §3.2
+  (ข้อที่มีรายงานเปิดอยู่ขึ้นในคิวรอตรวจอยู่แล้ว ไม่ต้องเปลี่ยน status)
 ทุกข้อที่ตัดสิน บันทึก `insert into prep.report_reviews (question_id, verdict, confidence, analysis, fix, user_message, report_ids, model, status)`
 (verdict ok|fix|hide|human, model 'claude-ops', status 'applied' เมื่อทำเอง / 'pending' เมื่อส่งให้เจ้าของ) เพื่อให้หน้าแอดมินเห็นประวัติ
 **รูปแบบ `fix` (หน้าแอดมินอ่านตรงนี้ ผิดรูปแบบ = หน้าพัง):** `{"stem": "<ข้อความ>", "choices": ["ก","ข","ค","ง"], "answer": 0-3, "explanation": "<ข้อความ>"}`
 ใส่เฉพาะช่องที่เปลี่ยน แต่ `choices` ต้องเป็น array ครบ 4 ตัวเลือกเสมอ (แก้ตัวเดียวก็ส่งครบ 4) ห้ามเป็น `{"3": "..."}`;
 `explanation` เป็นข้อความเท่านั้น ห้ามเป็น `{"from":..,"to":..}`; ไม่มีอะไรแก้ = `null`
 ปิดงานด้วย `done ... --quiet` — result = "รายงาน N ข้อ · ปิด(เฉลยถูก) N · แก้ N · ซ่อน N · รออนุมัติ N" (สรุปเช้าจะรวมให้)
+
+## 3.2 ส่งข้อสอบเข้า "ข้อสอบรอตรวจ" (แทนปุ่ม LINE — เจ้าของสั่ง 3 ธ.ค. 69)
+
+หน้าแอดมิน → ข้อสอบ → **ข้อสอบรอตรวจ** (`prep_admin_review_queue`) แสดงข้อที่ `status='review'` หรือมีรายงานเปิดอยู่
+พร้อมกล่องคำตัดสินจาก `prep.ai_reviews` และปุ่ม "ใช้ข้อแก้" → เจ้าของแก้/อนุมัติ/ซ่อนเองในหน้านั้น (ไม่ปลุก job action)
+1. บันทึกข้อเสนอ (ทับคำตัดสินเดิมของข้อนั้น):
+   `insert into prep.ai_reviews (question_id, verdict, answer, confidence, issue, fix, detail, model, reviewed_at)
+    values (<qid>, 'fix'|'hide', <เฉลยที่เสนอ 0-3 หรือ null>, 'high'|'medium'|'low', '<เหตุผลภาษาไทย ≤ 400 ตัว + ที่มา>',
+            <fix ตามรูปแบบ §3.1 หรือ null>, '{"by":"claude-ops","job":"quality|reports"}', 'claude-ops', now())
+    on conflict (question_id) do update set verdict=excluded.verdict, answer=excluded.answer, confidence=excluded.confidence,
+      issue=excluded.issue, fix=excluded.fix, detail=excluded.detail, model=excluded.model, reviewed_at=excluded.reviewed_at`
+   verdict `fix` = เสนอแก้ (เปลี่ยนเฉลยต้องมี explanation ใหม่ใน fix เสมอ) · `hide` = เสนอซ่อน (กำกวม/ไม่แน่ใจ)
+2. ข้อที่**ไม่มี**รายงานเปิดอยู่ (มาจาก job quality): `update prep.questions set status='review' where id=<qid> and status='approved'`
+   — ข้อจะหายจากผู้ใช้จนกว่าเจ้าของกดอนุมัติ/ซ่อน (กันเฉลยที่น่าจะผิดไม่ให้คนเห็นต่อ)
+3. ข้อที่**มี**รายงานเปิดอยู่ (job reports): ไม่เปลี่ยน status; ใส่ข้อความกลางถึงผู้รายงานไว้ล่วงหน้า
+   `update prep.reports set admin_note='ทีมงานตรวจข้อนี้แล้ว ขอบคุณที่แจ้งค่ะ' where question_id=<qid> and status='open' and admin_note is null`
+   (เมื่อเจ้าของกดอนุมัติในคิว รายงานจะปิดเป็น fixed พร้อมข้อความนี้ — ห้ามเขียนว่า "แก้แล้ว" เพราะเจ้าของอาจไม่แก้)
+   + บันทึก `prep.report_reviews` status 'pending' แบบเดิม
+4. ไม่ส่ง LINE รายข้อ — สรุปเช้า (§2 ข้อ 6) บอกยอด "ข้อรอตรวจจากเอเจนต์" = `select count(*) from prep.ai_reviews r join prep.questions q
+   on q.id=r.question_id where r.model='claude-ops' and (q.status='review' or exists(select 1 from prep.reports x where x.question_id=q.id and x.status='open'))`
 
 ## 4. job `command` ("สั่ง: ..." จากเจ้าของ)
 
@@ -103,7 +125,7 @@ description: SOBPREP back-office agent run by the Claude Code scheduled task "SO
 `ops.py cmd N` ให้ `action` (kind/ref/detail) และ `body` = approved | rejected
 - rejected → ไม่ทำอะไร (ปิด PR ถ้าเป็น deploy) แล้ว `done` สั้นๆ
 - approved:
-  - `answer`/`hide`: แก้ใน DB ตาม detail (เปลี่ยนเฉลยต้องเปลี่ยนคำอธิบายด้วย) + ปิด report เป็น `fixed` ด้วย message ใน detail
+  - `answer`/`hide` (ปุ่มเก่าที่ยังค้างก่อน 3 ธ.ค. เท่านั้น — ข้อใหม่ใช้ §3.2): แก้ใน DB ตาม detail (เปลี่ยนเฉลยต้องเปลี่ยนคำอธิบายด้วย) + ปิด report เป็น `fixed` ด้วย message ใน detail
     + อัปเดต `prep.report_reviews` ที่ pending ของข้อนั้นเป็น applied (ถ้ากด ❌: ปิด report เป็น rejected ด้วยข้อความว่าตรวจแล้วเฉลยเดิมถูก)
   - `feedback`/`bot`: ทำโค้ดบน branch → PR → `ask deploy` (บอท: deploy ผ่าน Management API `POST /v1/projects/<ref>/functions/deploy?slug=…`, verify_jwt false)
   - `broadcast`: ส่งหาบัญชีเจ้าของก่อน 1 ครั้ง (`push`) แล้วจึงส่งจริง

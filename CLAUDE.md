@@ -34,7 +34,7 @@ Browser (React SPA, lazy chunk ต่อแอป)
 - แผนใหม่ร่างด้วย Gem บน Gemini ตาม `docs/lesson-plan-authoring-prompt.md` แล้ว Claude ตรวจ/สร้าง/ขึ้นระบบ (แผนใหม่ published = false)
 - `content/news/*.html` → `python3 scripts/prep/gen_news.py` — หน้าข่าว/บทความ static `/prep/news/` (+ sitemap/RSS ของข่าว, บล็อกข่าวล่าสุดในหน้า landing); เนื้อหาต้องตรวจสอบได้ ห้ามอ้างประกาศที่ยังไม่ออก
 - **แผนการสอนสำเร็จรูป** (`/prep/plans`, `src/prep/plans/`): เนื้อหาพรีเซต `content/lesson-plans/<slug>.json` + รูปแบบ `_formats.json` (PhenoBL / Active Learning / 5E) → `node scripts/prep/lesson_plans/build.mjs --out supabase/migrations/<ts>_prep_lesson_plans_content.sql` (upsert + ใบความรู้ static `public/prep/media/<slug>/` จาก `media.hero/sections/quiz` ในไฟล์แผน ใช้ CSS `content/lesson-plans/media/_style.css`; ภาพ SVG ผ่าน `checkArt`); ดูตัวอย่างฟรี (ข้อ 1–4), โหลด PDF (ภาพ ไม่มีลายน้ำ ชื่อผู้สอนล็อกกับบัญชี) เมื่อมีแพ็กครบทุกภาคหรือซื้อรายแผน (`orders.package='PLAN'`)
-- `scripts/prep/video/` — คลิปสรุปแนวตั้ง (storyboard → Gemini TTS ผ่าน edge function `prep-media` → mp4); วิธีใช้อยู่ใน skill `.claude/skills/prep-summary-clip`
+- `scripts/prep/video/` — วิดีโอแนวตั้ง (storyboard → Gemini TTS/ภาพ ผ่าน edge function `prep-media` → mp4); **สไตล์หลัก = skill `.claude/skills/prep-video`** (`promo.py` การ์ตูนเล่าเรื่อง + จอแอปจริง); สไตล์โน้ตเดิม `note.py` ใช้เมื่อขอเท่านั้น (skill `prep-summary-clip`)
 - `vercel.json` — rewrite `/prep*` → `prep.html`, header ความปลอดภัย, redirect `sobprep.com` → `/prep/welcome/`
 - `.env` (ไม่อยู่ใน repo) — `VITE_SUPABASE_URL`, `VITE_SUPABASE_KEY`, `VITE_SCRIPT_URL`; ตัวเลือก `VITE_GEMINI_API_KEY`, `VITE_PREP_EMAIL_LOGIN=off` (ซ่อนล็อกอินอีเมล, ต้อง redeploy เพราะฝังตอน build)
 

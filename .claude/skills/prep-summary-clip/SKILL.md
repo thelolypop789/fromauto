@@ -1,9 +1,11 @@
 ---
 name: prep-summary-clip
-description: Make a SOBPREP summary video clip (vertical 1080×1920, Thai, AI voice) for one topic of the /prep summaries — storyboard from the topic's summary data, Gemini TTS voice, "SOBPREP note" visual style, mp4 for TikTok / Reels / YouTube Shorts / the app. Use when asked for a คลิปสรุป, a summary/explainer clip, or the next topic's clip.
+description: OLD note style — use only when the user explicitly asks for the cream "SOBPREP note" summary style; every other video request uses the prep-video skill. Make a SOBPREP summary video clip (vertical 1080×1920, Thai, AI voice) for one topic of the /prep summaries — storyboard from the topic's summary data, Gemini TTS voice, "SOBPREP note" visual style, mp4 for TikTok / Reels / YouTube Shorts / the app. Use when asked for a คลิปสรุป, a summary/explainer clip, or the next topic's clip.
 ---
 
-# คลิปสรุป SOBPREP
+# คลิปสรุป SOBPREP (สไตล์โน้ตเดิม)
+
+> ตั้งแต่ 4 ธ.ค. 69 สไตล์หลักของวิดีโอคือ skill `prep-video` (การ์ตูนเล่าเรื่อง) — ใช้ไฟล์นี้เฉพาะเมื่อผู้ใช้ขอสไตล์โน้ตครีมเดิม; บทเรียนเรื่องเสียงซ่าแบบใหม่อยู่ใน `prep-video`
 
 ระบบอยู่ที่ `scripts/prep/video/` (Python + ffmpeg ล้วน ไม่ใช้โปรแกรมตัดต่อ)
 

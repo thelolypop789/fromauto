@@ -102,6 +102,7 @@ t('prompt: daily quota, never unlimited answers', lp.includes('1,000 ข้อ/�
 t('prompt: group buy, change major, web app, not-yet features', ['2 คน ลด 20%', 'เปลี่ยนวิชาเอก', 'ไม่มีใน App Store', 'ยังไม่มี: ลบชุด'].every(x => lp.includes(x)));
 t('presets: แอป → install, ซื้อกลุ่ม → group', id('โหลดแอปค่ะ') === 'install' && id('ซื้อกลุ่ม') === 'group' && id('ซื้อคู่ครับ') === 'group');
 t('slip reply: steps + Failed to fetch tip', L.SLIP_TEXT.includes('Failed to fetch') && L.SLIP_TEXT.includes('ไม่ต้องโอนซ้ำ'));
+t('slip reply: what to do after approval', L.SLIP_TEXT.includes('อนุมัติแล้วเปิด https://sobprep.com/prep?src=line-oa') && L.SLIP_TEXT.includes('ไม่ต้องกรอกคีย์'));
 t('lifetime: sold until 15 Nov 23:59 Bangkok only', L.lifetimeOpen(BEFORE) && !L.lifetimeOpen(AFTER));
 t('lifetime: price text says the last day, then drops lifetime', L.priceText([], BEFORE).includes('ขายถึง 15 พ.ย. 69') && !L.priceText([], AFTER).includes('ซื้อขาด'));
 const after16 = [{ package: 'ALL', term: 'year', amount: 219 }, { package: 'ALL', term: 'round', amount: 129 }, { package: 'B', term: 'year', amount: 169 }, { package: 'B', term: 'round', amount: 99 }];

@@ -36,6 +36,7 @@ POSES = {   # ท่าแรกของแต่ละตัว = ต้นแ
     "fai_idle": "standing relaxed with a friendly smile, arms down.",
     "fai_phone": "holding a smartphone with both hands, looking at the screen happily and focused.",
     "fai_think": "holding a smartphone in one hand and scratching its head with the other, frowning hard, a big sweat drop on its face.",
+    "fai_work": "wearing a yellow safety helmet and blue work overalls, holding a big wrench proudly in one hand, confident smile, ready to work in a factory.",
     "fai_cheer": "jumping with both arms raised high in celebration, eyes closed with a huge happy grin.",
     "fah_idle": "standing relaxed with a calm smile, arms down.",
     "fah_read": "holding a big open book (blank pages) with both hands, reading it seriously.",

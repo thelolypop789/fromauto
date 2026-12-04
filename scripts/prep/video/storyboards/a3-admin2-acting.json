@@ -1,0 +1,231 @@
+{
+ "id": "a3-admin2-acting",
+ "source": "prep.summaries a3-admin2 (branches delegate, acting, region-acting) — ข้อเท็จจริงทุกข้อมาจากผังนี้",
+ "art": {
+  "away": "A modern Thai government office: a boss flame character in a dark suit and tie walks out the door pulling a small suitcase and waving goodbye, while two worried flame officers (blue and yellow) sit at desks piled high with blank documents and look at each other. Ceiling lights at the very top, office floor at the very bottom.",
+  "delegate": "In a government office, the boss flame in a dark suit sits at his desk and hands a single blank sheet of paper with an official-looking ribbon seal (no writing) to a smiling blue flame officer standing in front of the desk. A pen and a rubber stamp on the desk, a framed blank certificate on the wall, warm daylight.",
+  "empty": "A big empty executive office chair behind a large wooden desk with a nameplate (blank) and a stack of documents waiting to be signed; in front of the desk a blue flame officer and a yellow flame officer look at the empty chair and then at each other, confused, a small question-mark symbol above each. Ceiling lights at the very top, carpet at the very bottom.",
+  "power": "Tall portrait composition of a bright government office that reaches all four edges of the picture: ceiling lights at the very top, a large window with a city view behind, a blue carpet at the very bottom. A proud blue flame officer sits confidently in a big executive chair behind a large wooden desk in the middle of the picture, stamping a document with a rubber stamp, tiny sparkles; a yellow flame colleague stands beside the desk giving a thumbs up."
+ },
+ "scenes": [
+  {
+   "type": "art",
+   "art": "away",
+   "zoom": [
+    1.0,
+    1.12
+   ],
+   "banner": "หัวหน้าไม่อยู่\nใครเซ็นแทนได้?",
+   "say": [
+    "หัวหน้าไม่อยู่ ใครทำแทนได้",
+    "ข้อสอบชอบหลอกตรงนี้ครับ",
+    "มอบอำนาจ กับ รักษาราชการแทน"
+   ]
+  },
+  {
+   "type": "art",
+   "art": "delegate",
+   "zoom": [
+    1.0,
+    1.12
+   ],
+   "tag": [
+    "ม.38",
+    "มอบอำนาจ = ปฏิบัติราชการแทน"
+   ],
+   "say": [
+    "แบบแรก มอบอำนาจ",
+    "ตัวจริงยังอยู่ครับ",
+    "แต่มอบบางเรื่องให้คนอื่นทำแทน",
+    "เรียกว่า ปฏิบัติราชการแทน"
+   ]
+  },
+  {
+   "type": "cards",
+   "title": "มอบอำนาจ จำ 3 ข้อ",
+   "tag": "ม.38–40",
+   "items": [
+    {
+     "at": 1,
+     "n": "1",
+     "text": "ต้องทำเป็นหนังสือ",
+     "ref": "ม.38",
+     "tone": "pink"
+    },
+    {
+     "at": 2,
+     "n": "2",
+     "text": "ผู้รับมอบ ปฏิเสธไม่ได้",
+     "ref": "ม.39",
+     "tone": "blue"
+    },
+    {
+     "at": 3,
+     "n": "3",
+     "text": "ผู้มอบ ยังกำกับ ติดตาม แก้ไขได้",
+     "ref": "ม.40",
+     "tone": "mint"
+    }
+   ],
+   "say": [
+    "กฎที่ต้องจำ มีสามข้อ",
+    "หนึ่ง ต้องทำเป็นหนังสือ",
+    "สอง คนรับมอบ ปฏิเสธไม่ได้",
+    "สาม คนมอบ ยังกำกับติดตามได้"
+   ],
+   "caps": [
+    "กฎที่ต้องจำ มี 3 ข้อ",
+    "1 ต้องทำเป็นหนังสือ",
+    "2 คนรับมอบ ปฏิเสธไม่ได้",
+    "3 คนมอบ ยังกำกับติดตามได้"
+   ]
+  },
+  {
+   "type": "art",
+   "art": "empty",
+   "zoom": [
+    1.0,
+    1.12
+   ],
+   "tag": [
+    "ม.41–47",
+    "รักษาราชการแทน"
+   ],
+   "say": [
+    "แบบที่สอง รักษาราชการแทน",
+    "คือไม่มีตัวจริง",
+    "หรือมี แต่ทำงานไม่ได้",
+    "อันนี้เกิดขึ้นเองตามกฎหมายครับ"
+   ]
+  },
+  {
+   "type": "ladder",
+   "title": "ส่วนกลาง: อธิบดีไม่อยู่",
+   "tag": "ม.41–47",
+   "steps": [
+    {
+     "at": 0,
+     "text": "อธิบดี",
+     "sub": "ไม่มีตัว หรือทำงานไม่ได้",
+     "tone": "red"
+    },
+    {
+     "at": 1,
+     "text": "รองอธิบดี รักษาราชการแทน",
+     "tone": "mint"
+    },
+    {
+     "at": 3,
+     "text": "รองอธิบดีมีหลายคน → ปลัดกระทรวงแต่งตั้ง",
+     "tone": "lem"
+    }
+   ],
+   "say": [
+    "เช่น อธิบดีไม่อยู่",
+    "รองอธิบดี รักษาราชการแทน",
+    "แต่ถ้ามีรองหลายคน",
+    "ปลัดกระทรวงเป็นคนแต่งตั้งครับ"
+   ]
+  },
+  {
+   "type": "ladder",
+   "title": "จังหวัด: ผู้ว่าฯ ไม่อยู่",
+   "tag": "ม.56",
+   "pill": {
+    "at": 3,
+    "text": "หลายคน → ปลัดกระทรวงแต่งตั้ง ไม่ใช่ผู้ว่าฯ"
+   },
+   "steps": [
+    {
+     "at": 0,
+     "text": "ผู้ว่าราชการจังหวัด",
+     "tone": "red"
+    },
+    {
+     "at": 1,
+     "text": "รองผู้ว่าราชการจังหวัด",
+     "tone": "mint"
+    },
+    {
+     "at": 1,
+     "dt": 0.7,
+     "text": "ผู้ช่วยผู้ว่าราชการจังหวัด",
+     "tone": "mint"
+    },
+    {
+     "at": 1,
+     "dt": 1.4,
+     "text": "ปลัดจังหวัด",
+     "tone": "lem"
+    },
+    {
+     "at": 2,
+     "text": "หัวหน้าส่วนราชการประจำจังหวัดที่อาวุโส",
+     "tone": "blue"
+    }
+   ],
+   "say": [
+    "ต่างจังหวัด ไล่ลงทีละขั้น",
+    "รองผู้ว่า ผู้ช่วยผู้ว่า แล้วปลัดจังหวัด",
+    "ไม่มีเลย ค่อยเป็นหัวหน้าส่วนราชการที่อาวุโส",
+    "จุดหลอกคือ ถ้าขั้นเดียวกันมีหลายคน",
+    "ปลัดกระทรวงแต่งตั้ง ไม่ใช่ผู้ว่าครับ"
+   ]
+  },
+  {
+   "type": "art",
+   "art": "power",
+   "zoom": [
+    1.0,
+    1.1
+   ],
+   "tag": [
+    "ม.48",
+    "อำนาจเท่าคนที่ตนแทน"
+   ],
+   "say": [
+    "ทั้งสองแบบ มีอำนาจเหมือนคนที่ตัวเองแทน",
+    "รวมถึงการเป็นกรรมการตามกฎหมายอื่นด้วย"
+   ]
+  },
+  {
+   "type": "cards",
+   "title": "สรุปจำง่าย ๆ",
+   "items": [
+    {
+     "at": 1,
+     "text": "ตัวจริงยังอยู่ → ปฏิบัติราชการแทน\nต้องทำเป็นหนังสือ",
+     "tone": "pink"
+    },
+    {
+     "at": 2,
+     "text": "ไม่มีตัวจริง / ทำงานไม่ได้ → รักษาราชการแทน\nเกิดขึ้นเองตามกฎหมาย",
+     "tone": "mint"
+    }
+   ],
+   "say": [
+    "สรุปง่าย ๆ ครับ",
+    "ตัวจริงยังอยู่ คือปฏิบัติราชการแทน",
+    "ไม่มีตัวจริง คือรักษาราชการแทน"
+   ]
+  },
+  {
+   "type": "art",
+   "art": "win",
+   "zoom": [
+    1.0,
+    1.1
+   ],
+   "brand": {
+    "at": 0,
+    "text": "ฝึกต่อ sobprep.com/prep"
+   },
+   "say": [
+    "ไปลองทำข้อสอบกันได้ที่ ซอบเพร็พ ดอทคอม"
+   ],
+   "caps": [
+    "ลองทำข้อสอบที่ sobprep.com"
+   ]
+  }
+ ]
+}

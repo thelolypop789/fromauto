@@ -279,7 +279,84 @@ def sc_phone(c, sc, t, P, T):
             put(c, text_img(st["items"][i], 34, 800, INK), xs[i], yl + 66, ss)
             put(c, text_img(str(i + 1), 34, 800, (255, 255, 255)), xs[i], yl + 6, ss)
 
-SCENES = {"art": sc_art, "phone": sc_phone,
+
+# ---------------------------------------------------------------- board scenes (การ์ด / บันได) บนพื้นกรมท่าเข้ม
+from lib import wrap
+TONES = {"pink": (0xF3, 0x8B, 0xA0), "mint": (0x4C, 0xC0, 0x8E), "lem": (0xF1, 0xC4, 0x3A), "blue": (0x5B, 0x8D, 0xEF),
+         "lilac": (0xA7, 0x8B, 0xF0), "red": (0xE0, 0x3A, 0x3A), "gold": GOLD}
+
+@lru_cache(None)
+def navy_bg():
+    y, x = np.mgrid[0:H, 0:W].astype(np.float32)
+    t = np.clip(np.hypot(x - W * 0.5, y - H * 0.4) / (W * 1.2), 0, 1)[..., None]
+    c0, c1 = np.array([0x2A, 0x24, 0x5A], np.float32), np.array([0x0E, 0x0C, 0x22], np.float32)
+    return Image.fromarray((c0 + (c1 - c0) * t).astype(np.uint8), "RGB").convert("RGBA")
+
+def board_head(c, sc, t, T, P=None):
+    put(c, text_img(sc["title"], 70, 800, (255, 255, 255), 5, (14, 12, 34)), W / 2, 250, pop_s(t, T[0] + 0.05))
+    pl = sc.get("pill")
+    if pl and P and t >= P(pl["at"]):   # ป้ายจุดหลอกขึ้นแทนป้ายมาตรา
+        put(c, pill(pl["text"], 46, (255, 255, 255), (0xD8, 0x2A, 0x2A), pad=30), W / 2, 360, pop_s(t, P(pl["at"])), rot=-2)
+    elif sc.get("tag"): put(c, pill(sc["tag"], 42, INK, GOLD, pad=28), W / 2, 360, pop_s(t, T[0] + 0.2))
+
+@lru_cache(None)
+def card_img(text, n, ref, tone, width=960):
+    size = 58; rp = pill(ref, 30, (255, 255, 255), MAROON, pad=16) if ref else None
+    lines = [l2 for l in text.split("\n") for l2 in wrap(l, size, width - (190 if n else 90) - (rp.width + 20 if rp else 0), 800)]
+    h = max(170, 82 * len(lines) + 76)
+    im = Image.new("RGBA", (width, h), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
+    d.rounded_rectangle([0, 0, width - 1, h - 1], radius=36, fill=(255, 250, 240, 255))
+    d.rounded_rectangle([0, 0, 22, h - 1], radius=11, fill=(*TONES.get(tone, GOLD), 255))
+    x = 60
+    if n:
+        d.ellipse([52, h / 2 - 46, 144, h / 2 + 46], fill=(*MAROON, 255)); ni = text_img(n, 52, 800, (255, 255, 255))
+        im.alpha_composite(ni, (int(98 - ni.width / 2), int(h / 2 - ni.height / 2 + 2))); x = 170
+    y = (h - 82 * len(lines)) // 2 - 14
+    for l in lines: im.alpha_composite(text_img(l, size, 800, INK), (x, y)); y += 82
+    if rp: im.alpha_composite(rp, (width - rp.width - 22, (h - rp.height) // 2))
+    return shadow(im, 14, 120)[0]
+
+def sc_cards(c, sc, t, P, T):
+    c.alpha_composite(navy_bg()); board_head(c, sc, t, T, P)
+    ims = [card_img(it["text"], it.get("n", ""), it.get("ref", ""), it.get("tone", "gold")) for it in sc["items"]]
+    hs = [im.height - 84 for im in ims]; gap = 30; top, bot = 450, 1260
+    y = top + max(0, (bot - top - sum(hs) - gap * (len(hs) - 1)) / 2)
+    for it, im, h in zip(sc["items"], ims, hs):
+        t0 = P(it["at"]) + it.get("dt", 0)
+        if t >= t0:
+            u = ease_out(prog(t, t0, 0.35)); put(c, im, W / 2 + (1 - u) * 700, y + h / 2, 1.0, u)
+        y += h + gap
+
+@lru_cache(None)
+def step_img(text, sub, tone, hi, width):
+    size = 52; lines = wrap(text, size, width - 110, 800)
+    h = 72 * len(lines) + (56 if sub else 0) + 48
+    im = Image.new("RGBA", (width, h), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
+    d.rounded_rectangle([0, 0, width - 1, h - 1], radius=30, fill=(255, 250, 240, 255), outline=(*GOLD, 255) if hi else None, width=8 if hi else 0)
+    d.rounded_rectangle([0, 0, 20, h - 1], radius=10, fill=(*TONES.get(tone, GOLD), 255))
+    y = 18
+    for l in lines: im.alpha_composite(text_img(l, size, 800, INK), (52, y - 8)); y += 72
+    if sub: im.alpha_composite(text_img(sub, 38, 700, (120, 100, 100)), (52, y - 6))
+    return shadow(im, 12, 110)[0]
+
+def sc_ladder(c, sc, t, P, T):
+    c.alpha_composite(navy_bg()); board_head(c, sc, t, T, P)
+    st = sc["steps"]; n = len(st); top = 480; bottom = 1280; gap = min(250, (bottom - top) / n); width = 840; dx = min(30, 120 / max(1, n - 1))
+    top += (bottom - top - gap * n) / 2
+    shown = [i for i, s in enumerate(st) if t >= P(s["at"]) + s.get("dt", 0)]
+    last = shown[-1] if shown else -1
+    pos = []
+    for i, s in enumerate(st):
+        x = 70 + dx * i; y = top + gap * i; pos.append((x, y))
+        if i not in shown: continue
+        im = step_img(s["text"], s.get("sub", ""), s.get("tone", "gold"), i == last, width)
+        t0 = P(s["at"]) + s.get("dt", 0); u = ease_out(prog(t, t0, 0.3))
+        if i:  # ลูกศรลงจากขั้นก่อน
+            ax = pos[i - 1][0] + 50; d = ImageDraw.Draw(c)
+            d.line([(ax, pos[i - 1][1] + gap * 0.3 + 40), (ax, pos[i - 1][1] + gap * 0.3 + 40 + (gap - 80) * u)], fill=(*GOLD, 255), width=8)
+        put(c, im, x + width / 2 + 25 + (1 - u) * 500, y + gap * 0.3, 1.0, u)
+
+SCENES = {"art": sc_art, "phone": sc_phone, "cards": sc_cards, "ladder": sc_ladder,
           "curve": lambda c, sc, t, P, T: (sc_curve_forget if sc["mode"] == "forget" else sc_curve_spaced)(c, sc, t, P, T)}
 
 # ---------------------------------------------------------------- main

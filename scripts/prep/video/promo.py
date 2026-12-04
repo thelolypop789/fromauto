@@ -1,0 +1,320 @@
+#!/usr/bin/env python3
+"""คลิปโปรโมทแนว "เล่าเรื่อง → ฉากใกล้ตัว → แอปเป็นทางแก้" (แนวตั้ง 1080×1920, เสียง Gemini TTS)
+ต่างจาก note.py (คลิปสรุปพื้นครีม): ฉากการ์ตูนเต็มจอ (promo_art.py) + ซับตัวใหญ่ทีละคำ + กราฟเคลื่อนไหว + จอแอปจริงในกรอบมือถือ
+
+  python3 -I promo_art.py storyboards/<id>.json            # วาดฉาก (ครั้งแรก)
+  python3 -I promo.py storyboards/<id>.json out/s.png --still 12.5
+  python3 -I promo.py storyboards/<id>.json out/<id>.mp4
+
+ชนิดฉาก (type): art {art, zoom:[a,b], banner?, tag?:[เล็ก, ใหญ่], bubble?:{at,text,x,y}, brand?:{at,text}}
+                curve {mode: forget|spaced, pill?:{at,text}} · phone {art, shot: ชื่อภาพใน public/prep/welcome/img, focus?:[x0,y0,x1,y1], steps?:{at,items}}
+"say" = ประโยคพากย์, "caps" = ข้อความซับแทนประโยคนั้น (null = ใช้ say)
+"""
+import argparse, json, math, os, subprocess, sys
+from functools import lru_cache
+import numpy as np
+from PIL import Image, ImageDraw, ImageFilter
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+import story
+from lib import W, H, REPO, CREAM, GOLD, INK, MAROON, GREEN, RED, text_img, text_w, pill, prog, ease_out, ease_in_out, back_out, _tokens
+
+FPS = 30
+CAP_Y = 1400          # กลางซับ: เหนือปุ่มของ TikTok (ล่าง ~1550+)
+NAVY = (0x16, 0x1B, 0x3A)
+
+# ---------------------------------------------------------------- assets
+@lru_cache(None)
+def art(name): return Image.open(os.path.join(HERE, ".cache", "art", name + ".png")).convert("RGB")
+
+@lru_cache(None)
+def art_dim(name):  # ฉากหลังของจอมือถือ: เบลอ + มืดลง
+    im = art(name).filter(ImageFilter.GaussianBlur(14))
+    return Image.blend(im, Image.new("RGB", im.size, (20, 10, 20)), 0.45)
+
+@lru_cache(None)
+def phone(shot, sw=560):
+    s = Image.open(os.path.join(REPO, "public/prep/welcome/img", shot + ".webp")).convert("RGB")
+    sh = int(s.height * sw / s.width); s = s.resize((sw, sh), Image.LANCZOS)
+    b = 18; im = Image.new("RGBA", (sw + 2 * b, sh + 2 * b), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
+    d.rounded_rectangle([0, 0, im.width - 1, im.height - 1], radius=64, fill=(18, 18, 24, 255))
+    m = Image.new("L", s.size, 0); ImageDraw.Draw(m).rounded_rectangle([0, 0, sw - 1, sh - 1], radius=48, fill=255)
+    im.paste(s, (b, b), m)
+    return im, b
+
+def shadow(im, blur=18, op=110):
+    a = im.split()[3].point(lambda v: v * op // 255)
+    sh = Image.new("RGBA", im.size, (0, 0, 0, 0)); sh.putalpha(a)
+    pad = blur * 3; out = Image.new("RGBA", (im.width + 2 * pad, im.height + 2 * pad), (0, 0, 0, 0))
+    out.alpha_composite(sh, (pad, pad + 16)); out = out.filter(ImageFilter.GaussianBlur(blur))
+    out.alpha_composite(im, (pad, pad)); return out, pad
+
+def put(c, im, cx, cy, s=1.0, alpha=1.0, rot=0.0):
+    if s <= 0.01 or alpha <= 0.01: return
+    if s != 1: im = im.resize((max(1, int(im.width * s)), max(1, int(im.height * s))), Image.BILINEAR)
+    if rot: im = im.rotate(rot, Image.BICUBIC, expand=True)
+    if alpha < 1: a = im.split()[3].point(lambda v: int(v * alpha)); im = im.copy(); im.putalpha(a)
+    c.alpha_composite(im, (int(cx - im.width / 2), int(cy - im.height / 2)))
+
+def pop_s(t, t0, d=0.35): return back_out(prog(t, t0, d)) if t >= t0 else 0.0
+
+# ---------------------------------------------------------------- overlays
+@lru_cache(None)
+def banner_img(txt):
+    lines = txt.split("\n"); ims = [text_img(l, 66, 800, (255, 255, 255)) for l in lines]
+    bw = max(i.width for i in ims) + 90; bh = 92 * len(ims) + 50
+    im = Image.new("RGBA", (bw, bh), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
+    d.rounded_rectangle([0, 8, bw - 1, bh - 1], radius=30, fill=(0x7A, 0x10, 0x1E, 255))
+    d.rounded_rectangle([0, 0, bw - 1, bh - 9], radius=30, fill=(0xD8, 0x2A, 0x2A, 255))
+    y = 16
+    for i in ims: im.alpha_composite(i, ((bw - i.width) // 2, y)); y += 92
+    return shadow(im)[0]
+
+@lru_cache(None)
+def bubble_img(txt):
+    ti = text_img(txt, 58, 800, INK); bw, bh = ti.width + 80, ti.height + 30
+    im = Image.new("RGBA", (bw, bh + 40), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
+    d.rounded_rectangle([0, 0, bw - 1, bh - 1], radius=44, fill=(255, 255, 255, 255), outline=(30, 30, 30, 255), width=6)
+    d.polygon([(bw * 0.3, bh - 6), (bw * 0.3 + 50, bh - 6), (bw * 0.3 + 6, bh + 36)], fill=(255, 255, 255, 255), outline=(30, 30, 30, 255))
+    d.line([(bw * 0.3 + 4, bh - 3), (bw * 0.3 + 46, bh - 3)], fill=(255, 255, 255, 255), width=8)
+    im.alpha_composite(ti, (40, 12)); return im
+
+@lru_cache(None)
+def brand_img(txt):
+    ti = text_img(txt, 54, 800, (255, 255, 255)); bw, bh = ti.width + 90, 120
+    im = Image.new("RGBA", (bw, bh + 10), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
+    d.rounded_rectangle([0, 10, bw - 1, bh + 9], radius=60, fill=(0x5A, 0x0C, 0x18, 255))
+    d.rounded_rectangle([0, 0, bw - 1, bh - 1], radius=60, fill=(*MAROON, 255), outline=(*GOLD, 255), width=5)
+    im.alpha_composite(ti, ((bw - ti.width) // 2, (bh - ti.height) // 2 + 2)); return shadow(im)[0]
+
+# ---------------------------------------------------------------- captions (ตัวใหญ่ ขึ้นทีละกลุ่มคำ)
+CAP_SIZE, CAP_MAX = 92, 900
+
+def cap_groups(txt):
+    toks = [t for t in _tokens(txt)]; out, cur = [], ""
+    for tk in toks:
+        nxt = (cur + tk)
+        if cur.strip() and (text_w(nxt.strip(), CAP_SIZE, 800) > CAP_MAX or (len(cur.strip()) >= 7 and tk.isspace())):
+            out.append(cur.strip()); cur = tk.lstrip()
+        else: cur = nxt
+    if cur.strip(): out.append(cur.strip())
+    # รวมกลุ่มสั้นมาก (1–2 ตัว) เข้ากับกลุ่มก่อนหน้าถ้ายังพอดีบรรทัด
+    m = []
+    for g in out:
+        j = (m[-1] + " " + g) if m and (m[-1] + " " + g) in txt else (m[-1] + g if m else g)
+        if m and len(g) <= 3 and text_w(j, CAP_SIZE, 800) <= CAP_MAX: m[-1] = j
+        else: m.append(g)
+    return m
+
+def make_caps(sb, times):
+    caps = []
+    for si, sc in enumerate(sb["scenes"]):
+        for pi, say in enumerate(sc["say"]):
+            txt = (sc.get("caps") or [None] * 99)[pi] or say
+            a, b = times[(si, pi)]; gs = cap_groups(txt); L = sum(len(g) for g in gs); t = a
+            for g in gs:
+                d = (b - a) * len(g) / L; caps.append((t, t + d, g)); t += d
+            caps[-1] = (caps[-1][0], b + 0.18, caps[-1][2])
+    return caps
+
+@lru_cache(512)
+def cap_img(g): return text_img(g, CAP_SIZE, 800, (255, 255, 255), 9, (20, 12, 24))
+
+def draw_cap(c, caps, t):
+    cur = [x for x in caps if x[0] - 0.03 <= t < x[1]]
+    if not cur: return
+    a, b, g = cur[-1]; s = 0.82 + 0.18 * back_out(prog(t, a, 0.16))
+    put(c, cap_img(g), W / 2, CAP_Y, s)
+
+# ---------------------------------------------------------------- curve scenes
+GX0, GX1, GY0, GY1 = 170, 960, 520, 1150    # พื้นที่กราฟ (บน = ความจำ 100%)
+# จุดจากการทดลองของเอ็บบิงเฮาส์ (savings %, 1885): 20 นาที 58, 1 ชม. 44, 9 ชม. 36, 1 วัน 34, 2 วัน 28, 6 วัน 25, 31 วัน 21
+EBB = [(0, 100), (1 / 3, 58), (1, 44), (9, 36), (24, 34), (48, 28), (144, 25), (744, 21)]   # (ชั่วโมง, %)
+
+def gx_log(h): return GX0 + (GX1 - GX0) * math.log10(1 + h * 3) / math.log10(1 + 744 * 3)
+def gy(p): return GY1 - (GY1 - GY0) * p / 100
+
+@lru_cache(None)
+def curve_bg():
+    y, x = np.mgrid[0:H, 0:W].astype(np.float32)
+    t = np.clip(np.hypot(x - W * 0.5, y - H * 0.4) / (W * 1.2), 0, 1)[..., None]
+    c0, c1 = np.array([0x2A, 0x24, 0x5A], np.float32), np.array([0x0E, 0x0C, 0x22], np.float32)
+    im = Image.fromarray((c0 + (c1 - c0) * t).astype(np.uint8), "RGB").convert("RGBA")
+    d = ImageDraw.Draw(im)
+    d.rounded_rectangle([60, 330, W - 60, 1270], radius=48, fill=(255, 250, 240, 255), outline=(30, 24, 60, 255), width=8)
+    for p in (25, 50, 75, 100):
+        d.line([(GX0, gy(p)), (GX1, gy(p))], fill=(230, 222, 210, 255), width=3)
+        im.alpha_composite(text_img(f"{p}%", 30, 700, (150, 140, 130)), (GX0 - 95, int(gy(p) - 30)))
+    d.line([(GX0, GY0 - 20), (GX0, GY1), (GX1 + 10, GY1)], fill=(40, 30, 50, 255), width=6)
+    im.alpha_composite(text_img("ความจำ", 40, 800, INK), (100, 380))
+    return im
+
+def poly_upto(pts, f):
+    """ส่วนของเส้น pts ตั้งแต่ต้นถึงสัดส่วน f ของความยาว"""
+    L = [0.0]
+    for (x0, y0), (x1, y1) in zip(pts, pts[1:]): L.append(L[-1] + math.hypot(x1 - x0, y1 - y0))
+    tgt = L[-1] * f; out = [pts[0]]
+    for i in range(1, len(pts)):
+        if L[i] <= tgt: out.append(pts[i]); continue
+        r = (tgt - L[i - 1]) / ((L[i] - L[i - 1]) or 1); x0, y0 = pts[i - 1]; x1, y1 = pts[i]
+        out.append((x0 + (x1 - x0) * r, y0 + (y1 - y0) * r)); break
+    return out
+
+def forget_pts():
+    pts = []
+    for (h0, p0), (h1, p1) in zip(EBB, EBB[1:]):
+        for k in range(12):
+            u = k / 12; h = h0 + (h1 - h0) * u
+            pts.append((gx_log(h), gy(p0 + (p1 - p0) * (1 - (1 - u) ** 2))))
+    pts.append((gx_log(EBB[-1][0]), gy(EBB[-1][1]))); return pts
+
+def thick(d, pts, color, w):
+    if len(pts) > 1: d.line(pts, fill=color, width=w, joint="curve")
+    for x, y in (pts[0], pts[-1]): d.ellipse([x - w / 2, y - w / 2, x + w / 2, y + w / 2], fill=color)
+
+def sc_curve_forget(c, sc, t, P, T):
+    c.alpha_composite(curve_bg())
+    d = ImageDraw.Draw(c)
+    for h, lab in ((1 / 3, "20 นาที"), (24, "1 วัน"), (744, "1 เดือน")):
+        im = text_img(lab, 32, 700, (110, 100, 100)); c.alpha_composite(im, (int(gx_log(h) - im.width / 2), GY1 + 14))
+    f = ease_in_out(prog(t, P(0) + 0.2, max(1.0, P(2) - P(0))))
+    thick(d, poly_upto(forget_pts(), f), (0xE0, 0x3A, 0x3A, 255), 14)
+    put(c, text_img("เส้นโค้งการลืม", 58, 800, INK), W / 2, 440, pop_s(t, P(1)))
+    if t >= P(2):  # จุด 1 วัน
+        x, y = gx_log(24), gy(34); r = 18 + 6 * math.sin((t - P(2)) * 6)
+        d.ellipse([x - r, y - r, x + r, y + r], outline=(0xE0, 0x3A, 0x3A, 255), width=7)
+        d.line([(x, y + r), (x, GY1)], fill=(0xE0, 0x3A, 0x3A, 255), width=4)
+    if sc.get("pill") and t >= P(sc["pill"]["at"]):
+        put(c, pill(sc["pill"]["text"], 56, (255, 255, 255), (0xD8, 0x2A, 0x2A)), W / 2, 230, pop_s(t, P(sc["pill"]["at"])), rot=-2)
+    im = text_img("ข้อมูล: การทดลองของ Ebbinghaus, 1885", 26, 600, (150, 140, 130)); c.alpha_composite(im, (W - 90 - im.width, 1215))
+
+REVIEWS = [1, 3, 7, 14]   # เท่ากับรอบทบทวนในแอป (prep.review_schedule: 1, 3, 7, 14 วัน)
+DAYS = 21
+def gx_day(dd): return GX0 + (GX1 - GX0) * math.sqrt(dd / DAYS)
+
+def spaced_pts():
+    pts, s, start = [], 0.9, 0.0
+    bounds = REVIEWS + [DAYS]
+    for k, end in enumerate(bounds):
+        n = 40
+        for i in range(n + 1):
+            dd = start + (end - start) * i / n
+            pts.append((gx_day(dd), gy(20 + 80 * math.exp(-(dd - start) / s))))
+        start = end; s = [2.5, 6, 15, 45][min(k, 3)]
+    return pts
+
+def sc_curve_spaced(c, sc, t, P, T):
+    c.alpha_composite(curve_bg())
+    d = ImageDraw.Draw(c)
+    for dd, lab in ((0, "วันแรก"), (1, "1"), (3, "3"), (7, "7"), (14, "14 วัน")):
+        im = text_img(lab, 32, 700, (110, 100, 100)); c.alpha_composite(im, (int(gx_day(dd) - im.width / 2), GY1 + 14))
+    # เส้นลืมแบบไม่ทวน (จาง)
+    fp = [(gx_day(dd / 20), gy(20 + 80 * math.exp(-(dd / 20) / 0.9))) for dd in range(DAYS * 20 + 1)]
+    ov = Image.new("RGBA", (W, H), (0, 0, 0, 0)); thick(ImageDraw.Draw(ov), fp, (0xE0, 0x3A, 0x3A, 255), 8)
+    ov.putalpha(ov.split()[3].point(lambda v: v * 90 // 255)); c.alpha_composite(ov)
+    f = ease_in_out(prog(t, P(1), max(1.5, T[1] - P(1) - 0.6)))
+    thick(d, poly_upto(spaced_pts(), f), (0x22, 0xB0, 0x5E, 255), 14)
+    for dd in REVIEWS:
+        if gx_day(dd) <= poly_upto(spaced_pts(), f)[-1][0] + 1:
+            x = gx_day(dd); put(c, pill("ทวน", 28, (255, 255, 255), (0x22, 0x9A, 0x55), pad=16), x, GY0 - 34, 1.0)
+    put(c, text_img("ทวนเป็นช่วง ๆ", 58, 800, (0x16, 0x7A, 0x40)), W / 2, 420, pop_s(t, P(1)))
+    im = text_img("ภาพประกอบแนวคิด", 26, 600, (150, 140, 130)); c.alpha_composite(im, (W - 90 - im.width, 1215))
+
+# ---------------------------------------------------------------- scenes
+def sc_art(c, sc, t, P, T):
+    a, b = sc.get("zoom", [1.0, 1.1]); u = ease_in_out(prog(t, T[0], T[1] - T[0]))
+    z = a + (b - a) * u; im = art(sc["art"])
+    cw, ch = W / z, H / z; x0, y0 = (W - cw) / 2, (H - ch) / 2 * 0.8
+    c.paste(im.resize((W, H), Image.BILINEAR, box=(x0, y0, x0 + cw, y0 + ch)), (0, 0))
+    # ไล่เงาล่างให้ซับอ่านง่าย
+    c.alpha_composite(bottom_shade())
+    if sc.get("banner"): put(c, banner_img(sc["banner"]), W / 2, 300, pop_s(t, T[0] + 0.1), rot=-2)
+    if sc.get("tag"):
+        s = pop_s(t, P(0)); put(c, pill(sc["tag"][0], 70, INK, GOLD), W / 2, 230, s)
+        put(c, pill(sc["tag"][1], 44, (255, 255, 255), (*MAROON,)), W / 2, 345, pop_s(t, P(1)))
+    if sc.get("bubble") and t >= P(sc["bubble"]["at"]):
+        bb = sc["bubble"]; put(c, bubble_img(bb["text"]), bb["x"], bb["y"], pop_s(t, P(bb["at"])))
+    if sc.get("brand") and t >= P(sc["brand"]["at"]):
+        s = pop_s(t, P(sc["brand"]["at"])) * (1 + 0.03 * math.sin(t * 5)); put(c, brand_img(sc["brand"]["text"]), W / 2, 1180, s)
+
+@lru_cache(None)
+def bottom_shade():
+    a = np.zeros((H, W), np.uint8); y = np.arange(H)
+    a[:] = (np.clip((y - 1150) / 500, 0, 1) * 150).astype(np.uint8)[:, None]
+    im = Image.new("RGBA", (W, H), (10, 6, 14, 0)); im.putalpha(Image.fromarray(a)); return im
+
+def sc_phone(c, sc, t, P, T):
+    c.paste(art_dim(sc["art"]), (0, 0))
+    ph, b = phone(sc["shot"]); sh, pad = shadow(ph, 24, 150)
+    enter = ease_out(prog(t, T[0], 0.45)); cx, cy, s = W / 2, 760 + (1 - enter) * 700, 1.0
+    fo = sc.get("focus")
+    if fo:   # ซูมเข้าหาการ์ดที่ต้องการ
+        z = ease_in_out(prog(t, P(1), 0.7)); sw, shh = ph.width - 2 * b, ph.height - 2 * b
+        fx = (fo[0] + fo[2]) / 2 * sw + b - ph.width / 2; fy = (fo[1] + fo[3]) / 2 * shh + b - ph.height / 2
+        s = 1 + 0.55 * z; cx -= fx * (s - 1); cy -= fy * (s - 1) + 80 * z
+    put(c, sh, cx, cy, s)
+    if fo and t >= P(1):
+        sw, shh = ph.width - 2 * b, ph.height - 2 * b
+        x0 = cx + (fo[0] * sw + b - ph.width / 2) * s; x1 = cx + (fo[2] * sw + b - ph.width / 2) * s
+        y0 = cy + (fo[1] * shh + b - ph.height / 2) * s; y1 = cy + (fo[3] * shh + b - ph.height / 2) * s
+        g = 10 + 5 * math.sin((t - P(1)) * 6); al = int(255 * prog(t, P(1) + 0.5, 0.3))
+        ImageDraw.Draw(c).rounded_rectangle([x0 - g, y0 - g, x1 + g, y1 + g], radius=30, outline=(*GOLD, al), width=10)
+    st = sc.get("steps")
+    if st and t >= P(st["at"]):
+        n = len(st["items"]); card_w, card_h = 960, 250; cx0, cy0 = (W - card_w) // 2, 1000
+        box = Image.new("RGBA", (card_w, card_h), (0, 0, 0, 0)); bd = ImageDraw.Draw(box)
+        bd.rounded_rectangle([0, 0, card_w - 1, card_h - 1], radius=40, fill=(255, 250, 240, 245), outline=(*GOLD, 255), width=6)
+        box.alpha_composite(text_img("ข้อที่ตอบผิด วนกลับมาให้ทวน", 38, 800, INK), (40, 14))
+        c.alpha_composite(shadow(box)[0], (cx0 - 54, cy0 - 54))
+        d = ImageDraw.Draw(c); xs = [cx0 + 120 + i * (card_w - 240) / (n - 1) for i in range(n)]; yl = cy0 + 140
+        # ทยอยขึ้น: ตัวแรกตอนประโยค at, ที่เหลือกระจายในประโยคถัดไป
+        a0, a1 = P(st["at"]), P(st["at"] + 1)
+        tt = [a0] + [a1 + i * 0.45 for i in range(n - 1)]
+        for i in range(n):
+            if t < tt[i]: continue
+            if i: d.line([(xs[i - 1] + 34, yl), (xs[i - 1] + (xs[i] - xs[i - 1]) * ease_out(prog(t, tt[i], 0.3)) - 34, yl)], fill=(*MAROON, 255), width=8)
+            ss = pop_s(t, tt[i]); r = 34 * ss
+            d.ellipse([xs[i] - r, yl - r, xs[i] + r, yl + r], fill=(*MAROON, 255))
+            put(c, text_img(st["items"][i], 34, 800, INK), xs[i], yl + 66, ss)
+            put(c, text_img(str(i + 1), 34, 800, (255, 255, 255)), xs[i], yl + 6, ss)
+
+SCENES = {"art": sc_art, "phone": sc_phone,
+          "curve": lambda c, sc, t, P, T: (sc_curve_forget if sc["mode"] == "forget" else sc_curve_spaced)(c, sc, t, P, T)}
+
+# ---------------------------------------------------------------- main
+def main():
+    ap = argparse.ArgumentParser(); ap.add_argument("sb"); ap.add_argument("out")
+    ap.add_argument("--voice", default="Charon"); ap.add_argument("--model", default="gemini-3.8-flash-tts"); ap.add_argument("--still", type=float, nargs="*")
+    a = ap.parse_args()
+    sb = json.load(open(a.sb, encoding="utf8"))
+    cache = os.path.join(HERE, ".cache", "tts"); os.makedirs(cache, exist_ok=True)
+    for sc in sb["scenes"]: sc.setdefault("type", "art")
+    voice, times, dur = story.build_audio(sb, a.voice, a.model, cache)
+    caps = make_caps(sb, times)
+    starts = [sc["_t"][0] for sc in sb["scenes"]]
+
+    def frame(t):
+        c = Image.new("RGBA", (W, H), (0, 0, 0, 255))
+        k = max((i for i, s in enumerate(starts) if s - 0.12 <= t), default=0); sc = sb["scenes"][k]
+        T = (starts[k] - 0.12, starts[k + 1] - 0.12 if k + 1 < len(starts) else dur)
+        P = lambda pi: times[(k, min(pi, len(sc["say"]) - 1))][0]
+        SCENES[sc["type"]](c, sc, t, P, T)
+        f = prog(t, T[0], 0.12)   # แฟลชขาวสั้น ๆ ตอนตัดฉาก
+        if k > 0 and f < 1: c.alpha_composite(Image.new("RGBA", (W, H), (255, 255, 255, int(120 * (1 - f)))))
+        draw_cap(c, caps, t)
+        return c.convert("RGB")
+
+    if a.still is not None:
+        base = a.out.rsplit(".", 1)[0]
+        for i, s in enumerate(a.still): frame(s).save(f"{base}-{i}.png" if len(a.still) > 1 else a.out)
+        print(f"dur {dur:.1f}s; scene starts", [round(s, 1) for s in starts]); return
+    mix = np.clip(voice / (np.abs(voice).max() or 1) * 0.9, -1, 1).astype(np.float32)
+    wav = a.out.rsplit(".", 1)[0] + ".wav"
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "f32le", "-ar", str(story.SR), "-ac", "1", "-i", "-", "-af", "loudnorm=I=-14:TP=-1.5:LRA=11", "-ar", "48000", wav], input=mix.tobytes(), check=True)
+    ff = subprocess.Popen(["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-", "-i", wav,
+                           "-c:v", "libx264", "-preset", "medium", "-crf", "20", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "160k", "-shortest", "-movflags", "+faststart", a.out], stdin=subprocess.PIPE)
+    for i in range(int(dur * FPS)): ff.stdin.write(frame(i / FPS).tobytes())
+    ff.stdin.close(); ff.wait(); print(f"{a.out}: {dur:.1f}s")
+
+if __name__ == "__main__": main()

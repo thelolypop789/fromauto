@@ -1,0 +1,180 @@
+{
+ "id": "promo-forgetting",
+ "art": {
+  "night": "Late at night in a small bedroom, an orange flame character slumps tiredly at a desk under a warm desk lamp, surrounded by tall wobbly stacks of thick textbooks and sticky notes, a mug of coffee, dark blue window with a moon. Sleepy eyes, exhausted but determined.",
+  "lab": "A cozy 19th-century German scholar's study around the year 1885: an old-fashioned flame character with a big curly mustache, round spectacles and a brown waistcoat sits at a wooden desk with a candle, an ink pen, a stack of small blank cards and a brass pocket watch, carefully checking the time. Warm sepia and amber tones, bookshelves behind.",
+  "cafe": "Tall portrait composition of a bright Thai coffee shop interior that reaches all four edges of the picture: hanging lamps and ceiling at the very top, potted plants on the sides, patterned floor tiles at the very bottom. Three flame friends (orange, blue and purple) sit around a wooden table piled with open textbooks, highlighters and iced coffees. The orange flame triumphantly slams a book shut and raises a fist, the blue and purple friends look impressed.",
+  "exam": "A large exam hall with rows of identical desks seen at a slight angle, an orange flame character sits at a desk holding a pencil over a blank answer sheet, eyes wide and blank, sweating, with three big floating question-mark symbols above its head. Other flame students write in the background. Cool bluish light.",
+  "phone": "An orange flame character relaxes on a bus seat by a window with a city passing by in morning sunlight, happily holding up a smartphone with a blank glowing screen, a small backpack on its lap.",
+  "win": "The same exam hall in warm golden sunlight, the orange flame character sits upright at a desk writing confidently on its answer sheet with a big bright smile, small sparkles around it, other flame students in the background."
+ },
+ "scenes": [
+  {
+   "type": "art",
+   "art": "night",
+   "zoom": [
+    1.0,
+    1.12
+   ],
+   "banner": "อ่านมา 3 เดือน\nทำไมวันสอบนึกไม่ออก?",
+   "say": [
+    "อ่านหนังสือมาเป็นเดือน",
+    "พอถึงวันสอบจริง",
+    "ทำไมนึกอะไรไม่ออกเลย"
+   ]
+  },
+  {
+   "type": "art",
+   "art": "exam",
+   "zoom": [
+    1.12,
+    1.0
+   ],
+   "say": [
+    "คำตอบอยู่ในการทดลองเก่า",
+    "อายุร้อยกว่าปีครับ"
+   ]
+  },
+  {
+   "type": "art",
+   "art": "lab",
+   "zoom": [
+    1.0,
+    1.15
+   ],
+   "tag": [
+    "ค.ศ. 1885",
+    "แฮร์มันน์ เอ็บบิงเฮาส์"
+   ],
+   "say": [
+    "ปี ค.ศ. หนึ่งพันแปดร้อยแปดสิบห้า",
+    "นักจิตวิทยาชาวเยอรมัน ชื่อเอ็บบิงเฮาส์",
+    "ท่องพยางค์ไร้ความหมายทีละชุด",
+    "แล้วจับเวลาว่า ตัวเองลืมเร็วแค่ไหน"
+   ],
+   "caps": [
+    null,
+    "นักจิตวิทยาชาวเยอรมัน เอ็บบิงเฮาส์",
+    null,
+    null
+   ]
+  },
+  {
+   "type": "curve",
+   "mode": "forget",
+   "say": [
+    "ผลออกมาเป็นเส้นนี้ครับ",
+    "เส้นโค้งการลืม",
+    "แค่ผ่านไปวันเดียว",
+    "ลืมไปเกินครึ่ง"
+   ],
+   "pill": {
+    "at": 3,
+    "text": "1 วัน ลืมไปเกินครึ่ง"
+   }
+  },
+  {
+   "type": "art",
+   "art": "cafe",
+   "zoom": [
+    1.0,
+    1.1
+   ],
+   "bubble": {
+    "at": 0,
+    "text": "อ่านจบแล้ว!",
+    "x": 300,
+    "y": 380
+   },
+   "say": [
+    "เหมือนเราอ่านรวดเดียวจบ",
+    "แล้วไม่กลับมาดูอีกเลย"
+   ]
+  },
+  {
+   "type": "art",
+   "art": "exam",
+   "zoom": [
+    1.0,
+    1.15
+   ],
+   "say": [
+    "วันสอบ เลยเหลือติดหัวนิดเดียว"
+   ]
+  },
+  {
+   "type": "curve",
+   "mode": "spaced",
+   "say": [
+    "แต่เขาเจออีกอย่างหนึ่ง",
+    "ถ้ากลับมาทวนซ้ำเป็นช่วง ๆ",
+    "แต่ละรอบ จะลืมช้าลงเรื่อย ๆ"
+   ]
+  },
+  {
+   "type": "phone",
+   "art": "phone",
+   "shot": "home",
+   "focus": [
+    0.04,
+    0.722,
+    0.5,
+    0.862
+   ],
+   "say": [
+    "ในแอป ซอบเพร็พ",
+    "ข้อไหนที่เคยตอบผิด",
+    "ระบบจะเอากลับมาให้ทวนเอง"
+   ],
+   "caps": [
+    "ในแอป SOBPREP",
+    null,
+    null
+   ]
+  },
+  {
+   "type": "phone",
+   "art": "phone",
+   "shot": "daily",
+   "steps": {
+    "at": 0,
+    "items": [
+     "พรุ่งนี้",
+     "3 วัน",
+     "7 วัน",
+     "14 วัน"
+    ]
+   },
+   "say": [
+    "วันถัดไป",
+    "แล้วสามวัน เจ็ดวัน สิบสี่วัน",
+    "ตอบถูกครบทุกรอบ ถึงนับว่าจำได้จริง"
+   ],
+   "caps": [
+    null,
+    "แล้ว 3 วัน 7 วัน 14 วัน",
+    null
+   ]
+  },
+  {
+   "type": "art",
+   "art": "win",
+   "zoom": [
+    1.0,
+    1.1
+   ],
+   "brand": {
+    "at": 1,
+    "text": "ลองฝึกฟรี sobprep.com/prep"
+   },
+   "say": [
+    "อ่านเยอะ ไม่เท่าทวนถูกจังหวะครับ",
+    "ลองฝึกฟรีได้ที่ ซอบเพร็พ ดอทคอม"
+   ],
+   "caps": [
+    null,
+    "ลองฝึกฟรีที่ sobprep.com"
+   ]
+  }
+ ]
+}

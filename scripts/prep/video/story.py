@@ -41,28 +41,38 @@ def tts(text, voice, model, cache):
 def clean(x):
     """Gemini TTS ends each line with ~0.1 s of loud noise after the speech has gone quiet. Drop any short, noise-like
     tail (or head) that follows/precedes a quiet gap, trim the silence, and fade the edges so lines join smoothly."""
+    # Newer TTS output: speech, a few ms of exact digital zeros, then the noise burst. Cut at a zero run near either end.
+    # Once cut there, skip the gap-based check on that end: it would take the real last (or first) syllable for a burst.
+    cut_end = cut_start = False
+    z = np.concatenate([[0], (x == 0).astype(np.int8), [0]]); dz = np.diff(z)
+    for a, b in zip(np.where(dz == 1)[0], np.where(dz == -1)[0]):
+        if b - a < 100: continue                                   # ≥ ~4 ms of exact zeros
+        if len(x) - b < int(0.2 * SR) and a > int(0.3 * SR): x = x[:a]; cut_end = True; break
+    z = np.concatenate([[0], (x == 0).astype(np.int8), [0]]); dz = np.diff(z)
+    for a, b in zip(np.where(dz == 1)[0], np.where(dz == -1)[0]):
+        if b - a >= 100 and 0 < a < int(0.2 * SR) and len(x) - b > int(0.3 * SR): x = x[b:]; cut_start = True; break
     f = int(0.02 * SR); n = len(x) // f
     if n < 6: return x
     fr = x[:n * f].reshape(n, f)
     db = 20 * np.log10(np.sqrt((fr ** 2).mean(1)) + 1e-9)
     zc = (np.abs(np.diff(np.sign(fr), axis=1)) / 2).mean(1)
     quiet = db < -45
-    def burst_end():  # index where speech really ends
+    def burst_end(lim=18):  # index where speech really ends
         i = n
         while i > 0 and not quiet[i - 1]: i -= 1          # the loud run at the very end
         run = n - i
         j = i
         while j > 0 and quiet[j - 1]: j -= 1              # the quiet gap before it
-        if 0 < run <= 18 and i - j >= 4 and zc[i:].mean() > 0.08: return j
+        if 0 < run <= lim and i - j >= 4 and zc[i:].mean() > 0.08: return j
         return n
-    def burst_start():
+    def burst_start(lim=18):
         i = 0
         while i < n and not quiet[i]: i += 1
         run = i; j = i
         while j < n and quiet[j]: j += 1
-        if 0 < run <= 18 and j - i >= 4 and zc[:i].mean() > 0.08: return j
+        if 0 < run <= lim and j - i >= 4 and zc[:i].mean() > 0.08: return j
         return 0
-    a, b = burst_start(), burst_end()
+    a = burst_start(4 if cut_start else 18); b = burst_end(4 if cut_end else 18)   # after a zero-run cut only a tiny leftover blip goes
     y = x[a * f: b * f]
     idx = np.where(np.abs(y) > 0.01)[0]
     if len(idx): y = y[max(0, idx[0] - int(0.02 * SR)): idx[-1] + int(0.08 * SR)]

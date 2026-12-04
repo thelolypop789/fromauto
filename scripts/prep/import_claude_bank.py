@@ -28,7 +28,17 @@ FILES = {"bank-scenario-2026.json": "claude-scenario-2026-11", "bank-news-2026.j
          # วิชาเอกที่คลังบาง (17 พ.ย. 2569): ref เดียวทั้งชุด ซ่อน/ถอนได้ด้วย where ref = 'claude-major-2026-11'
          "bank-major-sci-2026-11.json": "claude-major-2026-11", "bank-major-agri-2026-11.json": "claude-major-2026-11",
          "bank-major-early-2026-11.json": "claude-major-2026-11", "bank-major-eng-2026-11.json": "claude-major-2026-11",
-         "bank-major-math-2026-11.json": "claude-major-2026-11"}
+         "bank-major-math-2026-11.json": "claude-major-2026-11",
+         # แผนพัฒนาคลังข้อสอบ ธ.ค. 2569 (ระยะ 1): ถอนทั้งชุดได้ด้วย where ref = 'claude-bank-2026-12'
+         "bank-a1-read-2026-12.json": "claude-bank-2026-12",
+         "bank-vec-cons-2026-12.json": "claude-bank-2026-12",
+         "bank-vec-agri-2026-12.json": "claude-bank-2026-12",
+         "bank-vec-mkt-2026-12.json": "claude-bank-2026-12",
+         "bank-vec-hotel-2026-12.json": "claude-bank-2026-12",
+         "bank-vec-eln-2026-12.json": "claude-bank-2026-12",
+         # นโยบายอาชีวศึกษา 2570 — นำเข้าเป็น review (แก้ 'approved' ใน SQL ที่สร้าง) ให้เจ้าของตรวจในคิวก่อน
+         "bank-vec-policy2570-2026-12.json": "claude-bank-2026-12",
+         "bank-vec-policy2570-deep-2026-12.json": "claude-bank-2026-12"}
 picked = sys.argv[1:] or ["bank-scenario-2026.json", "bank-news-2026.json"]
 rows = []
 for name, tag in ((n, FILES[n]) for n in picked):

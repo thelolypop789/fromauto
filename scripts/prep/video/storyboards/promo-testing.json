@@ -1,0 +1,412 @@
+{
+ "id": "promo-testing",
+ "source": "Testing effect: Roediger & Karpicke (2006), Psychological Science — อ่านซ้ำชนะเมื่อทดสอบหลัง 5 นาที, ทำแบบทดสอบชนะเมื่อทดสอบหลัง 1 สัปดาห์; ฟีเจอร์แอป: src/prep/Guide.tsx (จำลองสอบ, ผลรายหมวด)",
+ "art": {
+  "room": "Empty cozy study room with NO characters: two small wooden desks side by side with lamps, bookshelves, a window with daylight, posters with no writing. Leave a wide open floor area in the middle and lower half of the picture where characters will stand. Ceiling at the very top, wooden floor at the very bottom.",
+  "hall": "Empty large exam hall with NO characters: rows of identical small desks with blank answer sheets seen from the front, a big wall clock, tall windows. Leave an open aisle area in the middle and lower half of the picture. Ceiling at the very top, floor at the very bottom.",
+  "psylab": "Empty university psychology research room with NO characters: a big blank whiteboard, shelves with folders, a desk with a computer and stacks of papers, a few chairs. Leave a wide open floor area in the middle and lower half of the picture. Ceiling lights at the very top, floor tiles at the very bottom."
+ },
+ "scenes": [
+  {
+   "type": "stage",
+   "bg": "room",
+   "zoom": [
+    1.0,
+    1.06
+   ],
+   "banner": "อ่านซ้ำ 10 รอบ\nvs ทำข้อสอบ ใครชนะ?",
+   "actors": [
+    {
+     "id": "fah",
+     "pose": "fah_read",
+     "x": 300,
+     "h": 560,
+     "enter": "left",
+     "talk": [
+      1
+     ]
+    },
+    {
+     "id": "fai",
+     "pose": "fai_phone",
+     "x": 780,
+     "h": 560,
+     "enter": "right",
+     "talk": [
+      2
+     ]
+    }
+   ],
+   "say": [
+    "ฝาแฝดคู่นี้ เตรียมสอบคนละแบบ",
+    "ฟ้า อ่านหนังสือซ้ำไปเรื่อย ๆ",
+    "ไฟ เอาแต่ทำข้อสอบ",
+    "คิดว่าใครจำได้มากกว่ากันครับ"
+   ]
+  },
+  {
+   "type": "stage",
+   "bg": "room",
+   "zoom": [
+    1.08,
+    1.14
+   ],
+   "actors": [
+    {
+     "id": "fah",
+     "pose": "fah_read",
+     "x": 540,
+     "h": 760,
+     "enter": "pop",
+     "talk": [
+      0,
+      2
+     ],
+     "poses": [
+      [
+       1,
+       "fah_sleep"
+      ],
+      [
+       2,
+       "fah_idle"
+      ]
+     ],
+     "fx": [
+      [
+       1,
+       "zzz"
+      ],
+      [
+       2,
+       "sparkle"
+      ]
+     ],
+     "bubble": {
+      "at": 2,
+      "text": "จำได้หมดแล้ว!"
+     }
+    }
+   ],
+   "say": [
+    "ฟ้าอ่านจบรอบที่สิบ",
+    "คุ้นตาไปหมดทุกหน้า",
+    "รู้สึกเลยว่า จำได้แล้ว"
+   ]
+  },
+  {
+   "type": "stage",
+   "bg": "room",
+   "zoom": [
+    1.08,
+    1.14
+   ],
+   "actors": [
+    {
+     "id": "fai",
+     "pose": "fai_phone",
+     "x": 540,
+     "h": 760,
+     "enter": "pop",
+     "talk": [
+      0,
+      2
+     ],
+     "poses": [
+      [
+       1,
+       "fai_think"
+      ],
+      [
+       2,
+       "fai_phone"
+      ]
+     ],
+     "fx": [
+      [
+       1,
+       "sweat"
+      ],
+      [
+       1,
+       "shake"
+      ]
+     ],
+     "bubble": {
+      "at": 1,
+      "text": "ข้อนี้อะไรนะ…"
+     }
+    }
+   ],
+   "say": [
+    "ส่วนไฟ ทำข้อสอบแล้วผิดเพียบ",
+    "ต้องนั่งนึกจนหัวแทบระเบิด",
+    "แต่ก็ยังทำต่อทุกวัน"
+   ]
+  },
+  {
+   "type": "stage",
+   "bg": "psylab",
+   "zoom": [
+    1.0,
+    1.08
+   ],
+   "tag": [
+    "ค.ศ. 2006",
+    "Roediger & Karpicke"
+   ],
+   "actors": [
+    {
+     "id": "prof",
+     "pose": "prof_point",
+     "x": 540,
+     "h": 720,
+     "enter": "right",
+     "talk": [
+      0,
+      2,
+      3,
+      4
+     ],
+     "fx": [
+      [
+       0,
+       "bulb"
+      ]
+     ]
+    }
+   ],
+   "say": [
+    "เรื่องนี้ มีคนทดลองจริงครับ",
+    "ปี ค.ศ. สองพันหก",
+    "ให้นักศึกษาอ่านบทความเดียวกัน",
+    "กลุ่มหนึ่ง อ่านซ้ำ",
+    "อีกกลุ่ม ทำแบบทดสอบนึกทวน"
+   ],
+   "caps": [
+    null,
+    "ปี ค.ศ. 2006",
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "type": "bars",
+   "title": "ผลการทดลอง",
+   "tag": "Roediger & Karpicke, 2006",
+   "legend": [
+    "อ่านซ้ำ",
+    "ทำแบบทดสอบ"
+   ],
+   "rounds": [
+    {
+     "at": 0,
+     "label": "5 นาทีต่อมา",
+     "a": 0.82,
+     "b": 0.75
+    },
+    {
+     "at": 2,
+     "label": "1 สัปดาห์ต่อมา",
+     "a": 0.42,
+     "b": 0.56
+    }
+   ],
+   "pill": {
+    "at": 3,
+    "text": "ระยะยาว: ฝึกนึก ชนะ อ่านซ้ำ"
+   },
+   "say": [
+    "ทดสอบหลังห้านาที",
+    "กลุ่มอ่านซ้ำ ชนะนิดหน่อย",
+    "แต่พอผ่านไปหนึ่งสัปดาห์",
+    "กลุ่มทำแบบทดสอบ จำได้มากกว่า"
+   ]
+  },
+  {
+   "type": "stage",
+   "bg": "psylab",
+   "zoom": [
+    1.08,
+    1.0
+   ],
+   "actors": [
+    {
+     "id": "prof",
+     "pose": "prof_point",
+     "x": 540,
+     "h": 720,
+     "talk": [
+      0,
+      1,
+      2
+     ],
+     "fx": [
+      [
+       0,
+       "bulb"
+      ]
+     ]
+    }
+   ],
+   "say": [
+    "เพราะการดึงความจำออกมาใช้",
+    "คือการฝึกความจำโดยตรง",
+    "ส่วนอ่านซ้ำ มักทำให้รู้สึกว่าจำได้ มากกว่าที่จำได้จริง"
+   ]
+  },
+  {
+   "type": "stage",
+   "bg": "hall",
+   "zoom": [
+    1.0,
+    1.08
+   ],
+   "banner": "วันสอบจริง",
+   "actors": [
+    {
+     "id": "fah",
+     "pose": "fah_idle",
+     "x": 300,
+     "h": 560,
+     "enter": "left",
+     "talk": [
+      1
+     ],
+     "poses": [
+      [
+       1,
+       "fah_shock"
+      ]
+     ],
+     "fx": [
+      [
+       1,
+       "question"
+      ],
+      [
+       1,
+       "shake"
+      ]
+     ]
+    },
+    {
+     "id": "fai",
+     "pose": "fai_idle",
+     "x": 780,
+     "h": 560,
+     "enter": "right",
+     "talk": [
+      2
+     ],
+     "poses": [
+      [
+       2,
+       "fai_cheer"
+      ]
+     ],
+     "fx": [
+      [
+       2,
+       "sparkle"
+      ]
+     ]
+    }
+   ],
+   "say": [
+    "พอถึงวันสอบจริง",
+    "ฟ้านึกอะไรไม่ออกเลย",
+    "ส่วนไฟ ตอบได้สบาย"
+   ]
+  },
+  {
+   "type": "phone",
+   "art": "room",
+   "shot": "mock",
+   "focus": [
+    0.6,
+    0.02,
+    0.8,
+    0.075
+   ],
+   "say": [
+    "ในแอป ซอบเพร็พ มีโหมดจำลองสอบ",
+    "จำนวนข้อและเวลา เท่าสนามจริง",
+    "ไม่เฉลยจนกว่าจะส่ง"
+   ],
+   "caps": [
+    "ในแอป SOBPREP มีโหมดจำลองสอบ",
+    null,
+    null
+   ]
+  },
+  {
+   "type": "phone",
+   "art": "room",
+   "shot": "result",
+   "focus": [
+    0.03,
+    0.5,
+    0.97,
+    0.81
+   ],
+   "say": [
+    "ส่งแล้วเห็นคะแนนรายหมวด",
+    "เรียงจากหมวดที่ถูกน้อยที่สุด",
+    "รู้เลยว่าต้องซ่อมตรงไหน"
+   ]
+  },
+  {
+   "type": "stage",
+   "bg": "hall",
+   "zoom": [
+    1.0,
+    1.06
+   ],
+   "brand": {
+    "at": 1,
+    "text": "ลองทำข้อสอบฟรี sobprep.com/prep"
+   },
+   "actors": [
+    {
+     "id": "fah",
+     "pose": "fah_cheer",
+     "x": 300,
+     "h": 560,
+     "enter": "left",
+     "talk": [
+      0
+     ],
+     "fx": [
+      [
+       0,
+       "sparkle"
+      ]
+     ]
+    },
+    {
+     "id": "fai",
+     "pose": "fai_cheer",
+     "x": 780,
+     "h": 560,
+     "enter": "right",
+     "fx": [
+      [
+       0,
+       "sparkle"
+      ]
+     ]
+    }
+   ],
+   "say": [
+    "ฟ้าเลยหันมาฝึกทำข้อสอบด้วยแล้วครับ",
+    "ลองทำข้อสอบฟรีได้ที่ ซอบเพร็พ ดอทคอม"
+   ],
+   "caps": [
+    null,
+    "ลองทำข้อสอบฟรีที่ sobprep.com"
+   ]
+  }
+ ]
+}

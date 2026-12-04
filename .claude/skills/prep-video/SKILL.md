@@ -16,6 +16,7 @@ description: Make a SOBPREP video clip in the owner's chosen house style — sto
 | `promo_art.py` | วาดฉากการ์ตูนจาก `"art"` ใน storyboard → `.cache/art/<ชื่อ>.png` (Gemini `gemini-2.5-flash-image` ผ่าน `prep-media` action `image`, ใช้รูปน้องไฟเป็นต้นแบบ) |
 | `promo.py` | ตัวทำคลิป: storyboard → TTS → ภาพ → mp4 |
 | `story.py` | เสียง: `tts()` (แคช `.cache/tts/`), `clean()` ตัดเสียงซ่า, `build_audio()` |
+| `cast.py` | ตัวละครแยกท่า (sprite) → `assets/cast/<ตัว>_<ท่า>.webp` (commit ไว้ ใช้ซ้ำข้ามคลิป) วาดบนพื้นเขียวแล้วเจาะพื้นหลังเอง |
 | `qa.py` | contact sheet + นับเสียงซ่า |
 
 ## ขั้นตอน
@@ -30,6 +31,16 @@ description: Make a SOBPREP video clip in the owner's chosen house style — sto
 8. `python3 -I qa.py out/<id>.mp4` → ดู `out/<id>.sheet.png` และ `noise bursts: 0`
 9. ส่งด้วย SendUserFile (display render) บอกว่าตรวจจากภาพ + ตัวเลขคลื่นเสียง ไม่ได้ฟังด้วยหู และไฟล์ใน container หายเมื่อปิด session
 10. commit เฉพาะ storyboard/โค้ด (ไม่ commit mp4/wav/`.cache`)
+
+## แอนิเมชันตัวละคร (แบบที่ 2 — เจ้าของเลือกแล้ว 4 ธ.ค.)
+
+ตัวอย่าง: `storyboards/promo-testing.json` (ฝาแฝดฟ้า-ไฟ + Testing Effect, 69 วิ)
+- ตัวละครที่มีแล้ว (`assets/cast/`): **ไฟ** ส้ม `fai_idle/phone/think/cheer` · **ฟ้า** ฟ้า ใส่แว่น `fah_idle/read/sleep/shock/cheer` · **นักวิจัย** ม่วง เสื้อกาวน์ `prof_point` — ใช้ซ้ำก่อนวาดใหม่ ท่าใหม่เพิ่มใน `POSES` ของ `cast.py` แล้ว `python3 -I cast.py <ท่า>` (ท่าแรกของตัวนั้นเป็นภาพอ้างอิงให้หน้าตาเหมือนเดิม; ~1.3 บาท/ท่า)
+- ฉากหลังสำหรับ stage ต้องเป็น **ฉากว่างไม่มีตัวละคร** และเว้นพื้นโล่งครึ่งล่าง; ตั้งชื่อ art ไม่ให้ซ้ำของเดิมใน `.cache/art` (ชื่อซ้ำ = ไม่วาดใหม่)
+- ฉาก `stage` `{bg, zoom, banner?, tag?, brand?, actors:[...]}`; actor `{id, pose, x, h, enter: left|right|pop, talk:[ลำดับประโยค], poses:[[at, ท่า]], fx:[[at, zzz|sweat|sparkle|question|bulb|shake]], bubble:{at,text}, flip?}` — เท้าอยู่ที่ y=1250, `talk` = ตัวเด้งตามความดังเสียงพากย์ในประโยคนั้น, ท่า `*_cheer` กระโดดเอง
+- ฉาก `bars` `{title, tag, legend:[a,b], rounds:[{at,label,a,b}], pill?}` — แท่งเทียบ 2 กลุ่ม เป็นภาพประกอบตามทิศทางผลวิจัย (มีป้ายบอกไว้) ไม่ใช่ตัวเลขจริง
+- เรนเดอร์ช้ากว่าแบบภาพนิ่ง (~2.8 นาที/คลิป 70 วิ)
+- บทเรียน: Gemini ไม่ทำพื้นเขียวสด (ออกเขียวหม่น มี vignette) → `key_green` อ่านสีพื้นจากขอบ + flood fill จากทุกจุดบนขอบ; `Image.fromarray(...)` ต้อง `.copy()` ก่อน `floodfill` ไม่งั้นไม่เติมอะไรเลย; เช็ก sprite บนพื้นบานเย็นทุกครั้ง (ส่วนที่โปร่งผิดจะเห็นชัด)
 
 ## โครงเรื่อง (45–60 วินาที, 8–10 ฉาก)
 
@@ -89,7 +100,7 @@ description: Make a SOBPREP video clip in the owner's chosen house style — sto
 
 ## ค่าใช้จ่ายโดยประมาณต่อคลิป
 
-ภาพ ~0.039 USD/ภาพ × 6–9 + เสียงราว 0.02 USD → **~0.25–0.40 USD (8–13 บาท)**; บอกผู้ใช้เป็นค่าประมาณ ยอดจริงดูใน Google AI Studio / Cloud Billing
+ภาพ ~0.039 USD/ภาพ × 6–9 + เสียงราว 0.02 USD → **~0.25–0.40 USD (8–13 บาท)**; แบบแอนิเมชันใช้ตัวละครที่มีแล้วฟรี จ่ายแค่ฉากหลัง + ท่าใหม่ (คลิปแรก 13 ท่า+ฉาก ≈ 0.55 USD ≈ 19 บาท); บอกผู้ใช้เป็นค่าประมาณ ยอดจริงดูใน Google AI Studio / Cloud Billing
 
 ## แคปชันตอนโพสต์ (ถ้าผู้ใช้ขอ)
 

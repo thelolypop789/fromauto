@@ -18,7 +18,7 @@ from PIL import Image, ImageDraw, ImageFilter
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import story
-from lib import W, H, REPO, CREAM, GOLD, INK, MAROON, GREEN, RED, text_img, text_w, pill, prog, ease_out, ease_in_out, back_out, _tokens
+from lib import W, H, REPO, CREAM, GOLD, INK, MAROON, GREEN, RED, text_img, text_w, pill, prog, ease_out, ease_in_out, back_out, _tokens, burst
 
 FPS = 30
 CAP_Y = 1400          # กลางซับ: เหนือปุ่มของ TikTok (ล่าง ~1550+)
@@ -356,7 +356,134 @@ def sc_ladder(c, sc, t, P, T):
             d.line([(ax, pos[i - 1][1] + gap * 0.3 + 40), (ax, pos[i - 1][1] + gap * 0.3 + 40 + (gap - 80) * u)], fill=(*GOLD, 255), width=8)
         put(c, im, x + width / 2 + 25 + (1 - u) * 500, y + gap * 0.3, 1.0, u)
 
-SCENES = {"art": sc_art, "phone": sc_phone, "cards": sc_cards, "ladder": sc_ladder,
+
+# ---------------------------------------------------------------- character animation (assets/cast จาก cast.py)
+ENV = np.zeros(1)        # ความดังของเสียงพากย์ต่อเฟรม (0–1) ใช้ทำตัวเด้งตอนพูด — main() เติมให้
+FEET = 1250              # ระดับเท้าตัวละคร (ซับอยู่ใต้นี้)
+
+@lru_cache(None)
+def cast_img(pose, h):
+    im = Image.open(os.path.join(HERE, "assets", "cast", pose + ".webp")).convert("RGBA")
+    return im.resize((max(1, int(im.width * h / im.height)), h), Image.LANCZOS)
+
+def env_at(t):
+    i = int(t * FPS); return float(ENV[i]) if 0 <= i < len(ENV) else 0.0
+
+def phrase_at(t, sc, times, k):
+    for pi in range(len(sc["say"])):
+        a, b = times[(k, pi)]
+        if a <= t < b: return pi
+    return -1
+
+def draw_fx(c, kind, cx, top, h, t, t0):
+    d = ImageDraw.Draw(c); u = t - t0
+    if kind == "zzz":
+        for i in range(3):
+            ph = (u * 0.7 + i / 3) % 1
+            put(c, text_img("Z", int(44 + 26 * i), 800, (255, 255, 255), 4, (30, 30, 60)), cx + h * 0.28 + ph * 90, top + 40 - ph * 200, 1.0, 1 - ph)
+    elif kind == "sweat":
+        for i, (dx, dy) in enumerate(((-0.30, 0.18), (0.32, 0.12), (0.36, 0.30))):
+            ph = (u * 1.4 + i * 0.33) % 1; x, y = cx + dx * h, top + dy * h + ph * 60
+            r = 16; al = int(255 * (1 - ph))
+            ov = Image.new("RGBA", (60, 80), (0, 0, 0, 0)); od = ImageDraw.Draw(ov)
+            od.polygon([(30, 2), (14, 46), (46, 46)], fill=(120, 200, 255, al)); od.ellipse([12, 30, 48, 66], fill=(120, 200, 255, al), outline=(30, 60, 120, al), width=3)
+            c.alpha_composite(ov, (int(x - 30), int(y - 40)))
+    elif kind == "sparkle":
+        for i in range(5):
+            ph = (u * 0.9 + i / 5) % 1; ang = i * 1.26 + u * 0.4
+            x, y = cx + math.cos(ang) * h * 0.55, top + h * 0.35 + math.sin(ang) * h * 0.45
+            s = math.sin(ph * math.pi)
+            ov = Image.new("RGBA", (W, H), (0, 0, 0, 0)); burst(ov, x, y, 30 * s + 4, (255, 226, 110), 4, int(255 * s)); c.alpha_composite(ov)
+    elif kind == "question":
+        b = abs(math.sin(u * 5)) * 18
+        put(c, text_img("?", 130, 800, (255, 255, 255), 8, (40, 30, 70)), cx + h * 0.32, top - 10 - b, back_out(prog(t, t0, 0.3)), rot=-12)
+        put(c, text_img("?", 90, 800, (255, 255, 255), 6, (40, 30, 70)), cx - h * 0.34, top + 30 - b * 0.6, back_out(prog(t, t0 + 0.15, 0.3)), rot=14)
+    elif kind == "bulb":
+        s = back_out(prog(t, t0, 0.35)); x, y = cx + h * 0.42, top + 20
+        ov = Image.new("RGBA", (W, H), (0, 0, 0, 0)); burst(ov, x, y, (70 + 8 * math.sin(u * 6)) * s, (255, 236, 140), 10, 150); c.alpha_composite(ov)
+        dd = ImageDraw.Draw(c); r = 34 * s
+        dd.ellipse([x - r, y - r, x + r, y + r], fill=(255, 220, 80, 255), outline=(60, 40, 20, 255), width=5)
+        dd.rectangle([x - r * 0.45, y + r * 0.8, x + r * 0.45, y + r * 1.35], fill=(150, 150, 160, 255), outline=(60, 40, 20, 255), width=4)
+
+def draw_actor(c, a, t, P, T, talking):
+    pose = a["pose"]; t_pose = T[0]
+    for at, ps in a.get("poses", []):
+        if t >= P(at): pose, t_pose = ps, P(at)
+    h = a.get("h", 600); x = a.get("x", W / 2)
+    # เข้าฉาก
+    e = a.get("enter"); ue = ease_out(prog(t, T[0], 0.45))
+    if e == "left": x -= (1 - ue) * (x + 400)
+    elif e == "right": x += (1 - ue) * (W - x + 400)
+    pop = back_out(prog(t, T[0], 0.35)) if e == "pop" else 1.0
+    # หายใจ + เด้งตอนพูด + กระโดดท่าดีใจ + สั่น
+    ph = hash(a["id"]) % 7; br = math.sin((t + ph) * 2 * math.pi * 0.7)
+    ev = env_at(t) if talking else 0.0
+    sy = 1 + 0.018 * br + 0.09 * ev; sx = 1 - 0.010 * br - 0.04 * ev
+    s_pose = back_out(prog(t, t_pose, 0.25)) if t_pose > T[0] else 1.0
+    s_pose = 0.88 + 0.12 * s_pose
+    hop = abs(math.sin((t - t_pose) * 2 * math.pi * 1.1)) * 46 if "cheer" in pose else 0
+    rot = math.sin(t * 7) * 2.5 * ev
+    fx = [f for at, f in a.get("fx", []) if t >= P(at)]
+    if "shake" in fx and t - P([at for at, f in a.get("fx", []) if f == "shake"][-1]) < 1.6: x += math.sin(t * 60) * 8
+    im = cast_img(pose, h)
+    if a.get("flip"): im = im.transpose(Image.FLIP_LEFT_RIGHT)
+    w2, h2 = int(im.width * sx * pop * s_pose), int(im.height * sy * pop * s_pose)
+    if w2 < 4 or h2 < 4: return
+    im = im.resize((w2, h2), Image.BILINEAR)
+    if rot: im = im.rotate(rot, Image.BICUBIC, expand=True)
+    # เงาใต้เท้า
+    sh = Image.new("RGBA", (int(w2 * 0.8), 40), (0, 0, 0, 0)); ImageDraw.Draw(sh).ellipse([0, 0, sh.width - 1, 39], fill=(0, 0, 0, 70))
+    c.alpha_composite(sh.filter(ImageFilter.GaussianBlur(6)), (int(x - sh.width / 2), int(FEET - 22)))
+    top = FEET - im.height - hop
+    c.alpha_composite(im, (int(x - im.width / 2), int(top)))
+    for at, f in a.get("fx", []):
+        if t >= P(at) and f != "shake": draw_fx(c, f, x, top, h, t, P(at))
+    bb = a.get("bubble")
+    if bb and t >= P(bb["at"]):
+        bi = bubble_img(bb["text"]); bx = min(max(x + bi.width * 0.2, bi.width / 2 + 30), W - bi.width / 2 - 30)
+        put(c, bi, bx, top - bi.height / 2 + 10, pop_s(t, P(bb["at"])))
+
+def sc_stage(c, sc, t, P, T):
+    a, b = sc.get("zoom", [1.0, 1.06]); u = ease_in_out(prog(t, T[0], T[1] - T[0]))
+    z = a + (b - a) * u; im = art(sc["bg"])
+    cw, ch = W / z, H / z; x0, y0 = (W - cw) / 2, (H - ch) / 2 * 0.8
+    c.paste(im.resize((W, H), Image.BILINEAR, box=(x0, y0, x0 + cw, y0 + ch)), (0, 0))
+    c.alpha_composite(bottom_shade())
+    k, times = sc["_k"], sc["_times"]; pi = phrase_at(t, sc, times, k)
+    for act in sorted(sc["actors"], key=lambda q: q.get("h", 600)):
+        draw_actor(c, act, t, P, T, pi in act.get("talk", []))
+    if sc.get("banner"): put(c, banner_img(sc["banner"]), W / 2, 300, pop_s(t, T[0] + 0.1), rot=-2)
+    if sc.get("tag"):
+        put(c, pill(sc["tag"][0], 70, INK, GOLD), W / 2, 230, pop_s(t, P(0)))
+        put(c, pill(sc["tag"][1], 44, (255, 255, 255), (*MAROON,)), W / 2, 345, pop_s(t, P(1)))
+    if sc.get("brand") and t >= P(sc["brand"]["at"]):
+        s = pop_s(t, P(sc["brand"]["at"])) * (1 + 0.03 * math.sin(t * 5)); put(c, brand_img(sc["brand"]["text"]), W / 2, 1180, s)
+
+def sc_bars(c, sc, t, P, T):
+    """แท่งเปรียบเทียบ 2 กลุ่มในแต่ละรอบ (ความสูงเป็นภาพประกอบตามทิศทางผลการทดลอง ไม่ใช่ตัวเลขจริง)"""
+    c.alpha_composite(navy_bg()); board_head(c, sc, t, T, P)
+    d = ImageDraw.Draw(c); x0, x1, base, top = 110, 970, 1180, 560
+    d.rounded_rectangle([70, 470, W - 70, 1290], radius=40, fill=(255, 250, 240, 255))
+    cols = [(0xE0, 0x7A, 0x3A), (0x3B, 0x8D, 0xD8)]
+    for i, lab in enumerate(sc["legend"]):   # คำอธิบายสี
+        lx = 140 + i * 380; d.rounded_rectangle([lx, 500, lx + 40, 540], radius=8, fill=(*cols[i], 255))
+        c.alpha_composite(text_img(lab, 38, 800, INK), (lx + 56, 488))
+    n = len(sc["rounds"]); gw = (x1 - x0) / n
+    for j, r in enumerate(sc["rounds"]):
+        if t < P(r["at"]): continue
+        cx = x0 + gw * (j + 0.5)
+        for i, v in enumerate((r["a"], r["b"])):
+            u = ease_out(prog(t, P(r["at"]) + 0.15 * i, 0.6)); bh = (base - top - 40) * v * u
+            bx = cx + (i - 1) * 140 + 10
+            d.rounded_rectangle([bx, base - bh, bx + 120, base], radius=14, fill=(*cols[i], 255))
+        win = 0 if r["a"] > r["b"] else 1
+        if t >= P(r["at"]) + 0.8:
+            bx = cx + (win - 1) * 140 + 70; put(c, pill("ชนะ", 32, (255, 255, 255), cols[win], pad=16), bx, base - (base - top - 40) * max(r["a"], r["b"]) - 40, pop_s(t, P(r["at"]) + 0.8))
+        lab = text_img(r["label"], 40, 800, INK); c.alpha_composite(lab, (int(cx - lab.width / 2), base + 12))
+    d.line([(x0, base), (x1, base)], fill=(60, 50, 60, 255), width=5)
+    im = text_img("ภาพประกอบ: ทิศทางตามผลการทดลอง", 26, 600, (150, 140, 130)); c.alpha_composite(im, (W - 100 - im.width, 1240))
+
+SCENES = {"stage": sc_stage, "bars": sc_bars, "art": sc_art, "phone": sc_phone, "cards": sc_cards, "ladder": sc_ladder,
           "curve": lambda c, sc, t, P, T: (sc_curve_forget if sc["mode"] == "forget" else sc_curve_spaced)(c, sc, t, P, T)}
 
 # ---------------------------------------------------------------- main
@@ -370,6 +497,11 @@ def main():
     voice, times, dur = story.build_audio(sb, a.voice, a.model, cache)
     caps = make_caps(sb, times)
     starts = [sc["_t"][0] for sc in sb["scenes"]]
+    global ENV
+    fr = int(story.SR / FPS); n = len(voice) // fr
+    rms = np.sqrt((voice[: n * fr].reshape(n, fr) ** 2).mean(1)); rms = rms / (np.percentile(rms, 95) or 1)
+    ENV = np.clip(np.convolve(rms, np.ones(3) / 3, mode="same"), 0, 1)
+    for k, sc in enumerate(sb["scenes"]): sc["_k"], sc["_times"] = k, times
 
     def frame(t):
         c = Image.new("RGBA", (W, H), (0, 0, 0, 255))

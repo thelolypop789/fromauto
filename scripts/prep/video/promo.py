@@ -113,6 +113,7 @@ def make_caps(sb, times):
         for pi, say in enumerate(sc["say"]):
             txt = (sc.get("caps") or [None] * 99)[pi] or say
             a, b = times[(si, pi)]; gs = cap_groups(txt); L = sum(len(g) for g in gs); t = a
+            if not gs: continue   # caps = " " → ไม่มีซับช่วงนี้ (เช่น ช่วงนับถอยหลังควิซ)
             for g in gs:
                 d = (b - a) * len(g) / L; caps.append((t, t + d, g)); t += d
             caps[-1] = (caps[-1][0], b + 0.18, caps[-1][2])
@@ -483,7 +484,49 @@ def sc_bars(c, sc, t, P, T):
     d.line([(x0, base), (x1, base)], fill=(60, 50, 60, 255), width=5)
     im = text_img("ภาพประกอบ: ทิศทางตามผลการทดลอง", 26, 600, (150, 140, 130)); c.alpha_composite(im, (W - 100 - im.width, 1240))
 
-SCENES = {"stage": sc_stage, "bars": sc_bars, "art": sc_art, "phone": sc_phone, "cards": sc_cards, "ladder": sc_ladder,
+@lru_cache(None)
+def choice_img(text, label, state, width=900):
+    """ตัวเลือกควิซ: state 0 = ปกติ, 1 = ถูก (ขอบเขียว ✓), 2 = ผิด (จาง ✗)"""
+    size = 56; lines = wrap(text, size, width - 230, 800); h = max(136, 80 * len(lines) + 56)
+    im = Image.new("RGBA", (width, h), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
+    fill = (232, 252, 238, 255) if state == 1 else (255, 250, 240, 255)
+    d.rounded_rectangle([0, 0, width - 1, h - 1], radius=36, fill=fill, outline=(*GREEN, 255) if state == 1 else None, width=10 if state == 1 else 0)
+    d.ellipse([34, h / 2 - 46, 126, h / 2 + 46], fill=(*(GREEN if state == 1 else MAROON), 255))
+    li = text_img(label, 50, 800, (255, 255, 255)); im.alpha_composite(li, (int(80 - li.width / 2), int(h / 2 - li.height / 2 + 2)))
+    y = (h - 80 * len(lines)) // 2 - 14
+    for l in lines: im.alpha_composite(text_img(l, size, 800, INK), (156, y)); y += 80
+    mk = {1: ("✓", GREEN), 2: ("✗", RED)}.get(state)
+    if mk:
+        mi = text_img(mk[0], 84, 800, mk[1]); im.alpha_composite(mi, (width - mi.width - 30, int(h / 2 - mi.height / 2)))
+    if state == 2: im.putalpha(im.split()[3].point(lambda v: int(v * 0.55)))
+    return shadow(im, 14, 120)[0]
+
+def sc_quiz(c, sc, t, P, T):
+    """ควิซจุดหลอก: {n, q, choices:[..], ans, show, count, reveal, why?} — ตัวเลือกโผล่ที่ประโยค show,
+    นับถอยหลัง 3-2-1 ตลอดประโยค count, เฉลยที่ประโยค reveal (ข้อถูกขอบเขียว ข้อผิดจาง) + ป้ายแดง why"""
+    c.alpha_composite(navy_bg())
+    put(c, pill(sc["n"], 48, INK, GOLD, pad=30), W / 2, 300, pop_s(t, T[0] + 0.05))
+    qi = card_img(sc["q"], "", "", "lem"); put(c, qi, W / 2, 400 + (qi.height - 84) / 2, pop_s(t, T[0] + 0.15))
+    labs = "กขคง"; rev = t >= P(sc["reveal"])
+    ims = [choice_img(x, labs[i], (1 if i == sc["ans"] else 2) if rev else 0) for i, x in enumerate(sc["choices"])]
+    y = 400 + qi.height - 84 + 50
+    for i, im in enumerate(ims):
+        t0 = P(sc["show"]) + 0.25 * i
+        if t >= t0:
+            u = ease_out(prog(t, t0, 0.3)); sz = 1.0 + (0.06 * (1 - prog(t, P(sc["reveal"]), 0.3)) if rev and i == sc["ans"] else 0)
+            put(c, im, W / 2 + (1 - u) * 700, y + (im.height - 84) / 2, sz, u)
+        y += im.height - 84 + 24
+    k = sc["_k"]; a, b = sc["_times"][(k, sc["count"])]
+    if a <= t < b + 0.15 and not rev:   # นับถอยหลังกลางที่ว่างใต้ตัวเลือก
+        num = max(1, 3 - int(3 * (t - a) / max(0.3, b - a))); u = (3 * (t - a) / max(0.3, b - a)) % 1
+        d = ImageDraw.Draw(c); r = 76; cy = min(y + 100, 1275)
+        d.ellipse([W / 2 - r, cy - r, W / 2 + r, cy + r], fill=(*MAROON, 255), outline=(*GOLD, 255), width=10)
+        d.arc([W / 2 - r - 16, cy - r - 16, W / 2 + r + 16, cy + r + 16], -90, -90 + 360 * (1 - u), fill=(255, 255, 255, 255), width=10)
+        put(c, text_img(str(num), 110, 800, (255, 255, 255)), W / 2, cy - 6, 1.0 + 0.25 * (1 - ease_out(min(1, u * 4))))
+    if rev and sc.get("why"):
+        put(c, pill(sc["why"], 44, (255, 255, 255), (0xD8, 0x2A, 0x2A), pad=30), W / 2, min(y + 60, 1250), pop_s(t, P(sc["reveal"]) + 0.3), rot=-2)
+
+SCENES = {"quiz": sc_quiz, "stage": sc_stage, "bars": sc_bars, "art": sc_art, "phone": sc_phone, "cards": sc_cards, "ladder": sc_ladder,
           "curve": lambda c, sc, t, P, T: (sc_curve_forget if sc["mode"] == "forget" else sc_curve_spaced)(c, sc, t, P, T)}
 
 # ---------------------------------------------------------------- main

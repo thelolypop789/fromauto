@@ -527,13 +527,13 @@ def sc_quiz(c, sc, t, P, T):
         put(c, pill(sc["why"], 44, (255, 255, 255), (0xD8, 0x2A, 0x2A), pad=30), W / 2, min(y + 60, 1250), pop_s(t, P(sc["reveal"]) + 0.3), rot=-2)
 
 @lru_cache(None)
-def cell_img(text, tone, w=430, h=250):
+def cell_img(text, tone, w=440, h=270):
     """ช่องตาราง 2×2: บรรทัดแรกตัวใหญ่ (ชื่อ) ที่เหลือตัวเล็ก (ตัวอย่าง)"""
     im = Image.new("RGBA", (w, h), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
     d.rounded_rectangle([0, 0, w - 1, h - 1], radius=30, fill=(255, 250, 240, 255), outline=(*TONES.get(tone, GOLD), 255), width=8)
-    parts = text.split("\n"); head = wrap(parts[0], 52, w - 50, 800); rest = [l2 for l in parts[1:] for l2 in wrap(l, 38, w - 50, 700)]
+    parts = text.split("\n"); head = wrap(parts[0], 48, w - 40, 800); rest = [l2 for l in parts[1:] for l2 in wrap(l, 38, w - 50, 700)]
     tot = 70 * len(head) + 52 * len(rest); y = (h - tot) // 2 - 8
-    for l in head: li = text_img(l, 52, 800, INK); im.alpha_composite(li, ((w - li.width) // 2, y)); y += 70
+    for l in head: li = text_img(l, 48, 800, INK); im.alpha_composite(li, ((w - li.width) // 2, y)); y += 70
     for l in rest: li = text_img(l, 38, 700, (110, 90, 90)); im.alpha_composite(li, ((w - li.width) // 2, y)); y += 52
     return shadow(im, 12, 110)[0]
 
@@ -544,7 +544,7 @@ def sc_grid(c, sc, t, P, T):
     xs = (85 + 215, 545 + 215)
     for i, lab in enumerate(sc["cols"]):
         put(c, pill(lab, 40, INK, GOLD, pad=26), xs[i], 480, pop_s(t, T[0] + 0.3 + 0.1 * i))
-    tops = (530, 890)
+    tops = (530, 910)
     for r, row in enumerate(sc["rows"]):
         t0 = min(P(x["at"]) for x in sc["cells"] if x["r"] == r)
         if t >= t0:
@@ -554,7 +554,7 @@ def sc_grid(c, sc, t, P, T):
     for x in sc["cells"]:
         t0 = P(x["at"]) + x.get("dt", 0)
         if t >= t0:
-            im = cell_img(x["text"], sc["rows"][x["r"]]["tone"]); put(c, im, xs[x["c"]], tops[x["r"]] + 80 + 125, pop_s(t, t0))
+            im = cell_img(x["text"], sc["rows"][x["r"]]["tone"]); put(c, im, xs[x["c"]], tops[x["r"]] + 80 + 135, pop_s(t, t0))
 
 SCENES = {"grid": sc_grid, "quiz": sc_quiz, "stage": sc_stage, "bars": sc_bars, "art": sc_art, "phone": sc_phone, "cards": sc_cards, "ladder": sc_ladder,
           "curve": lambda c, sc, t, P, T: (sc_curve_forget if sc["mode"] == "forget" else sc_curve_spaced)(c, sc, t, P, T)}

@@ -156,15 +156,60 @@ const INSTALL_TEXT = `📲 SOBPREP เป็นเว็บแอป ไม่�
 👉 ${LINK}
 ล็อกอินด้วย Google บัญชีเดิม ข้อมูลและแพ็กใช้ได้ทุกเครื่อง`;
 
-const GROUP_TEXT = `👥 ซื้อเป็นกลุ่ม จ่ายครั้งเดียว ได้คีย์ตามจำนวนคน
-🔥 2 คน ลด 20% · 🚀 5 คน ลด 30% (จากราคาปกติ ทุกแพ็ก)
+// ---------- ซื้อกลุ่ม: ยอดรวมจริงจาก prep_group_quotes (prep.group_deals × prep.prices) ----------
 
-1️⃣ เข้า ${BUY}
+export type GroupQuote = { seats: number; name: string; emoji: string; pct_off: number; package: string; term: string;
+  per_seat: number; total: number };
+// ใช้เมื่ออ่าน prep_group_quotes ไม่ได้ — คำนวณจากราคาที่มีด้วยกติกาเดียวกับ prep.seat_price (ปัดเป็นบาท)
+export const FALLBACK_DEALS = [{ seats: 2, name: "คู่หูไฟลุก", emoji: "🔥", pct_off: 20 }, { seats: 5, name: "แก๊งเปลวไฟ", emoji: "🚀", pct_off: 30 }];
+export const seatPrice = (base: number, pct: number) => Math.max(1, Math.round(base * (100 - pct) / 100));
+export function groupQuotes(prices: Price[], terms = ["year", "round"]): GroupQuote[] {
+  return FALLBACK_DEALS.flatMap(d => ["ALL", "B"].flatMap(pkg => terms.filter(t => prices.some(p => p.package === pkg && p.term === t)).map(term => {
+    const per = seatPrice(amount(prices, pkg, term), d.pct_off);
+    return { ...d, package: pkg, term, per_seat: per, total: per * d.seats };
+  })));
+}
+
+const TERM_NAME: Record<string, string> = { year: "รายปี", round: "3 เดือน", lifetime: "ซื้อขาด" };
+const TERM_ORDER = ["year", "round", "lifetime"];
+const GROUP_STEPS = `1️⃣ เข้า ${BUY}
 2️⃣ เลือกแพ็กและแบบ แล้วเลือกจำนวนคน
 3️⃣ สแกน QR (ยอดรวมลดแล้ว) แนบสลิป กด "ส่งสลิป"
 4️⃣ อนุมัติแล้วได้คีย์ตามจำนวนคน ส่งให้เพื่อนกรอกที่แท็บ "ฉัน" > "มีคีย์แล้ว? เปิดใช้งาน"
 
 📌 ซื้อกลุ่มใช้ร่วมกับโค้ดส่วนลดไม่ได้`;
+
+// พรีเซต "ซื้อกลุ่ม": ยอดที่ต้องโอนจริงต่อแพ็ก (เดิมบอกแค่ % ลด ลูกค้าต้องถามซ้ำ — chat_summaries 4 ธ.ค. 69)
+export function groupText(quotes: GroupQuote[]): string {
+  const qs = quotes.filter(q => (q.package === "ALL" || q.package === "B") && TERM_NAME[q.term] && q.total > 0 && q.seats > 1);
+  if (!qs.length) return `👥 ซื้อเป็นกลุ่ม จ่ายครั้งเดียว ได้คีย์ตามจำนวนคน
+🔥 2 คน ลด 20% · 🚀 5 คน ลด 30% (จากราคาปกติ ทุกแพ็ก) ยอดรวมขึ้นในหน้าซื้อ
+
+${GROUP_STEPS}`;
+  const blocks = [...new Set(qs.map(q => q.seats))].sort((a, b) => a - b).map(seats => {
+    const d = qs.filter(q => q.seats === seats);
+    const line = (pkg: string, label: string) => {
+      const ts = d.filter(q => q.package === pkg).sort((a, b) => TERM_ORDER.indexOf(a.term) - TERM_ORDER.indexOf(b.term));
+      return ts.length ? `${label}\n` + ts.map(q => `• ${TERM_NAME[q.term]} รวม ${q.total} บาท (คนละ ${q.per_seat})`).join("\n") : "";
+    };
+    return [`${d[0].emoji} ${d[0].name} ${seats} คน ลด ${d[0].pct_off}%`,
+      line("ALL", "⭐ แพ็กครบทุกภาค"), line("B", "📗 ภาค ข + วิชาเอก")].filter(Boolean).join("\n");
+  });
+  return `👥 ซื้อเป็นกลุ่ม จ่ายครั้งเดียว ได้คีย์ตามจำนวนคน
+
+${blocks.join("\n\n")}
+
+${GROUP_STEPS}`;
+}
+
+// ถามซื้อกลุ่มซ้ำภายใน 10 นาที = พรีเซตไม่ตอบโจทย์ → ส่งต่อแอดมินแทนการส่งข้อความเดิมซ้ำ
+export const REPEAT_WINDOW_MS = 10 * 60_000;
+export const GROUP_HANDOFF_TEXT = `ส่งเรื่องซื้อกลุ่มให้แอดมินแล้วครับ 🙋 ทีมงานจะตอบกลับโดยเร็วที่สุด
+พิมพ์ไว้ได้เลยว่าซื้อกี่คน แพ็กไหน (ครบทุกภาค / ภาค ข) และแบบไหน (รายปี / 3 เดือน) หรือติดขั้นตอนไหน`;
+export function repeatedPreset(history: unknown, id: string, now = Date.now(), windowMs = REPEAT_WINDOW_MS): boolean {
+  return (Array.isArray(history) ? history : []).some(t => !!t && t.role === "assistant" && t.src === `preset:${id}`
+    && typeof t.at === "number" && t.at <= now && now - t.at < windowMs);
+}
 
 export const ADMIN_TEXT = `รับทราบครับ 🙋 ทีมงานจะตอบกลับโดยเร็วที่สุด
 ระหว่างรอ รบกวนพิมพ์รายละเอียดไว้ได้เลย เช่น
@@ -231,7 +276,7 @@ ${BUY.replace("?", `?promo=${p.code}&`)}`;
   }).join("\n\n");
 }
 
-type Preset = { id: string; keywords: string[]; text: (p: Price[], promos?: PromoStatus[]) => string };
+type Preset = { id: string; keywords: string[]; text: (p: Price[], promos?: PromoStatus[], groups?: GroupQuote[]) => string };
 export const PRESETS: Preset[] = [
   { id: "price", keywords: ["ราคา", "แพ็ก", "แพ็กเกจ", "กี่บาท", "ค่าใช้จ่าย"], text: p => priceText(p) },   // อย่าส่ง promos ต่อไปเป็น now — ไม่งั้นแสดงราคาหลัง 16 พ.ย. ตั้งแต่ตอนนี้
   { id: "buy", keywords: ["วิธีซื้อ", "ซื้อ", "โอน", "จ่ายเงิน", "ชำระ", "สมัคร"], text: () => howToBuy() },
@@ -244,7 +289,7 @@ export const PRESETS: Preset[] = [
   { id: "mock", keywords: ["สอบจำลอง", "mock", "จับเวลา"], text: () => MOCK_TEXT },
   { id: "install", keywords: ["แอป", "แอพ", "แอบ", "โหลดแอป", "โหลดแอพ", "โหลดแอบ", "ดาวน์โหลด",
     "ลิงก์โหลด", "ลิ้งโหลด", "ลิงค์โหลด", "ลิงก์แอป", "ลิ้งแอป", "ลิงค์แอป", "ลิ้งโหลดแอป", "ลิ้งโหลดแอบ", "ลิงก์โหลดแอป", "ลิงค์โหลดแอป", "ติดตั้ง", "app", "appstore", "playstore"], text: () => INSTALL_TEXT },
-  { id: "group", keywords: ["ซื้อกลุ่ม", "ซื้อคู่", "กลุ่ม", "ซื้อหลายคน", "ซื้อเป็นกลุ่ม"], text: () => GROUP_TEXT },
+  { id: "group", keywords: ["ซื้อกลุ่ม", "ซื้อคู่", "กลุ่ม", "ซื้อหลายคน", "ซื้อเป็นกลุ่ม"], text: (p, _ps, g) => groupText(g?.length ? g : groupQuotes(p)) },
   { id: "admin", keywords: ["แอดมิน", "ติดต่อ", "สอบถาม", "ปัญหา"], text: () => ADMIN_TEXT },
 ];
 

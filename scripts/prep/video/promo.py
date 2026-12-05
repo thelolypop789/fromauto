@@ -526,7 +526,37 @@ def sc_quiz(c, sc, t, P, T):
     if rev and sc.get("why"):
         put(c, pill(sc["why"], 44, (255, 255, 255), (0xD8, 0x2A, 0x2A), pad=30), W / 2, min(y + 60, 1250), pop_s(t, P(sc["reveal"]) + 0.3), rot=-2)
 
-SCENES = {"quiz": sc_quiz, "stage": sc_stage, "bars": sc_bars, "art": sc_art, "phone": sc_phone, "cards": sc_cards, "ladder": sc_ladder,
+@lru_cache(None)
+def cell_img(text, tone, w=430, h=250):
+    """ช่องตาราง 2×2: บรรทัดแรกตัวใหญ่ (ชื่อ) ที่เหลือตัวเล็ก (ตัวอย่าง)"""
+    im = Image.new("RGBA", (w, h), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
+    d.rounded_rectangle([0, 0, w - 1, h - 1], radius=30, fill=(255, 250, 240, 255), outline=(*TONES.get(tone, GOLD), 255), width=8)
+    parts = text.split("\n"); head = wrap(parts[0], 52, w - 50, 800); rest = [l2 for l in parts[1:] for l2 in wrap(l, 38, w - 50, 700)]
+    tot = 70 * len(head) + 52 * len(rest); y = (h - tot) // 2 - 8
+    for l in head: li = text_img(l, 52, 800, INK); im.alpha_composite(li, ((w - li.width) // 2, y)); y += 70
+    for l in rest: li = text_img(l, 38, 700, (110, 90, 90)); im.alpha_composite(li, ((w - li.width) // 2, y)); y += 52
+    return shadow(im, 12, 110)[0]
+
+def sc_grid(c, sc, t, P, T):
+    """ตาราง 2×2 {title, tag?, pill?, cols:[ซ้าย, ขวา], rows:[{label, tone}], cells:[{at, r, c, text}]}
+    เช่น เสริมแรง/ลงโทษ × ให้/เอาออก — หัวคอลัมน์ทอง, แถบชื่อแถวสีตาม tone, ช่องเด้งทีละช่อง"""
+    c.alpha_composite(navy_bg()); board_head(c, sc, t, T, P)
+    xs = (85 + 215, 545 + 215)
+    for i, lab in enumerate(sc["cols"]):
+        put(c, pill(lab, 40, INK, GOLD, pad=26), xs[i], 480, pop_s(t, T[0] + 0.3 + 0.1 * i))
+    tops = (530, 890)
+    for r, row in enumerate(sc["rows"]):
+        t0 = min(P(x["at"]) for x in sc["cells"] if x["r"] == r)
+        if t >= t0:
+            d = ImageDraw.Draw(c); u = ease_out(prog(t, t0, 0.3)); y = tops[r]
+            d.rounded_rectangle([85, y, 85 + 890 * u, y + 64], radius=20, fill=(*TONES.get(row["tone"], GOLD), 255))
+            if u > 0.6: li = text_img(row["label"], 40, 800, (255, 255, 255), 4, (40, 20, 30)); c.alpha_composite(li, (int(W / 2 - li.width / 2), y + 2))
+    for x in sc["cells"]:
+        t0 = P(x["at"]) + x.get("dt", 0)
+        if t >= t0:
+            im = cell_img(x["text"], sc["rows"][x["r"]]["tone"]); put(c, im, xs[x["c"]], tops[x["r"]] + 80 + 125, pop_s(t, t0))
+
+SCENES = {"grid": sc_grid, "quiz": sc_quiz, "stage": sc_stage, "bars": sc_bars, "art": sc_art, "phone": sc_phone, "cards": sc_cards, "ladder": sc_ladder,
           "curve": lambda c, sc, t, P, T: (sc_curve_forget if sc["mode"] == "forget" else sc_curve_spaced)(c, sc, t, P, T)}
 
 # ---------------------------------------------------------------- main

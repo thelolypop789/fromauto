@@ -35,7 +35,7 @@ description: Make a SOBPREP video clip in the owner's chosen house style — sto
 ## แอนิเมชันตัวละคร (แบบที่ 2 — เจ้าของเลือกแล้ว 4 ธ.ค.)
 
 ตัวอย่าง: `storyboards/promo-testing.json` (ฝาแฝดฟ้า-ไฟ + Testing Effect, 69 วิ)
-- ตัวละครที่มีแล้ว (`assets/cast/`): **ไฟ** ส้ม `fai_idle/phone/think/cheer` · **ฟ้า** ฟ้า ใส่แว่น `fah_idle/read/sleep/shock/cheer` · **นักวิจัย** ม่วง เสื้อกาวน์ `prof_point` — ใช้ซ้ำก่อนวาดใหม่ ท่าใหม่เพิ่มใน `POSES` ของ `cast.py` แล้ว `python3 -I cast.py <ท่า>` (ท่าแรกของตัวนั้นเป็นภาพอ้างอิงให้หน้าตาเหมือนเดิม; ~1.3 บาท/ท่า)
+- ตัวละครที่มีแล้ว (`assets/cast/`): **ไฟ** ส้ม `fai_idle/phone/think/cheer/work/hero` (work = หมวกนิรภัย ประแจ, hero = ผ้าคลุม หน้ากาก) · **เด็ก** เหลืองตัวเล็ก ถือตุ๊กตาหมี `kid_cry/happy` · **ฟ้า** ฟ้า ใส่แว่น `fah_idle/read/sleep/shock/cheer` · **นักวิจัย** ม่วง เสื้อกาวน์ `prof_point` — ใช้ซ้ำก่อนวาดใหม่ ท่าใหม่เพิ่มใน `POSES` ของ `cast.py` แล้ว `python3 -I cast.py <ท่า>` (ท่าแรกของตัวนั้นเป็นภาพอ้างอิงให้หน้าตาเหมือนเดิม; ~1.3 บาท/ท่า)
 - ฉากหลังสำหรับ stage ต้องเป็น **ฉากว่างไม่มีตัวละคร** และเว้นพื้นโล่งครึ่งล่าง; ตั้งชื่อ art ไม่ให้ซ้ำของเดิมใน `.cache/art` (ชื่อซ้ำ = ไม่วาดใหม่)
 - ฉาก `stage` `{bg, zoom, banner?, tag?, brand?, actors:[...]}`; actor `{id, pose, x, h, enter: left|right|pop, talk:[ลำดับประโยค], poses:[[at, ท่า]], fx:[[at, zzz|sweat|sparkle|question|bulb|shake]], bubble:{at,text}, flip?}` — เท้าอยู่ที่ y=1250, `talk` = ตัวเด้งตามความดังเสียงพากย์ในประโยคนั้น, ท่า `*_cheer` กระโดดเอง
 - ฉาก `bars` `{title, tag, legend:[a,b], rounds:[{at,label,a,b}], pill?}` — แท่งเทียบ 2 กลุ่ม เป็นภาพประกอบตามทิศทางผลวิจัย (มีป้ายบอกไว้) ไม่ใช่ตัวเลขจริง

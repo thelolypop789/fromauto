@@ -30,6 +30,7 @@ STYLE = (
 BODY = {
     "fai": "an ORANGE-RED flame (same colors as the mascot), wearing nothing extra. ",
     "fah": "a SKY-BLUE flame (light blue body, same face style), wearing a small round pair of reading glasses. ",
+    "kid": "a SMALL young YELLOW flame child (light yellow-orange body, much smaller and rounder than an adult, same face style), with a tiny hair tuft on top. ",
     "prof": "an older PURPLE flame scientist with a white lab coat, round glasses and a neat white mustache. ",
 }
 POSES = {   # ท่าแรกของแต่ละตัว = ต้นแบบ
@@ -37,12 +38,15 @@ POSES = {   # ท่าแรกของแต่ละตัว = ต้นแ
     "fai_phone": "holding a smartphone with both hands, looking at the screen happily and focused.",
     "fai_think": "holding a smartphone in one hand and scratching its head with the other, frowning hard, a big sweat drop on its face.",
     "fai_work": "wearing a yellow safety helmet and blue work overalls, holding a big wrench proudly in one hand, confident smile, ready to work in a factory.",
+    "fai_hero": "dressed as an over-the-top superhero: a flowing red cape, a small black eye mask, hands on hips, chest puffed out, standing heroically with a confident grin.",
     "fai_cheer": "jumping with both arms raised high in celebration, eyes closed with a huge happy grin.",
     "fah_idle": "standing relaxed with a calm smile, arms down.",
     "fah_read": "holding a big open book (blank pages) with both hands, reading it seriously.",
     "fah_sleep": "standing but dozing off with eyes closed and mouth open, a big open book (blank pages) slipping from its hands.",
     "fah_shock": "shocked and panicking, eyes wide, mouth open, both hands on its cheeks, sweat drops flying.",
     "fah_cheer": "jumping with both arms raised high in celebration, big happy smile.",
+    "kid_cry": "standing alone and crying loudly, big tears streaming, mouth wide open, holding a small teddy bear.",
+    "kid_happy": "smiling happily and waving one hand, holding a small teddy bear in the other.",
     "prof_point": "standing proudly and pointing one finger up as if explaining an important discovery, holding a clipboard in the other hand.",
 }
 
@@ -72,6 +76,14 @@ def key_green(im):
     alpha = np.where(bgmask, 0.0, np.where(band, np.clip((dist - 25) / 50, 0, 1), 1.0))
     out = Image.fromarray(np.dstack([a, alpha * 255]).astype(np.uint8), "RGBA")
     out.putalpha(out.split()[3].filter(ImageFilter.MinFilter(3)).filter(ImageFilter.GaussianBlur(0.6)))
+    # เก็บเฉพาะก้อนตัวละคร (ก้อนที่ต่อกับกลางภาพ) — เศษมุมภาพ/จุดหลงที่ไม่ได้ต่อกับตัวทิ้งไป
+    solid = out.split()[3].point(lambda v: 255 if v > 20 else 0).copy()
+    sa = np.asarray(solid); ys, xs = np.nonzero(sa)
+    if len(xs):
+        k = np.argmin((xs - w / 2) ** 2 + (ys - h / 2) ** 2)
+        ImageDraw.floodfill(solid, (int(xs[k]), int(ys[k])), 128)
+        keep = Image.fromarray(((np.asarray(solid) == 128) * 255).astype(np.uint8)).filter(ImageFilter.MaxFilter(9))
+        out.putalpha(Image.fromarray((np.asarray(out.split()[3], np.float32) * (np.asarray(keep) > 0)).astype(np.uint8)))
     bb = out.split()[3].point(lambda v: 255 if v > 20 else 0).getbbox()
     return out.crop(bb) if bb else out
 

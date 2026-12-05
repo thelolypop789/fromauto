@@ -18,10 +18,10 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import {
-  APP_ADMIN_TEXT, approveAllReply, isApproveAllKeyword, APP_DAILY_LIMIT, APP_LIMIT_TEXT, DEFAULT_TEXT, ANNOUNCED_PROMOS, FALLBACK_PRICES, PRESETS, SLIP_TEXT, WELCOME_TEXT, aiMessages,
+  APP_ADMIN_TEXT, GROUP_HANDOFF_TEXT, approveAllReply, isApproveAllKeyword, APP_DAILY_LIMIT, APP_LIMIT_TEXT, DEFAULT_TEXT, ANNOUNCED_PROMOS, FALLBACK_PRICES, PRESETS, SLIP_TEXT, WELCOME_TEXT, aiMessages,
   answerDuringHandoff, appSystemPrompt, cleanReply, commandReply, decideReply, isPendingKeyword, pendingMessages, type TopicCount, matchPreset, parseCommand, parsePostback, planBurst,
-  signatureOk, summaryPrompt, systemPrompt,
-  type AppContext, type DayData, type Pending, type Price, type PromoStatus, type Turn,
+  repeatedPreset, signatureOk, summaryPrompt, systemPrompt,
+  type AppContext, type GroupQuote, type DayData, type Pending, type Price, type PromoStatus, type Turn,
 } from "./logic.ts";
 
 const SECRET = (Deno.env.get("LINE_CHANNEL_SECRET") ?? "").trim(); // trim: a pasted secret often ends with a newline
@@ -69,6 +69,20 @@ async function prices(): Promise<Price[]> {
   }
   return priceCache.prices;
 }
+
+// Group deals × active prices (prep_group_quotes, same numbers as the buy screen); 10 minutes per instance.
+// [] on error → the preset computes them from prices() (logic.groupQuotes).
+let groupCache: { at: number; quotes: GroupQuote[] } | null = null;
+async function groupQuotes(): Promise<GroupQuote[]> {
+  if (groupCache && Date.now() - groupCache.at < 600_000) return groupCache.quotes;
+  const { data, error } = await sb().rpc("prep_group_quotes");
+  if (error || !Array.isArray(data)) { console.error("prep_group_quotes:", error?.message); return groupCache?.quotes ?? []; }
+  groupCache = { at: Date.now(), quotes: data as GroupQuote[] };
+  return groupCache.quotes;
+}
+
+const presetText = async (id: string) =>
+  PRESETS.find(p => p.id === id)!.text(await prices(), await promos(), id === "group" ? await groupQuotes() : undefined);
 
 // Questions per major (prep_bot_topics) so the bot answers "วิชาเอกนี้มีกี่ข้อ" with real numbers; 10 minutes per instance.
 let topicCache: { at: number; topics: TopicCount[] } | null = null;
@@ -141,7 +155,7 @@ async function loadSession(user: string): Promise<{ history: Turn[]; handoff: bo
   return { history: data.history ?? [], handoff: data.handoff === true };
 }
 
-async function saveSession(user: string, turns: (Turn & { src?: string })[], handoff: boolean) {
+async function saveSession(user: string, turns: (Turn & { src?: string; at?: number })[], handoff: boolean) {
   const { error } = await sb().rpc("prep_line_session_save", { p_user: user, p_turns: turns, p_handoff: handoff });
   if (error) console.error("prep_line_session_save:", error.message);
 }
@@ -178,7 +192,7 @@ async function answerBurst(user: string, id: number) {
   const session = await loadSession(user);
   if (session.handoff) {   // an admin has this chat: log only — except pure-info presets (ลิงก์แอป/ราคา)
     if (plan.type === "preset" && answerDuringHandoff(plan)) {
-      const out = PRESETS.find(p => p.id === plan.id)!.text(await prices(), await promos());
+      const out = await presetText(plan.id);
       await reply(rows[rows.length - 1].reply_token, out);   // no markRead: the admin still sees the chat as unread
       await saveSession(user, [...userTurns, { role: "assistant", content: out, src: `preset:${plan.id}` }], false); // false keeps handoff_until
       return;
@@ -189,16 +203,18 @@ async function answerBurst(user: string, id: number) {
 
   let out: string, src: string;
   if (plan.type === "slip") { out = SLIP_TEXT; src = "slip"; }
-  else if (plan.type === "preset") { out = PRESETS.find(p => p.id === plan.id)!.text(await prices(), await promos()); src = `preset:${plan.id}`; }
+  // ซื้อกลุ่มซ้ำภายใน 10 นาที: พรีเซตเดิมไม่ช่วยแล้ว → ส่งต่อแอดมิน (src handoff นับในสรุปแชทรายวัน)
+  else if (plan.type === "preset" && plan.id === "group" && repeatedPreset(session.history, "group")) { out = GROUP_HANDOFF_TEXT; src = "handoff"; }
+  else if (plan.type === "preset") { out = await presetText(plan.id); src = `preset:${plan.id}`; }
   else if (!GEMINI_KEY) { out = DEFAULT_TEXT; src = "fallback"; }
   else {
     try { out = await gemini(aiMessages(systemPrompt(await prices(), await promos(), await topics()), session.history, plan.question)); src = "ai"; }
     catch (e) { console.error("AI:", (e as Error).message); out = DEFAULT_TEXT; src = "fallback"; }
   }
-  const handoff = src === "preset:admin";
+  const handoff = src === "preset:admin" || src === "handoff";
   await reply(rows[rows.length - 1].reply_token, out);
   if (!handoff) await markRead(user);
-  await saveSession(user, [...userTurns, { role: "assistant", content: out, src }], handoff);
+  await saveSession(user, [...userTurns, { role: "assistant", content: out, src, at: Date.now() }], handoff); // at: repeatedPreset
 }
 
 async function handle(ev: LineEvent) {

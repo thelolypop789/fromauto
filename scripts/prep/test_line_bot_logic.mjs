@@ -110,5 +110,19 @@ t('new prices from 16 Nov: yearly + 3 months, no ภาค ก', L.priceText(aft
 t('before 16 Nov: announces the new yearly price, no ภาค ก pack', L.priceText([], BEFORE).includes('รายปี 219 บาท') && !L.priceText([], BEFORE).includes('📘'));
 t('install: ขอลิ้งโหลดแอบครับ / แอบ / ลิงก์โหลด → install', id('ขอลิ้งโหลดแอบครับ') === 'install' && id('แอบ') === 'install' && id('ลิงก์โหลด') === 'install' && id('ขอราคาครับ') === 'price' && id('ขอบคุณครับ') === null);
 t('handoff: install/price answered, others silent', L.answerDuringHandoff(L.planBurst([T('ขอลิ้งโหลดแอบครับ')])) && L.answerDuringHandoff(L.planBurst([T('ราคา')])) && !L.answerDuringHandoff(L.planBurst([T('ซื้อ')])) && !L.answerDuringHandoff(L.planBurst([T('แอดมิน')])) && !L.answerDuringHandoff(L.planBurst([T('แอป'), M])));
+// ซื้อกลุ่ม: ยอดรวมจริง + ถามซ้ำภายใน 10 นาที → แอดมิน (ops action 258)
+const LIVE = [{ package: 'ALL', term: 'round', amount: 129 }, { package: 'ALL', term: 'year', amount: 219 }, { package: 'B', term: 'round', amount: 99 }, { package: 'B', term: 'year', amount: 169 }];
+const gq = L.groupQuotes(LIVE);
+t('group quotes: same rounding as prep.seat_price', gq.find(q => q.seats === 2 && q.package === 'ALL' && q.term === 'year').total === 350
+  && gq.find(q => q.seats === 5 && q.package === 'B' && q.term === 'round').per_seat === 69 && gq.find(q => q.seats === 2 && q.package === 'ALL' && q.term === 'round').total === 206);
+const g = L.groupText(gq);
+t('group text: real totals per pack, year before round', g.includes('รวม 350 บาท (คนละ 175)') && g.includes('รวม 345 บาท (คนละ 69)') && g.indexOf('รายปี รวม 350') < g.indexOf('3 เดือน รวม 206') && g.includes('ใช้ร่วมกับโค้ดส่วนลดไม่ได้'));
+t('group text: inactive pack A never shown', !L.groupText([{ seats: 2, name: 'x', emoji: '🔥', pct_off: 20, package: 'A', term: 'round', per_seat: 39, total: 78 }]).includes('78'));
+t('group preset: DB quotes win, prices fallback otherwise', L.PRESETS.find(p => p.id === 'group').text(LIVE, [], [{ seats: 3, name: 'ทดสอบ', emoji: '✨', pct_off: 25, package: 'ALL', term: 'year', per_seat: 164, total: 492 }]).includes('รวม 492 บาท')
+  && L.PRESETS.find(p => p.id === 'group').text(LIVE, [], []).includes('รวม 350 บาท'));
+const NOW = Date.parse('2026-12-05T10:00:00+07:00');
+const H = (src, mins) => [{ role: 'user', content: 'ซื้อกลุ่ม' }, { role: 'assistant', content: '...', src, at: NOW - mins * 60_000 }];
+t('repeat group within 10 min → handoff', L.repeatedPreset(H('preset:group', 3), 'group', NOW) && !L.repeatedPreset(H('preset:group', 11), 'group', NOW)
+  && !L.repeatedPreset(H('preset:price', 1), 'group', NOW) && !L.repeatedPreset([{ role: 'assistant', content: '...', src: 'preset:group' }], 'group', NOW) && !L.repeatedPreset(null, 'group', NOW));
 console.log(bad ? `${bad}/${n} FAILED` : `all ${n} passed`);
 process.exit(bad ? 1 : 0);

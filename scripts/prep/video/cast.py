@@ -40,6 +40,7 @@ POSES = {   # ท่าแรกของแต่ละตัว = ต้นแ
     "fai_work": "wearing a yellow safety helmet and blue work overalls, holding a big wrench proudly in one hand, confident smile, ready to work in a factory.",
     "fai_hero": "dressed as an over-the-top superhero: a flowing red cape, a small black eye mask, hands on hips, chest puffed out, standing heroically with a confident grin.",
     "fai_sing": "singing very loudly and badly into a handheld microphone, eyes squeezed shut, mouth wide open, one arm flung out dramatically, a few music notes floating around.",
+    "fai_stamp": "sitting behind nothing, wearing a neat white shirt and tie like a government clerk, slamming a big rubber stamp down with one hand, a tall tower of blank papers beside it, smug bored face.",
     "fai_cheer": "jumping with both arms raised high in celebration, eyes closed with a huge happy grin.",
     "fah_idle": "standing relaxed with a calm smile, arms down.",
     "fah_read": "holding a big open book (blank pages) with both hands, reading it seriously.",

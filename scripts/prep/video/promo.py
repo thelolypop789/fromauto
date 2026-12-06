@@ -556,7 +556,31 @@ def sc_grid(c, sc, t, P, T):
         if t >= t0:
             im = cell_img(x["text"], sc["rows"][x["r"]]["tone"]); put(c, im, xs[x["c"]], tops[x["r"]] + 80 + 135, pop_s(t, t0))
 
-SCENES = {"grid": sc_grid, "quiz": sc_quiz, "stage": sc_stage, "bars": sc_bars, "art": sc_art, "phone": sc_phone, "cards": sc_cards, "ladder": sc_ladder,
+@lru_cache(None)
+def chip_img(text, n, tone, width=900):
+    """แถบรายการแบบกะทัดรัด (ใช้กับรายการ 6–7 ข้อที่การ์ดใหญ่ไม่พอ)"""
+    h = 96; im = Image.new("RGBA", (width, h), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
+    d.rounded_rectangle([0, 0, width - 1, h - 1], radius=28, fill=(255, 250, 240, 255))
+    d.rounded_rectangle([0, 0, 18, h - 1], radius=9, fill=(*TONES.get(tone, GOLD), 255))
+    x = 44
+    if n:
+        d.ellipse([40, 14, 108, 82], fill=(*MAROON, 255)); ni = text_img(n, 40, 800, (255, 255, 255))
+        im.alpha_composite(ni, (int(74 - ni.width / 2), int(48 - ni.height / 2 + 2))); x = 130
+    ti = text_img(text, 48, 800, INK); im.alpha_composite(ti, (x, int(h / 2 - ti.height / 2)))
+    return shadow(im, 10, 100)[0]
+
+def sc_chips(c, sc, t, P, T):
+    """รายการยาว 6–7 ข้อ {title, tag?, pill?, items:[{at, dt?, n?, text, tone?}]} — แถบเตี้ยเรียงกลางจอ ข้อความ ≤ 1 บรรทัด"""
+    c.alpha_composite(navy_bg()); board_head(c, sc, t, T, P)
+    its = sc["items"]; gap = 18; hh = 96; top, bot = 450, 1270
+    y = top + max(0, (bot - top - hh * len(its) - gap * (len(its) - 1)) / 2)
+    for it in its:
+        t0 = P(it["at"]) + it.get("dt", 0)
+        if t >= t0:
+            u = ease_out(prog(t, t0, 0.3)); put(c, chip_img(it["text"], it.get("n", ""), it.get("tone", "gold")), W / 2 + (1 - u) * 700, y + hh / 2, 1.0, u)
+        y += hh + gap
+
+SCENES = {"chips": sc_chips, "grid": sc_grid, "quiz": sc_quiz, "stage": sc_stage, "bars": sc_bars, "art": sc_art, "phone": sc_phone, "cards": sc_cards, "ladder": sc_ladder,
           "curve": lambda c, sc, t, P, T: (sc_curve_forget if sc["mode"] == "forget" else sc_curve_spaced)(c, sc, t, P, T)}
 
 # ---------------------------------------------------------------- main

@@ -168,7 +168,9 @@ async function insights(days: number) {
   for (const m of PAGE_METRICS) {
     const r = await getJson(`${PAGE_ID}/insights?metric=${m}&period=day&since=${since}&until=${now}`);
     if (!r.ok) { errors[m] = r.error; continue; }
-    for (const [d, v] of Object.entries(pageDays((r.data.data ?? []) as never))) Object.assign(byDay[d] ??= {}, v);
+    const got = pageDays((r.data.data ?? []) as never);
+    if (!Object.keys(got).length) errors[m] = "ไม่มีค่ารายวัน: " + JSON.stringify(r.data).slice(0, 300);
+    for (const [d, v] of Object.entries(got)) Object.assign(byDay[d] ??= {}, v);
   }
   const info = await getJson(`${PAGE_ID}?fields=followers_count,fan_count`);
   if (info.ok) {
@@ -193,10 +195,15 @@ async function insights(days: number) {
     }
   }
   for (const p of raw) {
-    let stats: Record<string, number> = {};
-    if (usable.length) {
-      const r = await getJson(`${encodeURIComponent(p.id)}/insights?metric=${usable.join(",")}`);
-      if (r.ok) stats = postValues((r.data.data ?? []) as never);
+    const stats: Record<string, number> = {};
+    // One call per metric: a metric that does not apply to this kind of post (e.g. a video-only one) fails alone.
+    for (const m of usable) {
+      const r = await getJson(`${encodeURIComponent(p.id)}/insights?metric=${m}`);
+      if (r.ok) {
+        const v = postValues((r.data.data ?? []) as never);
+        if (!Object.keys(v).length && !errors[`${m}_sample`]) errors[`${m}_sample`] = JSON.stringify(r.data).slice(0, 300);
+        Object.assign(stats, v);
+      }
     }
     stats.reactions = Number(p.reactions?.summary?.total_count ?? 0);
     stats.comments = Number(p.comments?.summary?.total_count ?? 0);

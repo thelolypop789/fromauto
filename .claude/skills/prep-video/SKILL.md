@@ -107,4 +107,4 @@ description: Make a SOBPREP video clip in the owner's chosen house style — sto
 
 ## แคปชันตอนโพสต์ (ถ้าผู้ใช้ขอ)
 
-TikTok ลิงก์กดไม่ได้ → "ลิงก์ในโปรไฟล์"; Reels/Facebook ใส่ `https://sobprep.com/prep?src=<ช่องทาง>` (เช่น `tt-forget`, `fb-reel-forget`); น้ำเสียงเป็นธรรมชาติ ไม่ยัดเยียด
+TikTok ลิงก์กดไม่ได้ → "ลิงก์ในโปรไฟล์"; **Facebook/Reels: แคปชันไม่ใส่ลิงก์** (เจ้าของสังเกต 6 ธ.ค.: โพสต์ไม่มีลิงก์คนเห็นมากกว่า) → ใส่ลิงก์ `https://sobprep.com/prep?src=<ช่องทาง>` ในคอมเมนต์แรกแทน (เช่น `tt-forget`, `fb-reel-forget`); น้ำเสียงเป็นธรรมชาติ ไม่ยัดเยียด

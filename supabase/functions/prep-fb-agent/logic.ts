@@ -54,6 +54,12 @@ export const PAGE_METRICS = [
   "page_media_view", "page_total_media_view_unique",
 ];
 export const POST_METRICS = ["post_impressions_unique", "post_impressions", "post_clicks", "post_media_view", "post_total_media_view_unique"];
+// Reels (GET /{video-id}/video_insights). Same idea: probe on one reel, keep the ones this token can read.
+export const REEL_METRICS = [
+  "blue_reels_play_count", "fb_reels_total_plays", "fb_reels_replay_count", "post_impressions_unique",
+  "post_video_avg_time_watched", "post_video_view_time", "post_video_followers", "post_video_social_actions",
+  "post_video_likes_by_reaction_type",
+];
 
 type InsightRow = { name?: string; period?: string; values?: { value?: unknown; end_time?: string }[] };
 
@@ -75,12 +81,17 @@ export function pageDays(rows: InsightRow[]): Record<string, Record<string, numb
   return out;
 }
 
-// Lifetime post insights -> { post_impressions_unique: 456, ... } (numbers only).
+// Lifetime post/reel insights -> { post_media_view: 456, ... }. A value that is an object of counts
+// (e.g. reactions by type) is flattened one level: { "post_video_social_actions.share": 3 }. Anything else is dropped.
 export function postValues(rows: InsightRow[]): Record<string, number> {
   const out: Record<string, number> = {};
   for (const r of rows ?? []) {
     const v = r?.values?.[0]?.value;
-    if (r?.name && typeof v === "number") out[r.name] = v;
+    if (!r?.name) continue;
+    if (typeof v === "number") out[r.name] = v;
+    else if (v && typeof v === "object" && !Array.isArray(v)) {
+      for (const [k, x] of Object.entries(v as Record<string, unknown>)) if (typeof x === "number") out[`${r.name}.${k}`] = x;
+    }
   }
   return out;
 }

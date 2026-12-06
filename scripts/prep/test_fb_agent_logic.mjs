@@ -28,5 +28,6 @@ t('pageDays maps end_time to previous Bangkok day', pd['2026-12-04']?.page_impre
 t('pageDays skips non-day periods', !Object.values(pd).some((d) => 'x' in d));
 t('pageDays tolerates junk', Object.keys(L.pageDays([{ name: 'a', values: [{ value: 'n', end_time: 'bad' }] }, null])).length === 0);
 const pv = L.postValues([{ name: 'post_clicks', values: [{ value: 7 }] }, { name: 'post_x', values: [{ value: { a: 1 } }] }]);
-t('postValues numbers only', pv.post_clicks === 7 && !('post_x' in pv));
+t('postValues numbers + flattened objects', pv.post_clicks === 7 && pv['post_x.a'] === 1 && !('post_x' in pv));
+t('postValues drops arrays/strings', Object.keys(L.postValues([{ name: 'a', values: [{ value: [1] }] }, { name: 'b', values: [{ value: 's' }] }])).length === 0);
 console.log(n - bad + '/' + n, 'passed'); process.exit(bad ? 1 : 0);

@@ -2,12 +2,12 @@
 // (the answer) after the delay. Two ways in:
 //   * pg_cron, every 10 minutes while the master switch is on: header x-cron-secret (checked in the database)
 //   * an admin in the app (JWT): action "tick" (run now) or "test" (read-only check of the page token)
-//   * action "insights" (cron once a night, or an admin): read-only page/post statistics -> prep.fb_page_daily / prep.fb_post_stats
+//   * action "insights" (cron once a night, or an admin): read-only page/post/reel statistics -> prep.fb_page_daily / prep.fb_post_stats
 // The page token is the secret FB_PAGE_TOKEN and the page id is FB_PAGE_ID; neither is ever stored in the database.
 // This function never decides what to publish: it only sends what a human approved.
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
-import { GRAPH, PAGE_METRICS, POST_METRICS, cleanText, explainGraphError, mimeFor, pageDays, postValues, safePath, type GraphError } from "./logic.ts";
+import { GRAPH, PAGE_METRICS, POST_METRICS, REEL_METRICS, cleanText, explainGraphError, mimeFor, pageDays, postValues, safePath, type GraphError } from "./logic.ts";
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
 const SUPABASE_ANON_KEY = Deno.env.get("SUPABASE_ANON_KEY")!;
@@ -208,14 +208,42 @@ async function insights(days: number) {
     stats.reactions = Number(p.reactions?.summary?.total_count ?? 0);
     stats.comments = Number(p.comments?.summary?.total_count ?? 0);
     stats.shares = Number(p.shares?.count ?? 0);
-    posts.push({ fb_post_id: String(p.id), created_time: p.created_time, message: String(p.message ?? "").slice(0, 2000),
+    posts.push({ fb_post_id: String(p.id), kind: "post", created_time: p.created_time, message: String(p.message ?? "").slice(0, 2000),
                  permalink: p.permalink_url ?? null, stats });
+  }
+
+  // Reels live under /video_reels (not /posts) and have their own metrics. Last 60 days, refreshed every night.
+  const reelFields = "id,description,created_time,permalink_url,length,likes.summary(true).limit(0),comments.summary(true).limit(0)";
+  const reelList = await getJson(`${PAGE_ID}/video_reels?fields=${reelFields}&limit=50`);
+  if (!reelList.ok) errors.reels = reelList.error;
+  const reels = (reelList.ok ? (reelList.data.data ?? []) as Record<string, any>[] : [])
+    .filter((r) => Date.parse(r.created_time) >= (now - 60 * 86400) * 1000);
+  const reelUsable: string[] = [];
+  if (reels.length) {
+    for (const m of REEL_METRICS) {
+      const r = await getJson(`${encodeURIComponent(reels[0].id)}/video_insights?metric=${m}`);
+      if (r.ok && Object.keys(postValues((r.data.data ?? []) as never)).length) reelUsable.push(m);
+      else errors[`reel:${m}`] = r.ok ? "ไม่มีค่า: " + JSON.stringify(r.data).slice(0, 200) : r.error;
+    }
+  }
+  for (const v of reels) {
+    const stats: Record<string, number> = {};
+    for (const m of reelUsable) {
+      const r = await getJson(`${encodeURIComponent(v.id)}/video_insights?metric=${m}`);
+      if (r.ok) Object.assign(stats, postValues((r.data.data ?? []) as never));
+    }
+    stats.reactions = Number(v.likes?.summary?.total_count ?? 0);
+    stats.comments = Number(v.comments?.summary?.total_count ?? 0);
+    if (typeof v.length === "number") stats.length_sec = Math.round(v.length);
+    const link = typeof v.permalink_url === "string" && v.permalink_url.startsWith("/") ? "https://www.facebook.com" + v.permalink_url : v.permalink_url ?? null;
+    posts.push({ fb_post_id: String(v.id), kind: "reel", created_time: v.created_time, message: String(v.description ?? "").slice(0, 2000),
+                 permalink: link, stats });
   }
 
   const pageRows = Object.entries(byDay).map(([day, metrics]) => ({ day, metrics }));
   const { error } = await sbService().rpc("prep_fb_save_insights", { p_page: pageRows, p_posts: posts, p_errors: errors });
   if (error) return { ok: false, error: "บันทึกไม่สำเร็จ: " + error.message, errors };
-  return { ok: true, days: pageRows.length, posts: posts.length, post_metrics: usable, errors };
+  return { ok: true, days: pageRows.length, posts: posts.length - reels.length, reels: reels.length, post_metrics: usable, reel_metrics: reelUsable, errors };
 }
 
 serve(async (req) => {

@@ -1,0 +1,324 @@
+{
+ "id": "a3-goodgov-ep3",
+ "series": "สำนักงานไฟ EP.3/4",
+ "source": "prep.summaries a3-goodgov value (หมวด 4 ม.20–23: เปิดเผยเที่ยงธรรม เน้นคุณภาพและการดูแลรักษา ไม่ต้องถือราคาต่ำสุดเสมอไป; ลำดับ 6 ข้อ สังคมมาก่อน; ม.20 ประกาศเป้าหมาย แผนงาน ระยะเวลา งบประมาณ; ม.22 ความคุ้มค่ารวมผลทางสังคมที่คิดเป็นเงินไม่ได้; oops ไม่ใช่คุณภาพ ไม่ใช่ราคา) · สำนักงานไฟ/เก้าอี้ทองเป็นเรื่องแต่ง",
+ "art": {
+  "govoffice": "Empty old-fashioned Thai government service office with NO characters: a long wooden service counter with many numbered-less windows, towers of blank paper files stacked to the ceiling, a slow ceiling fan, rows of waiting chairs, a wall clock, no signs with writing. Leave a wide open floor area in the middle and lower half of the picture where characters will stand. Ceiling fan at the very top, worn tiled floor at the very bottom.",
+  "onestop": "Empty bright modern one-stop government service center with NO characters: a clean open counter, comfortable waiting seats, plants, big windows with daylight, digital screens showing only abstract shapes, no signs with writing. Leave a wide open floor area in the middle and lower half of the picture. Ceiling lights at the very top, shiny floor at the very bottom."
+ },
+ "scenes": [
+  {
+   "type": "stage",
+   "bg": "onestop",
+   "zoom": [
+    1.0,
+    1.08
+   ],
+   "banner": "EP.3 ซื้อของถูกสุด\nผิดตรงไหน?",
+   "actors": [
+    {
+     "id": "fah",
+     "pose": "fah_idle",
+     "x": 290,
+     "h": 540,
+     "enter": "left",
+     "talk": [],
+     "poses": [
+      [
+       1,
+       "fah_shock"
+      ]
+     ],
+     "fx": [
+      [
+       1,
+       "shake"
+      ],
+      [
+       2,
+       "sweat"
+      ]
+     ]
+    },
+    {
+     "id": "fai",
+     "pose": "fai_stamp",
+     "x": 790,
+     "h": 560,
+     "enter": "right",
+     "talk": [
+      0
+     ],
+     "fx": [
+      [
+       1,
+       "sweat"
+      ]
+     ],
+     "bubble": {
+      "at": 0,
+      "text": "ถูกที่สุดในตลาด!"
+     }
+    }
+   ],
+   "say": [
+    "ไฟอยากประหยัด ซื้อเก้าอี้ถูกที่สุดในตลาด มาใส่ศูนย์ใหม่",
+    "นั่งได้สามวัน พังทั้งแถว",
+    "ฟ้าล้มตึง กลางศูนย์บริการเลยครับ"
+   ],
+   "caps": [
+    null,
+    "นั่งได้ 3 วัน พังทั้งแถว",
+    null
+   ]
+  },
+  {
+   "type": "stage",
+   "bg": "onestop",
+   "zoom": [
+    1.04,
+    1.0
+   ],
+   "tag": [
+    "หมวด 4",
+    "ไม่ต้องถือราคาต่ำสุดเสมอไป"
+   ],
+   "actors": [
+    {
+     "id": "prof",
+     "pose": "prof_point",
+     "x": 300,
+     "h": 620,
+     "enter": "left",
+     "talk": [
+      0,
+      1,
+      2
+     ],
+     "fx": [
+      [
+       0,
+       "bulb"
+      ]
+     ]
+    },
+    {
+     "id": "fai",
+     "pose": "fai_stamp",
+     "x": 790,
+     "h": 560,
+     "enter": "right",
+     "talk": [],
+     "fx": [
+      [
+       0,
+       "sweat"
+      ]
+     ]
+    }
+   ],
+   "say": [
+    "ศาสตราจารย์ม่วงบอกว่า หมวดสี่ เรื่องความคุ้มค่า",
+    "จัดซื้อจัดจ้าง ต้องเปิดเผย และเที่ยงธรรม",
+    "เน้นคุณภาพ และการดูแลรักษาได้ ไม่ต้องถือราคาต่ำสุดเสมอไป"
+   ],
+   "caps": [
+    "ศาสตราจารย์ม่วงบอกว่า หมวด 4 เรื่องความคุ้มค่า",
+    null,
+    null
+   ]
+  },
+  {
+   "type": "stage",
+   "bg": "onestop",
+   "zoom": [
+    1.0,
+    1.1
+   ],
+   "actors": [
+    {
+     "id": "prof",
+     "pose": "prof_point",
+     "x": 300,
+     "h": 620,
+     "enter": "left",
+     "talk": [
+      1
+     ],
+     "fx": [
+      [
+       1,
+       "question"
+      ]
+     ]
+    },
+    {
+     "id": "fai",
+     "pose": "fai_stamp",
+     "x": 790,
+     "h": 560,
+     "enter": "right",
+     "talk": [
+      0
+     ],
+     "fx": [
+      [
+       0,
+       "sparkle"
+      ]
+     ],
+     "bubble": {
+      "at": 0,
+      "text": "งั้นเอาเก้าอี้ทองคำ!"
+     }
+    }
+   ],
+   "say": [
+    "ไฟเลยเปลี่ยนใจ จะซื้อเก้าอี้ทองคำ แพงที่สุดแทน",
+    "ศาสตราจารย์ม่วงส่ายหัว ราคากับคุณภาพ ยังไม่ใช่สิ่งแรกที่ต้องดูนะ"
+   ]
+  },
+  {
+   "type": "chips",
+   "title": "จัดซื้อจัดจ้าง ดูอะไรก่อน",
+   "tag": "หมวด 4",
+   "pill": {
+    "at": 2,
+    "text": "ลำดับแรก = สังคม ไม่ใช่ราคา"
+   },
+   "items": [
+    {
+     "at": 0,
+     "n": "1",
+     "text": "ประโยชน์และผลเสียทางสังคม",
+     "tone": "red"
+    },
+    {
+     "at": 1,
+     "n": "2",
+     "text": "ภาระต่อประชาชน",
+     "tone": "gold"
+    },
+    {
+     "at": 1,
+     "dt": 0.4,
+     "n": "3",
+     "text": "คุณภาพ",
+     "tone": "gold"
+    },
+    {
+     "at": 1,
+     "dt": 0.8,
+     "n": "4",
+     "text": "วัตถุประสงค์ที่จะใช้",
+     "tone": "gold"
+    },
+    {
+     "at": 1,
+     "dt": 1.2,
+     "n": "5",
+     "text": "ราคา",
+     "tone": "gold"
+    },
+    {
+     "at": 1,
+     "dt": 1.6,
+     "n": "6",
+     "text": "ประโยชน์ระยะยาว",
+     "tone": "gold"
+    }
+   ],
+   "say": [
+    "ลำดับแรกที่ต้องดู คือ ประโยชน์และผลเสียทางสังคม",
+    "ตามด้วย ภาระต่อประชาชน คุณภาพ วัตถุประสงค์ ราคา และประโยชน์ระยะยาว",
+    "ข้อสอบชอบหลอกว่าราคา หรือคุณภาพ มาก่อน ไม่ใช่นะครับ"
+   ]
+  },
+  {
+   "type": "chips",
+   "title": "อีก 2 มาตรา ที่ควรรู้",
+   "tag": "หมวด 4",
+   "items": [
+    {
+     "at": 1,
+     "n": "1",
+     "text": "ม.20 ประกาศเป้าหมาย แผน เวลา งบ",
+     "tone": "mint"
+    },
+    {
+     "at": 2,
+     "n": "2",
+     "text": "ม.22 คุ้มค่า = นับผลทางสังคมด้วย",
+     "tone": "pink"
+    }
+   ],
+   "say": [
+    "อีกสองมาตรา ที่ควรรู้",
+    "มาตรายี่สิบ ประกาศเป้าหมาย แผนงาน ระยะเวลา และงบประมาณ ให้ข้าราชการและประชาชนรู้",
+    "มาตรายี่สิบสอง ความคุ้มค่า รวมผลทางสังคม ที่คิดเป็นเงินไม่ได้ด้วยครับ"
+   ],
+   "caps": [
+    "อีก 2 มาตรา ที่ควรรู้",
+    "ม.20 ประกาศเป้าหมาย แผนงาน ระยะเวลา งบประมาณ",
+    "ม.22 ความคุ้มค่า รวมผลทางสังคมที่คิดเป็นเงินไม่ได้"
+   ]
+  },
+  {
+   "type": "stage",
+   "bg": "onestop",
+   "zoom": [
+    1.0,
+    1.06
+   ],
+   "brand": {
+    "at": 2,
+    "text": "ลองทำข้อสอบฟรี sobprep.com/prep"
+   },
+   "actors": [
+    {
+     "id": "fah",
+     "pose": "fah_cheer",
+     "x": 300,
+     "h": 540,
+     "enter": "left",
+     "fx": [
+      [
+       0,
+       "sparkle"
+      ]
+     ]
+    },
+    {
+     "id": "fai",
+     "pose": "fai_stamp",
+     "x": 780,
+     "h": 560,
+     "enter": "right",
+     "talk": [
+      1
+     ],
+     "fx": [
+      [
+       1,
+       "sweat"
+      ]
+     ],
+     "bubble": {
+      "at": 1,
+      "text": "ต้องทำแผนอีกเหรอ?"
+     }
+    }
+   ],
+   "say": [
+    "รอบนี้ไฟเลือกเก้าอี้ที่ทนและดูแลง่าย ฟ้านั่งรอสบาย",
+    "แต่ศาสตราจารย์ม่วงยื่นงานใหม่ให้ไฟ ตอนหน้า แผนปฏิบัติราชการ ห้าปี หรือสี่ปีกันแน่",
+    "ลองทำข้อสอบฟรีได้ที่ ซอบเพร็พ ดอทคอม"
+   ],
+   "caps": [
+    null,
+    "ตอนหน้า แผนปฏิบัติราชการ 5 ปี หรือ 4 ปีกันแน่?",
+    "ลองทำข้อสอบฟรีที่ sobprep.com"
+   ]
+  }
+ ]
+}

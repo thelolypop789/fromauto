@@ -21,4 +21,12 @@ t('safePath rejects spaces/unicode/non-string', L.safePath('a b.png') === null &
 t('mime', L.mimeFor('a.JPG') === 'image/jpeg' && L.mimeFor('a.png') === 'image/png' && L.mimeFor('a.webp') === 'image/webp');
 t('cleanText collapses blank lines', L.cleanText('a\r\n\r\n\r\n\r\nb  \n') === 'a\n\nb');
 t('cleanText null', L.cleanText(null) === '');
+const pd = L.pageDays([{ name: 'page_impressions_unique', period: 'day', values: [{ value: 10, end_time: '2026-12-05T08:00:00+0000' }, { value: 12, end_time: '2026-12-06T08:00:00+0000' }] },
+  { name: 'page_follows', period: 'day', values: [{ value: 300, end_time: '2026-12-06T08:00:00+0000' }] },
+  { name: 'x', period: 'week', values: [{ value: 1, end_time: '2026-12-06T08:00:00+0000' }] }]);
+t('pageDays maps end_time to previous Bangkok day', pd['2026-12-04']?.page_impressions_unique === 10 && pd['2026-12-05']?.page_impressions_unique === 12 && pd['2026-12-05']?.page_follows === 300);
+t('pageDays skips non-day periods', !Object.values(pd).some((d) => 'x' in d));
+t('pageDays tolerates junk', Object.keys(L.pageDays([{ name: 'a', values: [{ value: 'n', end_time: 'bad' }] }, null])).length === 0);
+const pv = L.postValues([{ name: 'post_clicks', values: [{ value: 7 }] }, { name: 'post_x', values: [{ value: { a: 1 } }] }]);
+t('postValues numbers only', pv.post_clicks === 7 && !('post_x' in pv));
 console.log(n - bad + '/' + n, 'passed'); process.exit(bad ? 1 : 0);

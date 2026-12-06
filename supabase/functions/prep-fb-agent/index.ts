@@ -2,11 +2,12 @@
 // (the answer) after the delay. Two ways in:
 //   * pg_cron, every 10 minutes while the master switch is on: header x-cron-secret (checked in the database)
 //   * an admin in the app (JWT): action "tick" (run now) or "test" (read-only check of the page token)
+//   * action "insights" (cron once a night, or an admin): read-only page/post statistics -> prep.fb_page_daily / prep.fb_post_stats
 // The page token is the secret FB_PAGE_TOKEN and the page id is FB_PAGE_ID; neither is ever stored in the database.
 // This function never decides what to publish: it only sends what a human approved.
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
-import { GRAPH, cleanText, explainGraphError, mimeFor, safePath, type GraphError } from "./logic.ts";
+import { GRAPH, PAGE_METRICS, POST_METRICS, cleanText, explainGraphError, mimeFor, pageDays, postValues, safePath, type GraphError } from "./logic.ts";
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
 const SUPABASE_ANON_KEY = Deno.env.get("SUPABASE_ANON_KEY")!;
@@ -150,6 +151,66 @@ async function testConnection() {
   } catch (e) { return { ok: false, error: (e as Error).message }; }
 }
 
+// ---------- insights: read-only statistics, saved for the owner (and Claude) to compare posts ----------
+async function getJson(path: string): Promise<{ ok: true; data: Record<string, unknown> } | { ok: false; error: string }> {
+  try { return { ok: true, data: await graph(path, { method: "GET" }) }; }
+  catch (e) { return { ok: false, error: (e as Error).message.slice(0, 200) }; }
+}
+
+async function insights(days: number) {
+  if (!PAGE_TOKEN || !PAGE_ID) return { ok: false, error: "ยังไม่ได้ตั้ง FB_PAGE_TOKEN / FB_PAGE_ID ใน Supabase secrets" };
+  const now = Math.floor(Date.now() / 1000);
+  const since = now - days * 86400;
+  const errors: Record<string, string> = {};
+
+  // Page: each metric on its own, so one retired/forbidden metric does not hide the rest.
+  const byDay: Record<string, Record<string, number>> = {};
+  for (const m of PAGE_METRICS) {
+    const r = await getJson(`${PAGE_ID}/insights?metric=${m}&period=day&since=${since}&until=${now}`);
+    if (!r.ok) { errors[m] = r.error; continue; }
+    for (const [d, v] of Object.entries(pageDays((r.data.data ?? []) as never))) Object.assign(byDay[d] ??= {}, v);
+  }
+  const info = await getJson(`${PAGE_ID}?fields=followers_count,fan_count`);
+  if (info.ok) {
+    const today = new Date(Date.now() + 7 * 3600000).toISOString().slice(0, 10);
+    const d = (byDay[today] ??= {});
+    if (typeof info.data.followers_count === "number") d.followers_count = info.data.followers_count;
+    if (typeof info.data.fan_count === "number") d.fan_count = info.data.fan_count;
+  } else errors.page_fields = info.error;
+
+  // Posts of the last 30 days (their numbers keep growing, so they are refreshed every night) with their public counters, then lifetime insights per post.
+  const posts: Record<string, unknown>[] = [];
+  const fields = "id,created_time,message,permalink_url,shares,comments.summary(true).limit(0),reactions.summary(true).limit(0)";
+  const list = await getJson(`${PAGE_ID}/posts?fields=${fields}&since=${now - 30 * 86400}&limit=100`);
+  if (!list.ok) errors.posts = list.error;
+  const raw = list.ok ? (list.data.data ?? []) as Record<string, any>[] : [];
+  // Find the post metrics this token may read using the first post, then ask for those together.
+  const usable: string[] = [];
+  if (raw.length) {
+    for (const m of POST_METRICS) {
+      const r = await getJson(`${encodeURIComponent(raw[0].id)}/insights?metric=${m}`);
+      if (r.ok) usable.push(m); else errors[m] = r.error;
+    }
+  }
+  for (const p of raw) {
+    let stats: Record<string, number> = {};
+    if (usable.length) {
+      const r = await getJson(`${encodeURIComponent(p.id)}/insights?metric=${usable.join(",")}`);
+      if (r.ok) stats = postValues((r.data.data ?? []) as never);
+    }
+    stats.reactions = Number(p.reactions?.summary?.total_count ?? 0);
+    stats.comments = Number(p.comments?.summary?.total_count ?? 0);
+    stats.shares = Number(p.shares?.count ?? 0);
+    posts.push({ fb_post_id: String(p.id), created_time: p.created_time, message: String(p.message ?? "").slice(0, 2000),
+                 permalink: p.permalink_url ?? null, stats });
+  }
+
+  const pageRows = Object.entries(byDay).map(([day, metrics]) => ({ day, metrics }));
+  const { error } = await sbService().rpc("prep_fb_save_insights", { p_page: pageRows, p_posts: posts, p_errors: errors });
+  if (error) return { ok: false, error: "บันทึกไม่สำเร็จ: " + error.message, errors };
+  return { ok: true, days: pageRows.length, posts: posts.length, post_metrics: usable, errors };
+}
+
 serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: CORS });
   if (req.method !== "POST") return json({ error: "Method not allowed" }, 405);
@@ -160,7 +221,7 @@ serve(async (req) => {
     if (cron) {
       const { data } = await sbService().rpc("prep_fb_secret_ok", { p_secret: cron });
       if (data !== true) return json({ error: "forbidden" }, 403);
-      if (action !== "tick" && action !== "test") return json({ error: "bad action" }, 400);
+      if (action !== "tick" && action !== "test" && action !== "insights") return json({ error: "bad action" }, 400);
     } else {
       const auth = req.headers.get("Authorization") ?? "";
       if (!auth.startsWith("Bearer ")) return json({ error: "กรุณาเข้าสู่ระบบ" }, 401);
@@ -170,6 +231,7 @@ serve(async (req) => {
     }
     if (action === "test") return json(await testConnection());
     if (action === "tick") return json(await tick());
+    if (action === "insights") return json(await insights(Math.min(Math.max(Number(body.days) || 3, 1), 90)));
     return json({ error: "bad action" }, 400);
   } catch (e) {
     return json({ error: "เกิดข้อผิดพลาด: " + ((e as Error).message ?? String(e)) }, 500);

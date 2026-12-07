@@ -66,7 +66,8 @@ function VideoThumb({ path, small }: { path: string | null; small?: boolean }) {
     return () => { alive = false; };
   }, [path]);
   if (!path) return null;
-  return url?.path === path ? <video src={url.url} controls preload="metadata" className="pp-fb-thumb" style={small ? { width: 90, height: 160, objectFit: "cover" } : { width: 140, height: 248, objectFit: "cover" }} /> : <div className="pp-fb-thumb" />;
+  const sz = small ? { width: 90, height: 160 } : { width: 140, height: 248 };
+  return url?.path === path ? <video src={url.url} controls preload="metadata" className="pp-fb-thumb" style={{ ...sz, objectFit: "cover" }} /> : <div className="pp-fb-thumb" style={sz} />;
 }
 
 // Reels: แนวตั้ง 9:16 ยาว 3–90 วินาที; Supabase รับไฟล์ละไม่เกิน 50MB
@@ -266,7 +267,7 @@ export default function AdminFacebook() {
     await load();
   });
   const approveAll = () => guard(async () => {
-    const ids = (data?.posts ?? []).filter(p => p.status === "draft").map(p => p.id);
+    const ids = (data?.posts ?? []).filter(p => p.status === "draft" && !overdue(p)).map(p => p.id);
     if (!ids.length || !window.confirm(`อนุมัติร่างทั้งหมด ${ids.length} โพสต์? ระบบจะโพสต์ตามเวลาที่ตั้งไว้ (ต้องเปิดระบบด้วย)`)) return;
     await rpc("prep_admin_fb_set_status", { p_ids: ids, p_status: "scheduled" });
     await load();
@@ -278,7 +279,7 @@ export default function AdminFacebook() {
   const cur = filter ?? (count("draft") ? "draft" : count("scheduled") ? "scheduled" : "posted");
   const f = FILTERS.find(x => x[0] === cur) ?? FILTERS[0];
   const posts = all.filter(f[2]).sort((a, b) => (f[3] === "asc" ? 1 : -1) * (timeOf(a) - timeOf(b)) || b.id - a.id);
-  const drafts = count("draft");
+  const drafts = all.filter(p => p.status === "draft" && !overdue(p)).length;
   return (
     <div className="pp-card">
       <h3>โพสต์เพจ Facebook</h3>
@@ -303,7 +304,7 @@ export default function AdminFacebook() {
       </div>
       <div className="pp-ai-act">
         <button className="pp-btn pp-btn-primary" onClick={() => setAdding(true)} disabled={adding}>+ เพิ่มโพสต์</button>
-        {drafts > 0 && <button className="pp-btn pp-btn-ghost" disabled={busy} onClick={approveAll}>อนุมัติร่างทั้งหมด ({drafts})</button>}
+        {drafts > 0 && <button className="pp-btn pp-btn-ghost" disabled={busy} onClick={approveAll}>อนุมัติร่างที่ยังไม่เลยเวลา ({drafts})</button>}
       </div>
       {adding && <div className="pp-ai-card"><Editor init={blank} onSaved={() => { setAdding(false); load(); }} onCancel={() => setAdding(false)} /></div>}
       {data && posts.length === 0 && <p className="pp-muted">ยังไม่มีโพสต์ในหมวดนี้</p>}

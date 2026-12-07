@@ -1,0 +1,257 @@
+{
+ "id": "a3-admin-ep2",
+ "series": "สำนักงานไฟ ภาค 3 (ระเบียบบริหารราชการแผ่นดิน) EP.2/5",
+ "source": "prep.summaries a3-admin / a3-admin2 (พ.ร.บ.ระเบียบบริหารราชการแผ่นดิน 2534) · เรื่องไฟเป็นเรื่องแต่ง — ม.8 ตั้ง รวม โอน = พ.ร.บ.; ม.8 ทวิ รวม/โอนไม่เพิ่มตำแหน่ง = พ.ร.ฎ.; ม.8 ตรี เปลี่ยนชื่อ = พ.ร.ฎ.; ม.8 จัตวา ยุบ = พ.ร.ฎ.; ม.8 ฉ แบ่งส่วนในกรม = กฎกระทรวง; ม.52 จังหวัด พ.ร.บ.; ม.61 อำเภอ พ.ร.ฎ.",
+ "art": {
+  "govoffice": "Empty old-fashioned Thai government service office with NO characters: a long wooden service counter with many numbered-less windows, towers of blank paper files stacked to the ceiling, a slow ceiling fan, rows of waiting chairs, a wall clock, no signs with writing. Leave a wide open floor area in the middle and lower half of the picture where characters will stand. Ceiling fan at the very top, worn tiled floor at the very bottom.",
+  "onestop": "Empty bright modern one-stop government service center with NO characters: a clean open counter, comfortable waiting seats, plants, big windows with daylight, digital screens showing only abstract shapes, no signs with writing. Leave a wide open floor area in the middle and lower half of the picture. Ceiling lights at the very top, shiny floor at the very bottom."
+ },
+ "scenes": [
+  {
+   "type": "stage",
+   "bg": "govoffice",
+   "zoom": [
+    1.0,
+    1.08
+   ],
+   "banner": "EP.2 เปลี่ยนชื่อกระทรวง\nใช้กฎหมายอะไร?",
+   "actors": [
+    {
+     "id": "fah",
+     "pose": "fah_read",
+     "x": 290,
+     "h": 540,
+     "enter": "left",
+     "talk": [],
+     "fx": [
+      [
+       1,
+       "question"
+      ]
+     ]
+    },
+    {
+     "id": "fai",
+     "pose": "fai_stamp",
+     "x": 790,
+     "h": 570,
+     "enter": "right",
+     "talk": [
+      0
+     ],
+     "fx": [
+      [
+       0,
+       "sparkle"
+      ]
+     ],
+     "bubble": {
+      "at": 0,
+      "text": "พ.ร.บ. แน่นอน!"
+     }
+    }
+   ],
+   "say": [
+    "ข่าวมาว่า กระทรวงจะเปลี่ยนชื่อ ไฟรีบบอกทุกคนว่า ต้องออกเป็นพระราชบัญญัติแน่นอน",
+    "ฟ้าเริ่มสงสัย ว่าจริงหรือเปล่า"
+   ],
+   "caps": [
+    "ข่าวมาว่า กระทรวงจะเปลี่ยนชื่อ ไฟบอกว่า ต้องออกเป็น พ.ร.บ. แน่นอน",
+    null
+   ]
+  },
+  {
+   "type": "stage",
+   "bg": "govoffice",
+   "zoom": [
+    1.04,
+    1.0
+   ],
+   "tag": [
+    "ม.8 ตรี",
+    "เปลี่ยนชื่อ = พ.ร.ฎ."
+   ],
+   "actors": [
+    {
+     "id": "prof",
+     "pose": "prof_point",
+     "x": 300,
+     "h": 620,
+     "enter": "pop",
+     "talk": [
+      0,
+      1
+     ],
+     "fx": [
+      [
+       0,
+       "bulb"
+      ]
+     ]
+    },
+    {
+     "id": "fai",
+     "pose": "fai_stamp",
+     "x": 790,
+     "h": 570,
+     "enter": "right",
+     "talk": [],
+     "fx": [
+      [
+       0,
+       "shake"
+      ]
+     ],
+     "poses": [
+      [
+       0,
+       "fai_cry"
+      ]
+     ]
+    }
+   ],
+   "say": [
+    "ผิดครับ เปลี่ยนชื่อกระทรวง ทบวง กรม ตราเป็นพระราชกฤษฎีกา ตามมาตราแปดตรี",
+    "ข้อนี้ในแอป คนตอบพระราชบัญญัติเยอะมาก"
+   ],
+   "caps": [
+    "ผิดครับ! เปลี่ยนชื่อกระทรวง ทบวง กรม ตราเป็น พ.ร.ฎ. (ม.8 ตรี)",
+    "ข้อนี้ในแอป คนตอบ พ.ร.บ. เยอะมาก"
+   ]
+  },
+  {
+   "type": "chips",
+   "title": "ใช้กฎหมายอะไร",
+   "tag": "ม.8 – 8 ฉ",
+   "pill": {
+    "at": 4,
+    "text": "ตั้ง-รวม-โอน บัญญัติ · ชื่อ-ยุบ กฤษฎีกา"
+   },
+   "items": [
+    {
+     "at": 0,
+     "n": "1",
+     "text": "ตั้ง รวม โอน กระทรวง → พ.ร.บ.",
+     "tone": "blue"
+    },
+    {
+     "at": 1,
+     "n": "2",
+     "text": "รวม/โอน ไม่เพิ่มตำแหน่ง → พ.ร.ฎ.",
+     "tone": "mint"
+    },
+    {
+     "at": 2,
+     "n": "3",
+     "text": "เปลี่ยนชื่อ · ยุบ → พ.ร.ฎ.",
+     "tone": "mint"
+    },
+    {
+     "at": 3,
+     "n": "4",
+     "text": "แบ่งส่วนภายในกรม → กฎกระทรวง",
+     "tone": "lem"
+    }
+   ],
+   "say": [
+    "จัดตั้ง รวม หรือโอนกระทรวง ทบวง กรม ตราเป็นพระราชบัญญัติ",
+    "แต่ถ้ารวมหรือโอน โดยไม่เพิ่มตำแหน่ง ใช้พระราชกฤษฎีกาได้",
+    "เปลี่ยนชื่อ และยุบส่วนราชการ ใช้พระราชกฤษฎีกา",
+    "แบ่งส่วนราชการภายในกรม ออกเป็นกฎกระทรวง",
+    "จำว่า ตั้ง รวม โอน บัญญัติ ชื่อ ยุบ กฤษฎีกา"
+   ],
+   "caps": [
+    "ตั้ง รวม โอน กระทรวง ทบวง กรม = พ.ร.บ.",
+    "รวม/โอน ไม่เพิ่มตำแหน่ง ใช้ พ.ร.ฎ. ได้",
+    "เปลี่ยนชื่อ และยุบ = พ.ร.ฎ.",
+    "แบ่งส่วนราชการภายในกรม = กฎกระทรวง",
+    "จำว่า ตั้ง-รวม-โอน บัญญัติ · ชื่อ-ยุบ กฤษฎีกา"
+   ]
+  },
+  {
+   "type": "cards",
+   "title": "จังหวัด vs อำเภอ",
+   "tag": "ม.52 · ม.61",
+   "items": [
+    {
+     "at": 1,
+     "text": "จังหวัด (ม.52)\nตั้ง ยุบ เปลี่ยนเขต = พ.ร.บ.",
+     "tone": "blue"
+    },
+    {
+     "at": 2,
+     "text": "อำเภอ (ม.61)\nตั้ง ยุบ เปลี่ยนเขต = พ.ร.ฎ.",
+     "tone": "mint"
+    }
+   ],
+   "say": [
+    "ส่วนภูมิภาคก็ออกสอบครับ",
+    "ตั้ง ยุบ หรือเปลี่ยนเขตจังหวัด ต้องเป็นพระราชบัญญัติ",
+    "แต่ถ้าเป็นอำเภอ ใช้พระราชกฤษฎีกา"
+   ],
+   "caps": [
+    null,
+    "ตั้ง ยุบ เปลี่ยนเขตจังหวัด = พ.ร.บ.",
+    "แต่ถ้าเป็นอำเภอ = พ.ร.ฎ."
+   ]
+  },
+  {
+   "type": "stage",
+   "bg": "onestop",
+   "zoom": [
+    1.0,
+    1.06
+   ],
+   "brand": {
+    "at": 2,
+    "text": "ลองทำข้อสอบฟรี sobprep.com/prep"
+   },
+   "actors": [
+    {
+     "id": "fah",
+     "pose": "fah_cheer",
+     "x": 290,
+     "h": 540,
+     "enter": "left",
+     "talk": [],
+     "fx": [
+      [
+       0,
+       "sparkle"
+      ]
+     ]
+    },
+    {
+     "id": "fai",
+     "pose": "fai_cheer",
+     "x": 790,
+     "h": 570,
+     "enter": "right",
+     "talk": [
+      0
+     ],
+     "fx": [
+      [
+       0,
+       "sparkle"
+      ]
+     ],
+     "bubble": {
+      "at": 0,
+      "text": "พ.ร.ฎ. จำแล้ว!"
+     }
+    }
+   ],
+   "say": [
+    "ไฟจำได้แล้ว เปลี่ยนชื่อกระทรวง ใช้พระราชกฤษฎีกา",
+    "ตอนหน้า ไฟถูกเชิญไปประชุม กอพอรอ แต่ใครเป็นประธานกันแน่",
+    "ลองทำข้อสอบฟรีได้ที่ ซอบเพร็พ ดอทคอม"
+   ],
+   "caps": [
+    "ไฟจำได้แล้ว เปลี่ยนชื่อกระทรวง ใช้ พ.ร.ฎ.",
+    "ตอนหน้า ไฟถูกเชิญไปประชุม ก.พ.ร. แต่ใครเป็นประธานกันแน่?",
+    "ลองทำข้อสอบฟรีที่ sobprep.com"
+   ]
+  }
+ ]
+}

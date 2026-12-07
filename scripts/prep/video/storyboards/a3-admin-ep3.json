@@ -1,0 +1,288 @@
+{
+ "id": "a3-admin-ep3",
+ "series": "สำนักงานไฟ ภาค 3 (ระเบียบบริหารราชการแผ่นดิน) EP.3/5",
+ "source": "prep.summaries a3-admin / a3-admin2 (พ.ร.บ.ระเบียบบริหารราชการแผ่นดิน 2534) · เรื่องไฟเป็นเรื่องแต่ง — ก.พ.ร. ม.71/1–71/10 ประธานนายกฯ (หรือรองนายกฯ ที่มอบหมาย) รองประธานรัฐมนตรี 1 คน ผู้ทรงคุณวุฒิ ≤10 วาระ 4 ปี ไม่เกิน 2 วาระ เลขาธิการ ก.พ.ร. = กรรมการและเลขานุการ; ก.ม.จ. ≤5 วาระ 3 ปี; เลขาธิการนายกฯ การเมือง vs เลขาธิการ ครม. พลเรือนสามัญ",
+ "art": {
+  "govoffice": "Empty old-fashioned Thai government service office with NO characters: a long wooden service counter with many numbered-less windows, towers of blank paper files stacked to the ceiling, a slow ceiling fan, rows of waiting chairs, a wall clock, no signs with writing. Leave a wide open floor area in the middle and lower half of the picture where characters will stand. Ceiling fan at the very top, worn tiled floor at the very bottom.",
+  "onestop": "Empty bright modern one-stop government service center with NO characters: a clean open counter, comfortable waiting seats, plants, big windows with daylight, digital screens showing only abstract shapes, no signs with writing. Leave a wide open floor area in the middle and lower half of the picture. Ceiling lights at the very top, shiny floor at the very bottom."
+ },
+ "scenes": [
+  {
+   "type": "stage",
+   "bg": "govoffice",
+   "zoom": [
+    1.0,
+    1.08
+   ],
+   "banner": "EP.3 ประชุม ก.พ.ร.\nใครเป็นประธาน?",
+   "actors": [
+    {
+     "id": "fah",
+     "pose": "fah_shock",
+     "x": 290,
+     "h": 540,
+     "enter": "left",
+     "talk": [
+      1
+     ],
+     "fx": [
+      [
+       1,
+       "sweat"
+      ]
+     ],
+     "bubble": {
+      "at": 1,
+      "text": "ไม่น่าใช่นะ"
+     }
+    },
+    {
+     "id": "fai",
+     "pose": "fai_hero",
+     "x": 790,
+     "h": 570,
+     "enter": "right",
+     "talk": [
+      0
+     ],
+     "fx": [
+      [
+       0,
+       "sparkle"
+      ]
+     ],
+     "bubble": {
+      "at": 0,
+      "text": "รองประธานคือผม!"
+     }
+    }
+   ],
+   "say": [
+    "ไฟได้ยินว่า จะมีประชุม กอพอรอ เลยมั่นใจว่า ตัวเองเป็นรองประธาน",
+    "ฟ้าบอกว่า ไม่น่าใช่นะ"
+   ],
+   "caps": [
+    "ไฟได้ยินว่าจะมีประชุม ก.พ.ร. เลยมั่นใจว่า ตัวเองเป็นรองประธาน",
+    null
+   ]
+  },
+  {
+   "type": "stage",
+   "bg": "govoffice",
+   "zoom": [
+    1.04,
+    1.0
+   ],
+   "tag": [
+    "ม.71/1",
+    "ก.พ.ร."
+   ],
+   "actors": [
+    {
+     "id": "prof",
+     "pose": "prof_point",
+     "x": 300,
+     "h": 620,
+     "enter": "pop",
+     "talk": [
+      0,
+      1,
+      2
+     ],
+     "fx": [
+      [
+       0,
+       "bulb"
+      ]
+     ]
+    },
+    {
+     "id": "fai",
+     "pose": "fai_hero",
+     "x": 790,
+     "h": 570,
+     "enter": "right",
+     "talk": [],
+     "fx": [
+      [
+       2,
+       "shake"
+      ]
+     ],
+     "poses": [
+      [
+       2,
+       "fai_cry"
+      ]
+     ]
+    }
+   ],
+   "say": [
+    "กอพอรอ คือคณะกรรมการพัฒนาระบบราชการ",
+    "ประธานคือนายกรัฐมนตรี หรือรองนายกที่นายกมอบหมาย",
+    "ส่วนรองประธาน คือรัฐมนตรีหนึ่งคน ที่นายกกำหนดครับ"
+   ],
+   "caps": [
+    "ก.พ.ร. คือคณะกรรมการพัฒนาระบบราชการ",
+    null,
+    "รองประธาน คือรัฐมนตรี 1 คน ที่นายกฯ กำหนด"
+   ]
+  },
+  {
+   "type": "chips",
+   "title": "องค์ประกอบ ก.พ.ร.",
+   "tag": "ม.71/1 – 71/10",
+   "pill": {
+    "at": 4,
+    "text": "รองประธาน = รัฐมนตรี ไม่ใช่เลขาธิการ"
+   },
+   "items": [
+    {
+     "at": 0,
+     "n": "1",
+     "text": "ประธาน: นายกรัฐมนตรี",
+     "tone": "blue"
+    },
+    {
+     "at": 1,
+     "n": "2",
+     "text": "รองประธาน: รัฐมนตรี 1 คน",
+     "tone": "mint"
+    },
+    {
+     "at": 2,
+     "n": "10",
+     "text": "ผู้ทรงคุณวุฒิ ≤ 10 คน วาระ 4 ปี",
+     "tone": "lem"
+    },
+    {
+     "at": 3,
+     "n": "4",
+     "text": "เลขาธิการ ก.พ.ร. = เลขานุการ",
+     "tone": "lilac"
+    }
+   ],
+   "say": [
+    "ประธาน นายกรัฐมนตรี รองประธาน รัฐมนตรีหนึ่งคน",
+    "ผู้ทรงคุณวุฒิไม่เกินสิบคน คณะรัฐมนตรีแต่งตั้ง",
+    "วาระสี่ปี ติดต่อกันไม่เกินสองวาระ",
+    "เลขาธิการ กอพอรอ เป็นกรรมการและเลขานุการ",
+    "ไม่ใช่รองประธานนะครับ"
+   ],
+   "caps": [
+    "ประธาน นายกรัฐมนตรี · รองประธาน รัฐมนตรี 1 คน",
+    "ผู้ทรงคุณวุฒิไม่เกิน 10 คน ครม. แต่งตั้ง",
+    "วาระ 4 ปี ติดต่อกันไม่เกิน 2 วาระ",
+    "เลขาธิการ ก.พ.ร. เป็นกรรมการและเลขานุการ",
+    null
+   ]
+  },
+  {
+   "type": "cards",
+   "title": "อย่าสลับกัน",
+   "tag": "ก.พ.ร. vs ก.ม.จ.",
+   "items": [
+    {
+     "at": 1,
+     "text": "ก.พ.ร. (ระบบราชการ)\nทรงคุณวุฒิ ≤ 10 · 4 ปี",
+     "tone": "blue"
+    },
+    {
+     "at": 2,
+     "text": "ก.ม.จ. (จริยธรรม)\nทรงคุณวุฒิ ≤ 5 · 3 ปี",
+     "tone": "mint"
+    }
+   ],
+   "say": [
+    "ข้อสอบชอบเอาไปเทียบกับ กอมอจอ ของกฎหมายจริยธรรม",
+    "กอพอรอ ผู้ทรงคุณวุฒิไม่เกินสิบคน วาระสี่ปี",
+    "กอมอจอ ไม่เกินห้าคน วาระสามปีครับ"
+   ],
+   "caps": [
+    "ข้อสอบชอบเอาไปเทียบกับ ก.ม.จ. ของกฎหมายจริยธรรม",
+    "ก.พ.ร. ผู้ทรงคุณวุฒิไม่เกิน 10 คน วาระ 4 ปี",
+    "ก.ม.จ. ไม่เกิน 5 คน วาระ 3 ปี"
+   ]
+  },
+  {
+   "type": "cards",
+   "title": "แถมอีกข้อที่ชอบสลับ",
+   "tag": "ม.10 – 32",
+   "items": [
+    {
+     "at": 1,
+     "text": "เลขาธิการนายกรัฐมนตรี\n= ข้าราชการการเมือง",
+     "tone": "red"
+    },
+    {
+     "at": 2,
+     "text": "เลขาธิการ ครม.\n= ข้าราชการพลเรือนสามัญ",
+     "tone": "mint"
+    }
+   ],
+   "say": [
+    "แถมอีกข้อที่ชอบสลับกัน",
+    "เลขาธิการนายกรัฐมนตรี เป็นข้าราชการการเมือง",
+    "แต่เลขาธิการคณะรัฐมนตรี เป็นข้าราชการพลเรือนสามัญครับ"
+   ]
+  },
+  {
+   "type": "stage",
+   "bg": "onestop",
+   "zoom": [
+    1.0,
+    1.06
+   ],
+   "brand": {
+    "at": 2,
+    "text": "ลองทำข้อสอบฟรี sobprep.com/prep"
+   },
+   "actors": [
+    {
+     "id": "fah",
+     "pose": "fah_cheer",
+     "x": 290,
+     "h": 540,
+     "enter": "left",
+     "talk": [],
+     "fx": [
+      [
+       0,
+       "sparkle"
+      ]
+     ]
+    },
+    {
+     "id": "fai",
+     "pose": "fai_cheer",
+     "x": 790,
+     "h": 570,
+     "enter": "right",
+     "talk": [
+      0
+     ],
+     "fx": [
+      [
+       0,
+       "sparkle"
+      ]
+     ],
+     "bubble": {
+      "at": 0,
+      "text": "ขอนั่งฟังพอ"
+     }
+    }
+   ],
+   "say": [
+    "ไฟเลยขอเข้าไปนั่งฟังเฉย ๆ",
+    "ตอนหน้า อธิบดีลาพักร้อน ใครจะทำงานแทนได้บ้าง",
+    "ลองทำข้อสอบฟรีได้ที่ ซอบเพร็พ ดอทคอม"
+   ],
+   "caps": [
+    null,
+    null,
+    "ลองทำข้อสอบฟรีที่ sobprep.com"
+   ]
+  }
+ ]
+}

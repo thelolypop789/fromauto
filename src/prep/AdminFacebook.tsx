@@ -16,10 +16,18 @@ const STATUS: Record<Status, { label: string; cls: string }> = {
   posted: { label: "โพสต์แล้ว", cls: "ok" }, failed: { label: "ผิดพลาด", cls: "bad" }, cancelled: { label: "ยกเลิก", cls: "" },
 };
 const CSTATUS: Record<CStatus, string> = { none: "", pending: "รอคอมเมนต์เฉลย", commenting: "กำลังคอมเมนต์", done: "คอมเมนต์เฉลยแล้ว", failed: "คอมเมนต์ไม่สำเร็จ" };
-const FILTERS: [string, string, (p: Post) => boolean][] = [
-  ["all", "ทั้งหมด", () => true], ["draft", "ร่าง", p => p.status === "draft"], ["scheduled", "รอโพสต์", p => ["scheduled", "posting", "fb_scheduled", "unscheduling"].includes(p.status)],
-  ["posted", "โพสต์แล้ว", p => p.status === "posted"], ["bad", "ผิดพลาด", p => p.status === "failed" || p.comment_status === "failed"],
+// แท็บเรียงตามงานที่ต้องทำ: ร่างรออนุมัติขึ้นก่อน (เรียงเวลาใกล้สุดก่อน), โพสต์แล้วเรียงใหม่สุดก่อน
+const WAITING = ["scheduled", "posting", "fb_scheduled", "unscheduling"];
+const FILTERS: [string, string, (p: Post) => boolean, "asc" | "desc"][] = [
+  ["draft", "รออนุมัติ", p => p.status === "draft", "asc"],
+  ["scheduled", "รอโพสต์", p => WAITING.includes(p.status), "asc"],
+  ["bad", "ผิดพลาด", p => p.status === "failed" || p.comment_status === "failed", "desc"],
+  ["posted", "โพสต์แล้ว", p => p.status === "posted", "desc"],
+  ["all", "ทั้งหมด", () => true, "desc"],
 ];
+const PAGE = 20;
+const timeOf = (p: Post) => new Date(p.status === "posted" ? p.posted_at ?? p.scheduled_at ?? 0 : p.scheduled_at ?? 0).getTime();
+const overdue = (p: Post) => p.status === "draft" && !!p.scheduled_at && new Date(p.scheduled_at).getTime() < Date.now() - 5 * 60000;
 const fmt = (s: string | null) => (s ? new Date(s).toLocaleString("th-TH", { dateStyle: "medium", timeStyle: "short" }) : "ยังไม่ได้ตั้งเวลา");
 const toLocalInput = (s: string | null) => {
   if (!s) return "";
@@ -49,7 +57,7 @@ function Thumb({ path }: { path: string | null }) {
   return url?.path === path ? <img src={url.url} alt="" className="pp-fb-thumb" /> : <div className="pp-fb-thumb" />;
 }
 
-function VideoThumb({ path }: { path: string | null }) {
+function VideoThumb({ path, small }: { path: string | null; small?: boolean }) {
   const [url, setUrl] = useState<{ path: string; url: string } | null>(null);
   useEffect(() => {
     if (!path) return;
@@ -58,7 +66,7 @@ function VideoThumb({ path }: { path: string | null }) {
     return () => { alive = false; };
   }, [path]);
   if (!path) return null;
-  return url?.path === path ? <video src={url.url} controls preload="metadata" className="pp-fb-thumb" style={{ width: 140, height: 248, objectFit: "cover" }} /> : <div className="pp-fb-thumb" />;
+  return url?.path === path ? <video src={url.url} controls preload="metadata" className="pp-fb-thumb" style={small ? { width: 90, height: 160, objectFit: "cover" } : { width: 140, height: 248, objectFit: "cover" }} /> : <div className="pp-fb-thumb" />;
 }
 
 // Reels: แนวตั้ง 9:16 ยาว 3–90 วินาที; Supabase รับไฟล์ละไม่เกิน 50MB
@@ -170,7 +178,9 @@ function Row({ p, onChanged, setError }: { p: Post; onChanged: () => void; setEr
     try { await rpc(fn, args); onChanged(); } catch (e) { setError(thaiError(e)); }
     setBusy(false);
   };
-  const st = STATUS[p.status];
+  const st = STATUS[p.status] ?? { label: p.status, cls: "" };
+  const [more, setMore] = useState(false);
+  const late = overdue(p);
   const editable = !["posting", "posted", "fb_scheduled", "unscheduling"].includes(p.status);
   return (
     <div className="pp-ai-card">
@@ -180,6 +190,7 @@ function Row({ p, onChanged, setError }: { p: Post; onChanged: () => void; setEr
         {p.video_path && <span className="pp-badge">🎬 Reel</span>}
         <b>{p.title}</b>
         <span className="pp-muted small">{p.status === "posted" ? `โพสต์ ${fmt(p.posted_at)}` : fmt(p.scheduled_at)}</span>
+        {late && <span className="pp-badge bad">เลยเวลาแล้ว · กด "แก้ไข" ตั้งเวลาใหม่ก่อนอนุมัติ</span>}
       </div>
       {edit ? (
         <Editor
@@ -187,10 +198,11 @@ function Row({ p, onChanged, setError }: { p: Post; onChanged: () => void; setEr
           onSaved={() => { setEdit(false); onChanged(); }} onCancel={() => setEdit(false)} />
       ) : (
         <div className="pp-fb-body">
-          <div className="pp-fb-imgs">{imagesOf(p).map(path => <Thumb key={path} path={path} />)}<VideoThumb path={p.video_path} /></div>
+          <div className="pp-fb-imgs">{imagesOf(p).map(path => <Thumb key={path} path={path} />)}<VideoThumb path={p.video_path} small /></div>
           <div>
-            <div className="pp-ai-q">{p.caption || <span className="pp-muted">(ไม่มีแคปชั่น)</span>}</div>
-            {p.comment_text && <div className="pp-ai-an"><b>คอมเมนต์ (หลัง {p.comment_delay_min} นาที):</b><br />{p.comment_text}</div>}
+            <div className={`pp-ai-q${more ? "" : " pp-fb-clamp"}`}>{p.caption || <span className="pp-muted">(ไม่มีแคปชั่น)</span>}</div>
+            {more && p.comment_text && <div className="pp-ai-an"><b>คอมเมนต์ (หลัง {p.comment_delay_min} นาที):</b><br />{p.comment_text}</div>}
+            {(p.caption.length > 120 || p.comment_text) && <button type="button" className="pp-chipbtn" onClick={() => setMore(!more)}>{more ? "ย่อ" : "ดูข้อความทั้งหมด + คอมเมนต์"}</button>}
           </div>
         </div>
       )}
@@ -222,7 +234,8 @@ export default function AdminFacebook() {
   const [data, setData] = useState<Data | null>(null);
   const [error, setError] = useState("");
   const [note, setNote] = useState("");
-  const [filter, setFilter] = useState("all");
+  const [filter, setFilter] = useState<string | null>(null);
+  const [shown, setShown] = useState(PAGE);
   const [adding, setAdding] = useState(false);
   const [busy, setBusy] = useState(false);
   const load = useCallback(async () => {
@@ -259,14 +272,19 @@ export default function AdminFacebook() {
     await load();
   });
 
-  const posts = (data?.posts ?? []).filter((FILTERS.find(f => f[0] === filter) ?? FILTERS[0])[2]);
-  const drafts = (data?.posts ?? []).filter(p => p.status === "draft").length;
+  const all = data?.posts ?? [];
+  const count = (k: string) => all.filter((FILTERS.find(f => f[0] === k) ?? FILTERS[0])[2]).length;
+  // เปิดหน้ามา: มีร่างรออนุมัติ → แท็บนั้น, ไม่มี → รอโพสต์
+  const cur = filter ?? (count("draft") ? "draft" : count("scheduled") ? "scheduled" : "posted");
+  const f = FILTERS.find(x => x[0] === cur) ?? FILTERS[0];
+  const posts = all.filter(f[2]).sort((a, b) => (f[3] === "asc" ? 1 : -1) * (timeOf(a) - timeOf(b)) || b.id - a.id);
+  const drafts = count("draft");
   return (
     <div className="pp-card">
       <h3>โพสต์เพจ Facebook</h3>
-      <p className="pp-muted small">ระบบจะโพสต์เฉพาะที่คุณกด "อนุมัติ" และเปิดสวิตช์ด้านล่างเท่านั้น คอมเมนต์เฉลยจะขึ้นตามเวลาที่ตั้งหลังโพสต์ ตรวจทุกอย่างทุก 10 นาที
+      <details className="pp-muted small"><summary>วิธีทำงานของระบบ</summary><p>ระบบจะโพสต์เฉพาะที่คุณกด "อนุมัติ" และเปิดสวิตช์ด้านล่างเท่านั้น คอมเมนต์เฉลยจะขึ้นตามเวลาที่ตั้งหลังโพสต์ ตรวจทุกอย่างทุก 10 นาที
         ถ้าโพสต์ไหนผิดพลาดจะไม่ลองใหม่เอง (กันโพสต์ซ้ำ) ต้องตรวจที่เพจแล้วกดอนุมัติอีกครั้ง
-        โพสต์ที่อนุมัติล่วงหน้า (เวลาห่างเกิน 12 นาที) จะถูกส่งไปตั้งเวลาในแพลนเนอร์ของ Facebook ทันที — ปิดสวิตช์หลักไม่หยุดโพสต์ที่อยู่ในแพลนเนอร์แล้ว ให้กด "ยกเลิก" หรือลบในแพลนเนอร์</p>
+        โพสต์ที่อนุมัติล่วงหน้า (เวลาห่างเกิน 12 นาที) จะถูกส่งไปตั้งเวลาในแพลนเนอร์ของ Facebook ทันที — ปิดสวิตช์หลักไม่หยุดโพสต์ที่อยู่ในแพลนเนอร์แล้ว ให้กด "ยกเลิก" หรือลบในแพลนเนอร์</p></details>
       {data && (
         <div className="pp-ai-human">
           <p><b>สวิตช์หลัก: {data.settings.enabled ? "เปิดอยู่ 🟢" : "ปิดอยู่ ⚪ (ไม่โพสต์อะไร)"}</b>
@@ -281,7 +299,7 @@ export default function AdminFacebook() {
       {note && <div className="pp-ai-an">{note}</div>}
       {error && <div className="pp-error">{error}</div>}
       <div className="pp-seg" role="group" aria-label="กรอง">
-        {FILTERS.map(([k, l]) => <button key={k} className={filter === k ? "on" : ""} onClick={() => setFilter(k)}>{l}</button>)}
+        {FILTERS.map(([k, l]) => { const n = count(k); return <button key={k} className={cur === k ? "on" : ""} onClick={() => { setFilter(k); setShown(PAGE); }}>{l}{k !== "all" && n > 0 ? ` (${n})` : ""}</button>; })}
       </div>
       <div className="pp-ai-act">
         <button className="pp-btn pp-btn-primary" onClick={() => setAdding(true)} disabled={adding}>+ เพิ่มโพสต์</button>
@@ -289,7 +307,8 @@ export default function AdminFacebook() {
       </div>
       {adding && <div className="pp-ai-card"><Editor init={blank} onSaved={() => { setAdding(false); load(); }} onCancel={() => setAdding(false)} /></div>}
       {data && posts.length === 0 && <p className="pp-muted">ยังไม่มีโพสต์ในหมวดนี้</p>}
-      {posts.map(p => <Row key={p.id} p={p} onChanged={load} setError={setError} />)}
+      {posts.slice(0, shown).map(p => <Row key={p.id} p={p} onChanged={load} setError={setError} />)}
+      {posts.length > shown && <button className="pp-btn pp-btn-ghost" onClick={() => setShown(shown + PAGE)}>ดูเพิ่ม ({posts.length - shown})</button>}
     </div>
   );
 }

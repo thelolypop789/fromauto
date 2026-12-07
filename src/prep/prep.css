@@ -1678,3 +1678,5 @@ div.pp-todo-item { cursor: default; }
 .pp-area-list button.on { border-color: var(--pp-primary); background: var(--pp-primary-soft); box-shadow: inset 0 -2px 0 var(--pp-gold-bright, #c9a227); }
 .pp-area-list small { color: var(--pp-muted); font-size: 12px; line-height: 1.45; }
 .pp-area-list mark { background: var(--pp-gold-soft, #f6e7b0); color: inherit; border-radius: 4px; padding: 0 3px; margin: 0 2px; }
+
+.pp-fb-clamp { display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }

@@ -114,7 +114,8 @@ description: SOBPREP back-office agent run by the Claude Code scheduled task "SO
 อ่าน `body` แล้วทำให้จบในงานนี้ ถ้าเกินกฎข้อ 1 ให้เตรียมงานให้พร้อมแล้ว `ask` แทนการลงมือ
 - "สรุปเช้า" → job morning, "ตรวจข้อสอบ" → job quality, "ข่าว" เฉยๆ → job news (ปิดงานด้วย `done` ปกติ)
 - "ข่าว <ข้อความ/ลิงก์>" (เจ้าของคัดมาจากกลุ่ม FB) → §6 ข้อ 6
-- "ยกเลิกโพสต์ <id>" → `update prep.fb_posts set status='cancelled', updated_at=now() where id=<id> and status in ('draft','scheduled')`
+- "ยกเลิกโพสต์ <id>" → `update prep.fb_posts set status = case when status = 'fb_scheduled' then 'unscheduling' else 'cancelled' end, unschedule_to = case when status = 'fb_scheduled' then 'cancelled' end, updated_at=now() where id=<id> and status in ('draft','scheduled','fb_scheduled')`
+  (`fb_scheduled` = ตั้งเวลาไว้ในแพลนเนอร์ Facebook แล้ว — `prep-fb-agent` ลบออกจากแพลนเนอร์ในรอบถัดไป ≤10 นาที)
   แล้ว `done` บอกว่ายกเลิกแล้ว หรือ "ขึ้นเพจไปแล้ว/ไม่พบ" ถ้า update ไม่โดนแถวไหน (โพสต์ที่ขึ้นแล้วให้เจ้าของลบที่เพจเอง)
 - "โพสต์ข้อสอบ" → §7 ทำโพสต์ข้อสอบ slot ว่างถัดไป
 - คำสั่งกำกวม/ข้อมูลไม่พอ → `done ... done "ต้องการข้อมูลเพิ่ม: ..."` (เจ้าของจะสั่งใหม่)

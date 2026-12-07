@@ -1,5 +1,7 @@
 // Facebook page agent. Publishes the posts an admin approved in prep.fb_posts and posts their follow-up comment
-// (the answer) after the delay. Two ways in:
+// (the answer) after the delay. A post whose time is ≥ 12 minutes away is handed to Facebook as a scheduled post
+// (published=false + scheduled_publish_time) so it shows in Meta Business Suite → Planner; when its time has passed the
+// function asks Facebook whether it went out (then comments as usual), was moved, or was deleted there. Two ways in:
 //   * pg_cron, every 10 minutes while the master switch is on: header x-cron-secret (checked in the database)
 //   * an admin in the app (JWT): action "tick" (run now) or "test" (read-only check of the page token)
 //   * action "insights" (cron once a night, or an admin): read-only page/post/reel statistics -> prep.fb_page_daily / prep.fb_post_stats
@@ -23,7 +25,7 @@ const json = (data: unknown, status = 200) =>
   new Response(JSON.stringify(data), { status, headers: { ...CORS, "Content-Type": "application/json" } });
 
 class FbError extends Error {
-  constructor(message: string, public tokenProblem = false) { super(message); }
+  constructor(message: string, public tokenProblem = false, public code?: number) { super(message); }
 }
 
 async function graph(path: string, init: { method?: string; form?: FormData }): Promise<Record<string, unknown>> {
@@ -40,7 +42,7 @@ async function graph(path: string, init: { method?: string; form?: FormData }): 
   const data = await res.json().catch(() => ({}));
   if (!res.ok || data.error) {
     const ex = explainGraphError(res.status, data.error as GraphError | undefined);
-    throw new FbError(ex.message, ex.tokenProblem);
+    throw new FbError(ex.message, ex.tokenProblem, (data.error as GraphError | undefined)?.code);
   }
   return data;
 }
@@ -105,14 +107,98 @@ async function publishComment(sb: ReturnType<typeof sbService>, c: { fb_post_id:
   return String(r.id ?? "");
 }
 
+// Hand a post to Facebook as a scheduled post (visible in the Planner). Pictures are uploaded unpublished and attached,
+// so even a one-picture post becomes a feed post whose id can take the follow-up comment once it is published.
+async function schedulePost(sb: ReturnType<typeof sbService>, p: Post & { publish_at: number }): Promise<string> {
+  const text = cleanText(p.caption);
+  const form = new FormData();
+  const pics = [p.image_path, ...(p.extra_images ?? [])].filter(Boolean) as string[];
+  for (const [i, path] of pics.slice(0, 10).entries()) {
+    const f = new FormData();
+    f.set("source", await loadImage(sb, path), path.split("/").pop() ?? "image.png");
+    f.set("published", "false");
+    f.set("temporary", "true");
+    const r = await graph(`${PAGE_ID}/photos`, { form: f });
+    if (!r.id) throw new FbError("Facebook ไม่ส่งรหัสรูปกลับมา");
+    form.set(`attached_media[${i}]`, JSON.stringify({ media_fbid: String(r.id) }));
+  }
+  if (!text && !pics.length) throw new FbError("โพสต์ว่าง");
+  if (text) form.set("message", text);
+  form.set("published", "false");
+  form.set("scheduled_publish_time", String(p.publish_at));
+  const r = await graph(`${PAGE_ID}/feed`, { form });
+  const id = String(r.id ?? "");
+  if (!id) throw new FbError("Facebook ไม่ส่งรหัสโพสต์กลับมา");
+  return id;
+}
+
+// Is a post we scheduled out yet? 'gone' = deleted in the Planner (Graph error 100 / object does not exist).
+async function checkScheduled(id: string): Promise<{ state: "published" | "moved" | "waiting" | "gone"; when: string | null }> {
+  try {
+    const r = await graph(`${encodeURIComponent(id)}?fields=is_published,created_time,scheduled_publish_time`, { method: "GET" });
+    if (r.is_published === true) return { state: "published", when: typeof r.created_time === "string" ? r.created_time : null };
+    const t = Number(r.scheduled_publish_time);
+    if (Number.isFinite(t) && t > 0) return { state: "moved", when: new Date(t * 1000).toISOString() };
+    return { state: "waiting", when: null };
+  } catch (e) {
+    if (e instanceof FbError && e.code === 100) return { state: "gone", when: null };
+    throw e;
+  }
+}
+
 async function tick() {
   if (!PAGE_TOKEN || !PAGE_ID) return { ok: false, error: "ยังไม่ได้ตั้ง FB_PAGE_TOKEN / FB_PAGE_ID ใน Supabase secrets", posted: 0, commented: 0, failed: 0 };
   const sb = sbService();
   const { data, error } = await sb.rpc("prep_fb_claim");
   if (error) throw new Error("claim: " + error.message);
-  const out = { ok: true, enabled: data.enabled as boolean, posted: 0, commented: 0, failed: 0, errors: [] as string[] };
+  const out = { ok: true, enabled: data.enabled as boolean, posted: 0, scheduled: 0, published: 0, unscheduled: 0, commented: 0, failed: 0, errors: [] as string[] };
   let tokenDead = false;
-  for (const p of data.posts as Post[]) {
+  // 1) the admin pulled back / cancelled a post already scheduled in Facebook: delete it there
+  for (const u of (data.unschedule ?? []) as { id: number; fb_post_id: string }[]) {
+    let ok = false, err = "";
+    try {
+      if (tokenDead) throw new FbError("ข้ามเพราะ token ใช้ไม่ได้ในรอบนี้", true);
+      await graph(encodeURIComponent(u.fb_post_id), { method: "DELETE" });
+      ok = true;
+    } catch (e) {
+      if (e instanceof FbError && e.code === 100) ok = true; // already gone
+      else { err = (e as Error).message; if (e instanceof FbError && e.tokenProblem) tokenDead = true; }
+    }
+    await sb.rpc("prep_fb_unscheduled", { p_id: u.id, p_ok: ok, p_error: err || null });
+    if (ok) out.unscheduled++; else { out.failed++; out.errors.push(`unschedule ${u.id}: ${err}`); }
+  }
+  // 2) scheduled posts whose time has passed: did Facebook publish them?
+  for (const c of (data.checks ?? []) as { id: number; fb_post_id: string }[]) {
+    try {
+      if (tokenDead) break;
+      const r = await checkScheduled(c.fb_post_id);
+      if (r.state === "waiting") continue;
+      await sb.rpc("prep_fb_check_result", { p_id: c.id, p_state: r.state, p_when: r.when });
+      if (r.state === "published") out.published++;
+    } catch (e) {
+      if (e instanceof FbError && e.tokenProblem) tokenDead = true;
+      out.errors.push(`check ${c.id}: ${(e as Error).message}`);
+    }
+  }
+  // 3) approved posts with time to spare: schedule them in Facebook (Planner)
+  for (const p of (data.schedule ?? []) as (Post & { publish_at: number })[]) {
+    try {
+      if (tokenDead) throw new FbError("ข้ามเพราะ token ใช้ไม่ได้ในรอบนี้", true);
+      const id = await schedulePost(sb, p);
+      const { error: e } = await sb.rpc("prep_fb_scheduled_done", { p_id: p.id, p_fb_post_id: id });
+      if (e) out.errors.push(`schedule ${p.id} ตั้งเวลาใน Facebook แล้วแต่บันทึกสถานะไม่สำเร็จ: ${e.message}`);
+      out.scheduled++;
+    } catch (e) {
+      const m = (e as Error).message;
+      if (e instanceof FbError && e.tokenProblem) tokenDead = true;
+      // Graph answered with an error, so nothing sits in the Planner: fall back to posting directly at the time.
+      // No answer at all (network/timeout) = unknown, it may be in the Planner: stop and let a human check.
+      if (e instanceof FbError && e.code != null) await sb.rpc("prep_fb_schedule_failed", { p_id: p.id, p_error: m });
+      else await sb.rpc("prep_fb_post_failed", { p_id: p.id, p_error: "ไม่ทราบผลการตั้งเวลา ตรวจในแพลนเนอร์ก่อนอนุมัติอีกครั้ง: " + m });
+      out.failed++; out.errors.push(`schedule ${p.id}: ${m}`);
+    }
+  }
+  for (const p of (data.posts ?? []) as Post[]) {
     try {
       if (tokenDead) throw new FbError("ข้ามเพราะ token ใช้ไม่ได้ในรอบนี้", true);
       const id = await publishPost(sb, p);
@@ -126,7 +212,7 @@ async function tick() {
       out.failed++; out.errors.push(`post ${p.id}: ${m}`);
     }
   }
-  for (const c of data.comments as { id: number; fb_post_id: string; text: string; image_path: string | null }[]) {
+  for (const c of (data.comments ?? []) as { id: number; fb_post_id: string; text: string; image_path: string | null }[]) {
     try {
       if (tokenDead) throw new FbError("ข้ามเพราะ token ใช้ไม่ได้ในรอบนี้", true);
       const id = await publishComment(sb, c);

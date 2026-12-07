@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { rpc, supabase, thaiError } from "./api";
 
-type Status = "draft" | "scheduled" | "posting" | "posted" | "failed" | "cancelled";
+type Status = "draft" | "scheduled" | "posting" | "fb_scheduled" | "unscheduling" | "posted" | "failed" | "cancelled";
 type CStatus = "none" | "pending" | "commenting" | "done" | "failed";
 type Post = {
   id: number; title: string; caption: string; image_path: string | null; extra_images: string[] | null; comment_text: string | null; comment_image_path: string | null;
@@ -12,11 +12,12 @@ type Data = { settings: { enabled: boolean; daily_limit: number }; posted_24h: n
 
 const STATUS: Record<Status, { label: string; cls: string }> = {
   draft: { label: "ร่าง รออนุมัติ", cls: "" }, scheduled: { label: "อนุมัติแล้ว รอเวลา", cls: "warn" }, posting: { label: "กำลังโพสต์", cls: "warn" },
+  fb_scheduled: { label: "ตั้งเวลาในแพลนเนอร์แล้ว", cls: "warn" }, unscheduling: { label: "กำลังถอนจากแพลนเนอร์", cls: "warn" },
   posted: { label: "โพสต์แล้ว", cls: "ok" }, failed: { label: "ผิดพลาด", cls: "bad" }, cancelled: { label: "ยกเลิก", cls: "" },
 };
 const CSTATUS: Record<CStatus, string> = { none: "", pending: "รอคอมเมนต์เฉลย", commenting: "กำลังคอมเมนต์", done: "คอมเมนต์เฉลยแล้ว", failed: "คอมเมนต์ไม่สำเร็จ" };
 const FILTERS: [string, string, (p: Post) => boolean][] = [
-  ["all", "ทั้งหมด", () => true], ["draft", "ร่าง", p => p.status === "draft"], ["scheduled", "รอโพสต์", p => p.status === "scheduled" || p.status === "posting"],
+  ["all", "ทั้งหมด", () => true], ["draft", "ร่าง", p => p.status === "draft"], ["scheduled", "รอโพสต์", p => ["scheduled", "posting", "fb_scheduled", "unscheduling"].includes(p.status)],
   ["posted", "โพสต์แล้ว", p => p.status === "posted"], ["bad", "ผิดพลาด", p => p.status === "failed" || p.comment_status === "failed"],
 ];
 const fmt = (s: string | null) => (s ? new Date(s).toLocaleString("th-TH", { dateStyle: "medium", timeStyle: "short" }) : "ยังไม่ได้ตั้งเวลา");
@@ -142,7 +143,7 @@ function Row({ p, onChanged, setError }: { p: Post; onChanged: () => void; setEr
     setBusy(false);
   };
   const st = STATUS[p.status];
-  const editable = p.status !== "posting" && p.status !== "posted";
+  const editable = !["posting", "posted", "fb_scheduled", "unscheduling"].includes(p.status);
   return (
     <div className="pp-ai-card">
       <div className="pp-ai-h">
@@ -164,6 +165,7 @@ function Row({ p, onChanged, setError }: { p: Post; onChanged: () => void; setEr
           </div>
         </div>
       )}
+      {p.status === "fb_scheduled" && <p className="pp-muted small">อยู่ในแพลนเนอร์ของ Facebook แล้ว — เลื่อนเวลา/แก้ข้อความได้ที่ Meta Business Suite → แพลนเนอร์ (ระบบอัปเดตเวลาตามแพลนเนอร์ให้เอง) Facebook จะโพสต์เองแม้ปิดสวิตช์หลัก</p>}
       {p.error && <div className="pp-error">{p.error}</div>}
       {!edit && (
         <div className="pp-ai-act">
@@ -174,10 +176,12 @@ function Row({ p, onChanged, setError }: { p: Post; onChanged: () => void; setEr
               {p.status === "draft" ? "อนุมัติ" : "อนุมัติอีกครั้ง"}
             </button>
           )}
-          {p.status === "scheduled" && <button className="pp-btn pp-btn-ghost" disabled={busy} onClick={() => run("prep_admin_fb_set_status", { p_ids: [p.id], p_status: "draft" })}>ดึงกลับเป็นร่าง</button>}
+          {(p.status === "scheduled" || p.status === "fb_scheduled") && <button className="pp-btn pp-btn-ghost" disabled={busy} onClick={() => run("prep_admin_fb_set_status", { p_ids: [p.id], p_status: "draft" },
+            p.status === "fb_scheduled" ? "ถอนโพสต์นี้ออกจากแพลนเนอร์ของ Facebook แล้วกลับเป็นร่าง? (ระบบลบในรอบถัดไป ภายใน ~10 นาที)" : undefined)}>ดึงกลับเป็นร่าง</button>}
           {p.status === "posted" && p.comment_status === "failed" && <button className="pp-btn pp-btn-ghost" disabled={busy} onClick={() => run("prep_admin_fb_retry_comment", { p_id: p.id })}>ลองคอมเมนต์ใหม่</button>}
           {editable && <button className="pp-btn pp-btn-ghost" disabled={busy} onClick={() => setEdit(true)}>แก้ไข</button>}
-          {(p.status === "draft" || p.status === "scheduled") && <button className="pp-btn pp-btn-ghost" disabled={busy} onClick={() => run("prep_admin_fb_set_status", { p_ids: [p.id], p_status: "cancelled" })}>ยกเลิก</button>}
+          {(p.status === "draft" || p.status === "scheduled" || p.status === "fb_scheduled") && <button className="pp-btn pp-btn-ghost" disabled={busy} onClick={() => run("prep_admin_fb_set_status", { p_ids: [p.id], p_status: "cancelled" },
+            p.status === "fb_scheduled" ? "ยกเลิกและลบโพสต์ที่ตั้งเวลาไว้ในแพลนเนอร์ของ Facebook?" : undefined)}>ยกเลิก</button>}
           {editable && !p.fb_post_id && p.status !== "scheduled" && <button className="pp-btn pp-btn-ghost" disabled={busy} onClick={() => run("prep_admin_fb_delete", { p_id: p.id }, `ลบ "${p.title}" ถาวร?`)}>ลบ</button>}
         </div>
       )}
@@ -216,7 +220,7 @@ export default function AdminFacebook() {
   const tick = () => guard(async () => {
     if (!window.confirm("รันตอนนี้เลย? ระบบจะโพสต์/คอมเมนต์ทุกอย่างที่ถึงเวลาและอนุมัติแล้ว")) return;
     const r = await callAgent("tick");
-    setNote(r.ok === false ? String(r.error) : r.enabled === false ? "ระบบปิดอยู่ ไม่ได้โพสต์อะไร" : `โพสต์ ${r.posted} · คอมเมนต์ ${r.commented} · ผิดพลาด ${r.failed}`);
+    setNote(r.ok === false ? String(r.error) : r.enabled === false ? "ระบบปิดอยู่ ไม่ได้โพสต์อะไร" : `โพสต์ ${r.posted} · ตั้งเวลาในแพลนเนอร์ ${r.scheduled ?? 0} · ขึ้นจากแพลนเนอร์ ${r.published ?? 0} · คอมเมนต์ ${r.commented} · ผิดพลาด ${r.failed}`);
     await load();
   });
   const approveAll = () => guard(async () => {
@@ -232,7 +236,8 @@ export default function AdminFacebook() {
     <div className="pp-card">
       <h3>โพสต์เพจ Facebook</h3>
       <p className="pp-muted small">ระบบจะโพสต์เฉพาะที่คุณกด "อนุมัติ" และเปิดสวิตช์ด้านล่างเท่านั้น คอมเมนต์เฉลยจะขึ้นตามเวลาที่ตั้งหลังโพสต์ ตรวจทุกอย่างทุก 10 นาที
-        ถ้าโพสต์ไหนผิดพลาดจะไม่ลองใหม่เอง (กันโพสต์ซ้ำ) ต้องตรวจที่เพจแล้วกดอนุมัติอีกครั้ง</p>
+        ถ้าโพสต์ไหนผิดพลาดจะไม่ลองใหม่เอง (กันโพสต์ซ้ำ) ต้องตรวจที่เพจแล้วกดอนุมัติอีกครั้ง
+        โพสต์ที่อนุมัติล่วงหน้า (เวลาห่างเกิน 12 นาที) จะถูกส่งไปตั้งเวลาในแพลนเนอร์ของ Facebook ทันที — ปิดสวิตช์หลักไม่หยุดโพสต์ที่อยู่ในแพลนเนอร์แล้ว ให้กด "ยกเลิก" หรือลบในแพลนเนอร์</p>
       {data && (
         <div className="pp-ai-human">
           <p><b>สวิตช์หลัก: {data.settings.enabled ? "เปิดอยู่ 🟢" : "ปิดอยู่ ⚪ (ไม่โพสต์อะไร)"}</b>

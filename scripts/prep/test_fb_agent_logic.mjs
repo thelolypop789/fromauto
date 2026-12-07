@@ -30,4 +30,9 @@ t('pageDays tolerates junk', Object.keys(L.pageDays([{ name: 'a', values: [{ val
 const pv = L.postValues([{ name: 'post_clicks', values: [{ value: 7 }] }, { name: 'post_x', values: [{ value: { a: 1 } }] }]);
 t('postValues numbers + flattened objects', pv.post_clicks === 7 && pv['post_x.a'] === 1 && !('post_x' in pv));
 t('postValues drops arrays/strings', Object.keys(L.postValues([{ name: 'a', values: [{ value: [1] }] }, { name: 'b', values: [{ value: 's' }] }])).length === 0);
+t('safeVideoPath: mp4/mov only, no traversal', L.safeVideoPath('reels/a-1.mp4') === 'reels/a-1.mp4' && L.safeVideoPath('a.png') === null && L.safeVideoPath('../a.mp4') === null && L.safeVideoPath('/a.mp4') === null);
+t('reelState published', L.reelState({ video_status: 'ready', publishing_phase: { status: 'complete', publish_status: 'published', publish_time: 1796700000 } }).state === 'published');
+t('reelState scheduled → moved with time', (() => { const r = L.reelState({ video_status: 'ready', publishing_phase: { publish_status: 'scheduled', publish_time: 1796700000 } }); return r.state === 'moved' && r.when === new Date(1796700000000).toISOString(); })());
+t('reelState processing → waiting', L.reelState({ video_status: 'processing', publishing_phase: { status: 'not_started' } }).state === 'waiting' && L.reelState(undefined).state === 'waiting');
+t('reelState error/expired → gone', L.reelState({ video_status: 'error' }).state === 'gone' && L.reelState({ video_status: 'expired' }).state === 'gone' && L.reelState({ video_status: 'ready', publishing_phase: { status: 'error' } }).state === 'gone');
 console.log(n - bad + '/' + n, 'passed'); process.exit(bad ? 1 : 0);

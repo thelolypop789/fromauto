@@ -95,3 +95,23 @@ export function postValues(rows: InsightRow[]): Record<string, number> {
   }
   return out;
 }
+
+// ---------- Reels ----------
+export function safeVideoPath(p: unknown): string | null {
+  const s = safePath(p);
+  return s && /\.(mp4|mov)$/i.test(s) ? s : null;
+}
+
+// GET /{video_id}?fields=status → สถานะ Reel ที่ตั้งเวลาไว้ (เทียบ checkScheduled ของโพสต์ปกติ)
+//   published = ขึ้นแล้ว · moved = ยังรอ (ส่งเวลาที่ตั้งไว้ล่าสุดกลับ เผื่อถูกย้ายในแพลนเนอร์) · gone = ประมวลผลวิดีโอพัง/หมดอายุ
+export type ReelStatus = { video_status?: string; publishing_phase?: { status?: string; publish_status?: string; publish_time?: number | string } };
+export function reelState(st: ReelStatus | undefined): { state: "published" | "moved" | "waiting" | "gone"; when: string | null } {
+  const vs = String(st?.video_status ?? "");
+  const ph = st?.publishing_phase ?? {};
+  const t = Number(ph.publish_time);
+  const when = Number.isFinite(t) && t > 0 ? new Date(t * 1000).toISOString() : null;
+  if (ph.publish_status === "published") return { state: "published", when };
+  if (vs === "error" || vs === "expired" || vs === "upload_failed" || ph.status === "error" || ph.publish_status === "error") return { state: "gone", when: null };
+  if (ph.publish_status === "scheduled" && when) return { state: "moved", when };
+  return { state: "waiting", when: null };
+}

@@ -30,6 +30,7 @@ description: Make a SOBPREP summary video clip (vertical 1080×1920, Thai, AI vo
 4. ดูภาพก่อน (ไม่เสียค่า TTS ยกเว้นประโยคใหม่): `python3 -I note.py storyboards/<id>.json out/s.png --still <วินาที>` ดูหลาย ๆ จุด
 5. ทำคลิป: `python3 -I note.py storyboards/<id>.json out/<id>.mp4` (ประโยคใหม่สร้างเสียงทีละประโยค ~5 วินาที/ประโยค โดน 429 จะรอเอง)
 6. ตรวจ (ด้านล่าง) แล้วส่งไฟล์ให้ผู้ใช้ด้วย SendUserFile
+7. **ลงคิวโพสต์ Facebook เป็นร่าง (ทำทุกครั้งที่ทำคลิปเสร็จ เว้นแต่ผู้ใช้บอกว่าไม่ต้อง)** — ดูหัวข้อ "ลงคิวโพสต์ Facebook" ด้านล่าง
 
 ## เขียน storyboard
 
@@ -118,6 +119,35 @@ select to_char(created_time at time zone 'Asia/Bangkok','DD/MM HH24:MI') t, stat
 - ไฟล์อยู่ที่ `scripts/prep/video/out/` (gitignored) — ส่งด้วย SendUserFile และบอกว่าโฟลเดอร์ใน container หายเมื่อ session ปิด
 - commit เฉพาะ storyboard / โค้ดที่แก้ (ไม่ commit mp4/wav/.cache)
 - ถ้าผู้ใช้ขอแคปชัน: TikTok ลิงก์กดไม่ได้ → "ลิงก์ในโปรไฟล์"; Reel/Facebook ใส่ลิงก์ `https://sobprep.com/prep?src=<ช่องทาง>` (เช่น `tt-…`, `fb-reel-…`); น้ำเสียงเป็นธรรมชาติ ไม่ยัดเยียด บอกตรง ๆ ว่าเป็นแอปที่ทำเอง และอย่าชี้นำเรื่องอื่น เช่น "ไม่ต้องลงคอร์ส"
+
+## ลงคิวโพสต์ Facebook (Reels)
+
+คลิปที่ทำเสร็จต้องเข้าคิว `prep.fb_posts` เป็น **ร่าง** (`draft`) ให้เจ้าของกด "อนุมัติ" เองในแอดมิน → Facebook
+(อนุมัติแล้วระบบส่งไปตั้งเวลาในแพลนเนอร์ของเพจเป็น Reel อัตโนมัติ ถ้าเวลาห่าง ≥ 12 นาทีและไม่เกิน 28 วัน; คอมเมนต์ตามไปหลังคลิปขึ้น)
+ห้ามตั้งเป็น `scheduled` เอง — โพสต์สาธารณะต้องให้เจ้าของอนุมัติ
+
+1. ขอลิงก์อัปโหลด (ลิงก์ใช้ครั้งเดียว อายุ 2 ชม. เขียนทับไฟล์เดิมไม่ได้ → ใช้ชื่อไฟล์ใหม่ทุกครั้ง `reels/<YYYY-MM-DD>-<id>.mp4`):
+   ```sql
+   select net.http_post(url := 'https://diprxrkddsqmzzihjjwi.supabase.co/functions/v1/prep-fb-agent',
+     headers := jsonb_build_object('Content-Type','application/json','x-cron-secret',(select decrypted_secret from vault.decrypted_secrets where name='fb_cron_secret')),
+     body := jsonb_build_object('action','video_upload_url','path','reels/2026-12-08-<id>.mp4'), timeout_milliseconds := 30000) req;
+   -- รอ ~4 วิ แล้ว
+   select content::jsonb->>'signed_url' from net._http_response where id = <req>;
+   ```
+2. อัปโหลด (ไฟล์ต้อง ≤ 50MB; คลิป 60–70 วิของเราปกติ < 20MB):
+   `curl -sS -X PUT -H "Content-Type: video/mp4" --data-binary @out/<id>.mp4 "<signed_url>"` → ต้องได้ `{"Key":"fb-media/reels/..."}`
+3. ใส่คิวเป็นร่าง (เวลาเริ่มต้น 18:30 น. ของวันถัดไปที่ยังไม่มีคลิปอื่นในวันเดียวกัน — เจ้าของเลื่อนได้ตอนอนุมัติ):
+   ```sql
+   insert into prep.fb_posts (title, caption, video_path, comment_text, comment_delay_min, scheduled_at, status)
+   values ('[คลิป] <ชื่อเรื่อง>', '<คำบรรยาย>', 'reels/2026-12-08-<id>.mp4', '<คอมเมนต์>', 5,
+           '2026-12-08 18:30+07', 'draft') returning id;
+   ```
+   - **คำบรรยาย (caption)**: บรรทัดแรก = คำถาม hook เดียวกับ 3 วินาทีแรกของคลิป, 1–2 บรรทัดสรุปว่าคลิปตอบอะไร, แฮชแท็ก 3–5 อัน (#ครูผู้ช่วย #สอบครู #ภาคข ...) — ไม่ใส่ลิงก์ในคำบรรยาย (Reel ลิงก์กดไม่ค่อยได้)
+   - **คอมเมนต์ (comment_text)**: ลิงก์ฝึกต่อ `https://sobprep.com/prep?src=fb-reel-<id>` + ประโยคชวนสั้น ๆ เป็นธรรมชาติ, หน่วง 5 นาที
+4. บอกผู้ใช้: เลขคิว, เวลาที่ตั้งไว้, คำบรรยาย/คอมเมนต์ที่ใส่ และให้ไปกด "อนุมัติ" ที่ แอดมิน → Facebook
+   (คลิปแรกที่ลงผ่านระบบ: หลังเวลาโพสต์ ตรวจ `status`/`error` ของแถวนั้น และดูว่าขึ้นเป็น Reel จริง)
+
+Reels API: แนวตั้ง 9:16, 3–90 วิ, H.264 + AAC, 24–60 fps, ตั้งเวลาได้ > 10 นาทีถึง 29 วัน, โพสต์ผ่าน API ได้ 30 ครั้ง/24 ชม.
 
 ## ยังไม่ได้ทำ (ถามผู้ใช้ก่อนเริ่ม)
 

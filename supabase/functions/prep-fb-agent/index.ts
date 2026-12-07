@@ -4,12 +4,16 @@
 // function asks Facebook whether it went out (then comments as usual), was moved, or was deleted there. Two ways in:
 //   * pg_cron, every 10 minutes while the master switch is on: header x-cron-secret (checked in the database)
 //   * an admin in the app (JWT): action "tick" (run now) or "test" (read-only check of the page token)
+//   * a post with video_path is published as a Reel (start → upload the mp4 to rupload.facebook.com → finish with
+//     video_state PUBLISHED or SCHEDULED); its fb_post_id is the reel's video id (comments and stats use the same id)
+//   * action "video_upload_url" {path} (cron secret or admin): a one-time signed upload URL into fb-media, so an
+//     agent can put a rendered clip in the bucket without the service key
 //   * action "insights" (cron once a night, or an admin): read-only page/post/reel statistics -> prep.fb_page_daily / prep.fb_post_stats
 // The page token is the secret FB_PAGE_TOKEN and the page id is FB_PAGE_ID; neither is ever stored in the database.
 // This function never decides what to publish: it only sends what a human approved.
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
-import { GRAPH, PAGE_METRICS, POST_METRICS, REEL_METRICS, cleanText, explainGraphError, mimeFor, pageDays, postValues, safePath, type GraphError } from "./logic.ts";
+import { GRAPH, PAGE_METRICS, POST_METRICS, REEL_METRICS, cleanText, explainGraphError, mimeFor, pageDays, postValues, reelState, safePath, safeVideoPath, type GraphError, type ReelStatus } from "./logic.ts";
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
 const SUPABASE_ANON_KEY = Deno.env.get("SUPABASE_ANON_KEY")!;
@@ -57,9 +61,52 @@ async function loadImage(sb: ReturnType<typeof sbService>, path: unknown): Promi
   return new Blob([await data.arrayBuffer()], { type: mimeFor(p) });
 }
 
-type Post = { id: number; caption: string; image_path: string | null; extra_images?: string[] | null };
+type Post = { id: number; caption: string; image_path: string | null; extra_images?: string[] | null; video_path?: string | null; title?: string | null };
+
+// Reel: start an upload session, send the mp4 bytes to rupload.facebook.com, then finish as PUBLISHED or SCHEDULED
+// (scheduled = shows in the Planner; Facebook allows > 10 minutes and ≤ 29 days ahead). Returns the reel's video id.
+async function publishReel(sb: ReturnType<typeof sbService>, p: Post, publishAt?: number): Promise<string> {
+  const path = safeVideoPath(p.video_path);
+  if (!path) throw new FbError("ที่อยู่วิดีโอไม่ถูกต้อง");
+  const { data: file, error } = await sb.storage.from("fb-media").download(path);
+  if (error || !file) throw new FbError("ดึงวิดีโอจากที่เก็บไฟล์ไม่ได้: " + (error?.message ?? path));
+  const bytes = new Uint8Array(await file.arrayBuffer());
+
+  const start = new FormData();
+  start.set("upload_phase", "start");
+  const s = await graph(`${PAGE_ID}/video_reels`, { form: start });
+  const videoId = String(s.video_id ?? "");
+  if (!videoId) throw new FbError("Facebook ไม่ส่งรหัสวิดีโอกลับมา", false, 0);
+
+  let up: Response;
+  try {
+    up = await fetch(`https://rupload.facebook.com/video-upload/${GRAPH.split("/").pop()}/${videoId}`, {
+      method: "POST",
+      headers: { Authorization: `OAuth ${PAGE_TOKEN}`, offset: "0", file_size: String(bytes.length), "Content-Type": "application/octet-stream" },
+      body: bytes,
+      signal: AbortSignal.timeout(90000),
+    });
+  } catch (e) {
+    throw new FbError("อัปโหลดวิดีโอไป Facebook ไม่สำเร็จ: " + (e as Error).message, false, 0); // nothing published yet
+  }
+  const u = await up.json().catch(() => ({}));
+  if (!up.ok || u.success !== true) throw new FbError("อัปโหลดวิดีโอไป Facebook ไม่สำเร็จ: " + JSON.stringify(u).slice(0, 200), false, 0);
+
+  const fin = new FormData();
+  fin.set("video_id", videoId);
+  fin.set("upload_phase", "finish");
+  const text = cleanText(p.caption);
+  if (text) fin.set("description", text);
+  if (p.title) fin.set("title", String(p.title).slice(0, 100));
+  if (publishAt) { fin.set("video_state", "SCHEDULED"); fin.set("scheduled_publish_time", String(publishAt)); }
+  else fin.set("video_state", "PUBLISHED");
+  const f = await graph(`${PAGE_ID}/video_reels`, { form: fin });
+  if (f.success === false) throw new FbError("Facebook ไม่รับคลิป: " + String(f.message ?? ""), false, 0);
+  return videoId;
+}
 
 async function publishPost(sb: ReturnType<typeof sbService>, p: Post): Promise<string> {
+  if (p.video_path) return publishReel(sb, p);
   const text = cleanText(p.caption);
   const form = new FormData();
   const extra = (p.extra_images ?? []).filter(Boolean);
@@ -110,6 +157,7 @@ async function publishComment(sb: ReturnType<typeof sbService>, c: { fb_post_id:
 // Hand a post to Facebook as a scheduled post (visible in the Planner). Pictures are uploaded unpublished and attached,
 // so even a one-picture post becomes a feed post whose id can take the follow-up comment once it is published.
 async function schedulePost(sb: ReturnType<typeof sbService>, p: Post & { publish_at: number }): Promise<string> {
+  if (p.video_path) return publishReel(sb, p, p.publish_at);
   const text = cleanText(p.caption);
   const form = new FormData();
   const pics = [p.image_path, ...(p.extra_images ?? [])].filter(Boolean) as string[];
@@ -133,8 +181,12 @@ async function schedulePost(sb: ReturnType<typeof sbService>, p: Post & { publis
 }
 
 // Is a post we scheduled out yet? 'gone' = deleted in the Planner (Graph error 100 / object does not exist).
-async function checkScheduled(id: string): Promise<{ state: "published" | "moved" | "waiting" | "gone"; when: string | null }> {
+async function checkScheduled(id: string, video = false): Promise<{ state: "published" | "moved" | "waiting" | "gone"; when: string | null }> {
   try {
+    if (video) {
+      const r = await graph(`${encodeURIComponent(id)}?fields=status`, { method: "GET" });
+      return reelState(r.status as ReelStatus | undefined);
+    }
     const r = await graph(`${encodeURIComponent(id)}?fields=is_published,created_time,scheduled_publish_time`, { method: "GET" });
     if (r.is_published === true) return { state: "published", when: typeof r.created_time === "string" ? r.created_time : null };
     const t = Number(r.scheduled_publish_time);
@@ -168,10 +220,10 @@ async function tick() {
     if (ok) out.unscheduled++; else { out.failed++; out.errors.push(`unschedule ${u.id}: ${err}`); }
   }
   // 2) scheduled posts whose time has passed: did Facebook publish them?
-  for (const c of (data.checks ?? []) as { id: number; fb_post_id: string }[]) {
+  for (const c of (data.checks ?? []) as { id: number; fb_post_id: string; video?: boolean }[]) {
     try {
       if (tokenDead) break;
-      const r = await checkScheduled(c.fb_post_id);
+      const r = await checkScheduled(c.fb_post_id, c.video === true);
       if (r.state === "waiting") continue;
       await sb.rpc("prep_fb_check_result", { p_id: c.id, p_state: r.state, p_when: r.when });
       if (r.state === "published") out.published++;
@@ -227,6 +279,14 @@ async function tick() {
     }
   }
   return out;
+}
+
+async function videoUploadUrl(path: unknown) {
+  const p = safeVideoPath(path);
+  if (!p) return { ok: false, error: "path ต้องเป็นไฟล์ .mp4/.mov ใน fb-media เช่น reels/2026-12-07-topic.mp4" };
+  const { data, error } = await sbService().storage.from("fb-media").createSignedUploadUrl(p);
+  if (error || !data) return { ok: false, error: error?.message ?? "สร้างลิงก์อัปโหลดไม่ได้" };
+  return { ok: true, path: p, signed_url: data.signedUrl };
 }
 
 async function testConnection() {
@@ -342,7 +402,7 @@ serve(async (req) => {
     if (cron) {
       const { data } = await sbService().rpc("prep_fb_secret_ok", { p_secret: cron });
       if (data !== true) return json({ error: "forbidden" }, 403);
-      if (action !== "tick" && action !== "test" && action !== "insights") return json({ error: "bad action" }, 400);
+      if (action !== "tick" && action !== "test" && action !== "insights" && action !== "video_upload_url") return json({ error: "bad action" }, 400);
     } else {
       const auth = req.headers.get("Authorization") ?? "";
       if (!auth.startsWith("Bearer ")) return json({ error: "กรุณาเข้าสู่ระบบ" }, 401);
@@ -352,6 +412,7 @@ serve(async (req) => {
     }
     if (action === "test") return json(await testConnection());
     if (action === "tick") return json(await tick());
+    if (action === "video_upload_url") return json(await videoUploadUrl(body.path));
     if (action === "insights") return json(await insights(Math.min(Math.max(Number(body.days) || 3, 1), 90)));
     return json({ error: "bad action" }, 400);
   } catch (e) {

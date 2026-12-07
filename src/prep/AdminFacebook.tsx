@@ -1,10 +1,10 @@
 import { useCallback, useEffect, useState } from "react";
 import { rpc, supabase, thaiError } from "./api";
 
-type Status = "draft" | "scheduled" | "posting" | "posted" | "failed" | "cancelled";
+type Status = "draft" | "scheduled" | "posting" | "fb_scheduled" | "unscheduling" | "posted" | "failed" | "cancelled";
 type CStatus = "none" | "pending" | "commenting" | "done" | "failed";
 type Post = {
-  id: number; title: string; caption: string; image_path: string | null; extra_images: string[] | null; comment_text: string | null; comment_image_path: string | null;
+  id: number; title: string; caption: string; image_path: string | null; extra_images: string[] | null; video_path: string | null; comment_text: string | null; comment_image_path: string | null;
   comment_delay_min: number; scheduled_at: string | null; status: Status; fb_post_id: string | null; posted_at: string | null;
   comment_status: CStatus; commented_at: string | null; error: string | null;
 };
@@ -12,11 +12,12 @@ type Data = { settings: { enabled: boolean; daily_limit: number }; posted_24h: n
 
 const STATUS: Record<Status, { label: string; cls: string }> = {
   draft: { label: "ร่าง รออนุมัติ", cls: "" }, scheduled: { label: "อนุมัติแล้ว รอเวลา", cls: "warn" }, posting: { label: "กำลังโพสต์", cls: "warn" },
+  fb_scheduled: { label: "ตั้งเวลาในแพลนเนอร์แล้ว", cls: "warn" }, unscheduling: { label: "กำลังถอนจากแพลนเนอร์", cls: "warn" },
   posted: { label: "โพสต์แล้ว", cls: "ok" }, failed: { label: "ผิดพลาด", cls: "bad" }, cancelled: { label: "ยกเลิก", cls: "" },
 };
 const CSTATUS: Record<CStatus, string> = { none: "", pending: "รอคอมเมนต์เฉลย", commenting: "กำลังคอมเมนต์", done: "คอมเมนต์เฉลยแล้ว", failed: "คอมเมนต์ไม่สำเร็จ" };
 const FILTERS: [string, string, (p: Post) => boolean][] = [
-  ["all", "ทั้งหมด", () => true], ["draft", "ร่าง", p => p.status === "draft"], ["scheduled", "รอโพสต์", p => p.status === "scheduled" || p.status === "posting"],
+  ["all", "ทั้งหมด", () => true], ["draft", "ร่าง", p => p.status === "draft"], ["scheduled", "รอโพสต์", p => ["scheduled", "posting", "fb_scheduled", "unscheduling"].includes(p.status)],
   ["posted", "โพสต์แล้ว", p => p.status === "posted"], ["bad", "ผิดพลาด", p => p.status === "failed" || p.comment_status === "failed"],
 ];
 const fmt = (s: string | null) => (s ? new Date(s).toLocaleString("th-TH", { dateStyle: "medium", timeStyle: "short" }) : "ยังไม่ได้ตั้งเวลา");
@@ -48,18 +49,33 @@ function Thumb({ path }: { path: string | null }) {
   return url?.path === path ? <img src={url.url} alt="" className="pp-fb-thumb" /> : <div className="pp-fb-thumb" />;
 }
 
-async function upload(file: File): Promise<string> {
-  const ext = (file.name.split(".").pop() ?? "png").toLowerCase().replace(/[^a-z0-9]/g, "").slice(0, 5) || "png";
-  const path = `posts/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
+function VideoThumb({ path }: { path: string | null }) {
+  const [url, setUrl] = useState<{ path: string; url: string } | null>(null);
+  useEffect(() => {
+    if (!path) return;
+    let alive = true;
+    supabase.storage.from("fb-media").createSignedUrl(path, 3600).then(({ data }) => { if (alive && data) setUrl({ path, url: data.signedUrl }); });
+    return () => { alive = false; };
+  }, [path]);
+  if (!path) return null;
+  return url?.path === path ? <video src={url.url} controls preload="metadata" className="pp-fb-thumb" style={{ width: 140, height: 248, objectFit: "cover" }} /> : <div className="pp-fb-thumb" />;
+}
+
+// Reels: แนวตั้ง 9:16 ยาว 3–90 วินาที; Supabase รับไฟล์ละไม่เกิน 50MB
+const MAX_VIDEO_MB = 50;
+async function upload(file: File, video = false): Promise<string> {
+  if (video && file.size > MAX_VIDEO_MB * 1024 * 1024) throw new Error(`วิดีโอใหญ่เกิน ${MAX_VIDEO_MB}MB`);
+  const ext = (file.name.split(".").pop() ?? (video ? "mp4" : "png")).toLowerCase().replace(/[^a-z0-9]/g, "").slice(0, 5) || (video ? "mp4" : "png");
+  const path = `${video ? "reels" : "posts"}/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
   const { error } = await supabase.storage.from("fb-media").upload(path, file, { contentType: file.type || undefined });
-  if (error) throw new Error("อัปโหลดรูปไม่สำเร็จ: " + error.message);
+  if (error) throw new Error(`อัปโหลด${video ? "วิดีโอ" : "รูป"}ไม่สำเร็จ: ` + error.message);
   return path;
 }
 
 // images: every picture of the post in order (Facebook allows 10); saved as image_path = first + extra_images = the rest.
 const MAX_IMAGES = 10;
-type Draft = { id?: number; title: string; caption: string; images: string[]; comment_text: string; comment_image_path: string | null; comment_delay_min: number; scheduled_at: string };
-const blank: Draft = { title: "", caption: "", images: [], comment_text: "", comment_image_path: null, comment_delay_min: 150, scheduled_at: "" };
+type Draft = { id?: number; title: string; caption: string; images: string[]; video_path: string | null; comment_text: string; comment_image_path: string | null; comment_delay_min: number; scheduled_at: string };
+const blank: Draft = { title: "", caption: "", images: [], video_path: null, comment_text: "", comment_image_path: null, comment_delay_min: 150, scheduled_at: "" };
 const imagesOf = (p: Pick<Post, "image_path" | "extra_images">) => [p.image_path, ...(p.extra_images ?? [])].filter((x): x is string => !!x);
 
 function Editor({ init, onSaved, onCancel }: { init: Draft; onSaved: () => void; onCancel: () => void }) {
@@ -81,6 +97,12 @@ function Editor({ init, onSaved, onCancel }: { init: Draft; onSaved: () => void;
     } catch (e) { setError(thaiError(e)); }
     setBusy(false);
   };
+  const pickVideo = async (f: File | undefined) => {
+    if (!f) return;
+    setBusy(true); setError("");
+    try { const path = await upload(f, true); setD(x => ({ ...x, video_path: path })); } catch (e) { setError(thaiError(e)); }
+    setBusy(false);
+  };
   const moveFirst = (i: number) => setD(x => ({ ...x, images: [x.images[i], ...x.images.filter((_, k) => k !== i)] }));
   const save = async () => {
     setBusy(true); setError("");
@@ -97,9 +119,16 @@ function Editor({ init, onSaved, onCancel }: { init: Draft; onSaved: () => void;
         <input className="pp-input" value={d.title} maxLength={120} onChange={e => setD({ ...d, title: e.target.value })} /></label>
       <label><span className="pp-muted small">เวลาโพสต์</span>
         <input className="pp-input" type="datetime-local" value={d.scheduled_at} onChange={e => setD({ ...d, scheduled_at: e.target.value })} /></label>
-      <label><span className="pp-muted small">แคปชั่น</span>
+      <label><span className="pp-muted small">{d.video_path ? "คำบรรยายคลิป" : "แคปชั่น"}</span>
         <textarea className="pp-input" rows={6} value={d.caption} onChange={e => setD({ ...d, caption: e.target.value })} /></label>
-      <div><span className="pp-muted small">รูปโพสต์ ({d.images.length}/{MAX_IMAGES}) · รูปแรกเป็นรูปหลัก</span>
+      {!d.images.length && (
+        <div><span className="pp-muted small">วิดีโอ (ลงเป็น Reels · แนวตั้ง 9:16 · 3–90 วินาที · ไม่เกิน {MAX_VIDEO_MB}MB · ใส่รูปพร้อมกันไม่ได้)</span><br />
+          <VideoThumb path={d.video_path} />
+          <input type="file" accept="video/mp4,video/quicktime" disabled={busy} onChange={e => { pickVideo(e.target.files?.[0]); e.target.value = ""; }} />
+          {d.video_path && <button type="button" className="pp-chipbtn" onClick={() => setD({ ...d, video_path: null })}>เอาวิดีโอออก</button>}
+        </div>
+      )}
+      {!d.video_path && <div><span className="pp-muted small">รูปโพสต์ ({d.images.length}/{MAX_IMAGES}) · รูปแรกเป็นรูปหลัก</span>
         <div className="pp-fb-imgs">
           {d.images.map((path, i) => (
             <div key={path} className="pp-fb-img">
@@ -113,7 +142,7 @@ function Editor({ init, onSaved, onCancel }: { init: Draft; onSaved: () => void;
         </div>
         {d.images.length < MAX_IMAGES && (
           <input type="file" multiple accept="image/png,image/jpeg,image/webp" disabled={busy} onChange={e => { addImages(e.target.files); e.target.value = ""; }} />)}
-      </div>
+      </div>}
       <label><span className="pp-muted small">คอมเมนต์เฉลย (เว้นว่างถ้าไม่ต้องการ)</span>
         <textarea className="pp-input" rows={5} value={d.comment_text} onChange={e => setD({ ...d, comment_text: e.target.value })} /></label>
       <div><span className="pp-muted small">รูปในคอมเมนต์ (ไม่บังคับ)</span><br />
@@ -142,28 +171,30 @@ function Row({ p, onChanged, setError }: { p: Post; onChanged: () => void; setEr
     setBusy(false);
   };
   const st = STATUS[p.status];
-  const editable = p.status !== "posting" && p.status !== "posted";
+  const editable = !["posting", "posted", "fb_scheduled", "unscheduling"].includes(p.status);
   return (
     <div className="pp-ai-card">
       <div className="pp-ai-h">
         <span className={`pp-badge ${st.cls}`}>{st.label}</span>
         {p.comment_status !== "none" && <span className={`pp-badge ${p.comment_status === "failed" ? "bad" : p.comment_status === "done" ? "ok" : ""}`}>{CSTATUS[p.comment_status]}</span>}
+        {p.video_path && <span className="pp-badge">🎬 Reel</span>}
         <b>{p.title}</b>
         <span className="pp-muted small">{p.status === "posted" ? `โพสต์ ${fmt(p.posted_at)}` : fmt(p.scheduled_at)}</span>
       </div>
       {edit ? (
         <Editor
-          init={{ id: p.id, title: p.title, caption: p.caption, images: imagesOf(p), comment_text: p.comment_text ?? "", comment_image_path: p.comment_image_path, comment_delay_min: p.comment_delay_min, scheduled_at: toLocalInput(p.scheduled_at) }}
+          init={{ id: p.id, title: p.title, caption: p.caption, images: imagesOf(p), video_path: p.video_path, comment_text: p.comment_text ?? "", comment_image_path: p.comment_image_path, comment_delay_min: p.comment_delay_min, scheduled_at: toLocalInput(p.scheduled_at) }}
           onSaved={() => { setEdit(false); onChanged(); }} onCancel={() => setEdit(false)} />
       ) : (
         <div className="pp-fb-body">
-          <div className="pp-fb-imgs">{imagesOf(p).map(path => <Thumb key={path} path={path} />)}</div>
+          <div className="pp-fb-imgs">{imagesOf(p).map(path => <Thumb key={path} path={path} />)}<VideoThumb path={p.video_path} /></div>
           <div>
             <div className="pp-ai-q">{p.caption || <span className="pp-muted">(ไม่มีแคปชั่น)</span>}</div>
             {p.comment_text && <div className="pp-ai-an"><b>คอมเมนต์ (หลัง {p.comment_delay_min} นาที):</b><br />{p.comment_text}</div>}
           </div>
         </div>
       )}
+      {p.status === "fb_scheduled" && <p className="pp-muted small">อยู่ในแพลนเนอร์ของ Facebook แล้ว — เลื่อนเวลา/แก้ข้อความได้ที่ Meta Business Suite → แพลนเนอร์ (ระบบอัปเดตเวลาตามแพลนเนอร์ให้เอง) Facebook จะโพสต์เองแม้ปิดสวิตช์หลัก</p>}
       {p.error && <div className="pp-error">{p.error}</div>}
       {!edit && (
         <div className="pp-ai-act">
@@ -174,10 +205,12 @@ function Row({ p, onChanged, setError }: { p: Post; onChanged: () => void; setEr
               {p.status === "draft" ? "อนุมัติ" : "อนุมัติอีกครั้ง"}
             </button>
           )}
-          {p.status === "scheduled" && <button className="pp-btn pp-btn-ghost" disabled={busy} onClick={() => run("prep_admin_fb_set_status", { p_ids: [p.id], p_status: "draft" })}>ดึงกลับเป็นร่าง</button>}
+          {(p.status === "scheduled" || p.status === "fb_scheduled") && <button className="pp-btn pp-btn-ghost" disabled={busy} onClick={() => run("prep_admin_fb_set_status", { p_ids: [p.id], p_status: "draft" },
+            p.status === "fb_scheduled" ? "ถอนโพสต์นี้ออกจากแพลนเนอร์ของ Facebook แล้วกลับเป็นร่าง? (ระบบลบในรอบถัดไป ภายใน ~10 นาที)" : undefined)}>ดึงกลับเป็นร่าง</button>}
           {p.status === "posted" && p.comment_status === "failed" && <button className="pp-btn pp-btn-ghost" disabled={busy} onClick={() => run("prep_admin_fb_retry_comment", { p_id: p.id })}>ลองคอมเมนต์ใหม่</button>}
           {editable && <button className="pp-btn pp-btn-ghost" disabled={busy} onClick={() => setEdit(true)}>แก้ไข</button>}
-          {(p.status === "draft" || p.status === "scheduled") && <button className="pp-btn pp-btn-ghost" disabled={busy} onClick={() => run("prep_admin_fb_set_status", { p_ids: [p.id], p_status: "cancelled" })}>ยกเลิก</button>}
+          {(p.status === "draft" || p.status === "scheduled" || p.status === "fb_scheduled") && <button className="pp-btn pp-btn-ghost" disabled={busy} onClick={() => run("prep_admin_fb_set_status", { p_ids: [p.id], p_status: "cancelled" },
+            p.status === "fb_scheduled" ? "ยกเลิกและลบโพสต์ที่ตั้งเวลาไว้ในแพลนเนอร์ของ Facebook?" : undefined)}>ยกเลิก</button>}
           {editable && !p.fb_post_id && p.status !== "scheduled" && <button className="pp-btn pp-btn-ghost" disabled={busy} onClick={() => run("prep_admin_fb_delete", { p_id: p.id }, `ลบ "${p.title}" ถาวร?`)}>ลบ</button>}
         </div>
       )}
@@ -216,7 +249,7 @@ export default function AdminFacebook() {
   const tick = () => guard(async () => {
     if (!window.confirm("รันตอนนี้เลย? ระบบจะโพสต์/คอมเมนต์ทุกอย่างที่ถึงเวลาและอนุมัติแล้ว")) return;
     const r = await callAgent("tick");
-    setNote(r.ok === false ? String(r.error) : r.enabled === false ? "ระบบปิดอยู่ ไม่ได้โพสต์อะไร" : `โพสต์ ${r.posted} · คอมเมนต์ ${r.commented} · ผิดพลาด ${r.failed}`);
+    setNote(r.ok === false ? String(r.error) : r.enabled === false ? "ระบบปิดอยู่ ไม่ได้โพสต์อะไร" : `โพสต์ ${r.posted} · ตั้งเวลาในแพลนเนอร์ ${r.scheduled ?? 0} · ขึ้นจากแพลนเนอร์ ${r.published ?? 0} · คอมเมนต์ ${r.commented} · ผิดพลาด ${r.failed}`);
     await load();
   });
   const approveAll = () => guard(async () => {
@@ -232,7 +265,8 @@ export default function AdminFacebook() {
     <div className="pp-card">
       <h3>โพสต์เพจ Facebook</h3>
       <p className="pp-muted small">ระบบจะโพสต์เฉพาะที่คุณกด "อนุมัติ" และเปิดสวิตช์ด้านล่างเท่านั้น คอมเมนต์เฉลยจะขึ้นตามเวลาที่ตั้งหลังโพสต์ ตรวจทุกอย่างทุก 10 นาที
-        ถ้าโพสต์ไหนผิดพลาดจะไม่ลองใหม่เอง (กันโพสต์ซ้ำ) ต้องตรวจที่เพจแล้วกดอนุมัติอีกครั้ง</p>
+        ถ้าโพสต์ไหนผิดพลาดจะไม่ลองใหม่เอง (กันโพสต์ซ้ำ) ต้องตรวจที่เพจแล้วกดอนุมัติอีกครั้ง
+        โพสต์ที่อนุมัติล่วงหน้า (เวลาห่างเกิน 12 นาที) จะถูกส่งไปตั้งเวลาในแพลนเนอร์ของ Facebook ทันที — ปิดสวิตช์หลักไม่หยุดโพสต์ที่อยู่ในแพลนเนอร์แล้ว ให้กด "ยกเลิก" หรือลบในแพลนเนอร์</p>
       {data && (
         <div className="pp-ai-human">
           <p><b>สวิตช์หลัก: {data.settings.enabled ? "เปิดอยู่ 🟢" : "ปิดอยู่ ⚪ (ไม่โพสต์อะไร)"}</b>

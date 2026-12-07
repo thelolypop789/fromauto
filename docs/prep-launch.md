@@ -190,8 +190,8 @@ AI ทำข้อสอบแบบไม่เห็นเฉลยก่อ�
 แอดมิน → แท็บ **Facebook**: ตั้งเวลาโพสต์รูป+แคปชั่น และคอมเมนต์เฉลยหลังโพสต์ N นาที ระบบ (`prep-fb-agent` + pg_cron ทุก 10 นาที) โพสต์เฉพาะรายการที่กด "อนุมัติ" และต้องเปิดสวิตช์หลัก (ปิดไว้เป็นค่าเริ่มต้น)
 
 ตั้งค่าครั้งเดียว:
-1. สร้างแอป Meta (Business) → token ของเพจที่มีสิทธิ์ `pages_manage_posts`, `pages_read_engagement`, `pages_manage_engagement` (Page token จาก long-lived user token ไม่หมดอายุ)
+1. สร้างแอป Meta (Business) → token ของเพจที่มีสิทธิ์ `pages_manage_posts`, `pages_read_engagement`, `pages_manage_engagement`, `read_insights` (ตัวสุดท้ายสำหรับสถิติเพจ — ถ้าขาด Graph จะคืน data ว่างเงียบ ๆ) (Page token จาก long-lived user token ไม่หมดอายุ)
 2. `supabase secrets set FB_PAGE_TOKEN=<page-token> FB_PAGE_ID=<page-id>` (ไม่ใส่ในแชตหรือในฐานข้อมูล)
 3. แท็บ Facebook → "ทดสอบเชื่อมต่อเพจ" ต้องขึ้นชื่อเพจ → ลองอนุมัติโพสต์ทดสอบ → เปิดสวิตช์หลัก
 
-ข้อควรรู้: โพสต์ที่ผิดพลาดไม่ถูกลองใหม่อัตโนมัติ (กันโพสต์ซ้ำ) ให้ตรวจที่เพจก่อนแล้วอนุมัติอีกครั้ง · จำกัดโพสต์/24 ชม. ตาม `daily_limit` · รูปเก็บใน bucket ส่วนตัว `fb-media` · โพสต์เข้ากลุ่มทำผ่าน API ไม่ได้ · ทดสอบ logic: `node scripts/prep/test_fb_agent_logic.mjs`
+ข้อควรรู้: โพสต์ที่ผิดพลาดไม่ถูกลองใหม่อัตโนมัติ (กันโพสต์ซ้ำ) ให้ตรวจที่เพจก่อนแล้วอนุมัติอีกครั้ง · จำกัดโพสต์/24 ชม. ตาม `daily_limit` · รูปเก็บใน bucket ส่วนตัว `fb-media` · โพสต์เข้ากลุ่มทำผ่าน API ไม่ได้ · ทดสอบ logic: `node scripts/prep/test_fb_agent_logic.mjs` · สถิติเพจ: cron `prep-fb-insights` 23:40 น. → `prep.fb_page_daily` / `prep.fb_post_stats` (ดูข้อผิดพลาดใน `prep.fb_insights_runs.errors`; impressions เลิกใช้แล้ว ใช้ `post_media_view` / `page_media_view` แทน)

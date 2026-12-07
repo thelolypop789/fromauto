@@ -31,6 +31,7 @@ description: Make a SOBPREP video clip in the owner's chosen house style — sto
 8. `python3 -I qa.py out/<id>.mp4` → ดู `out/<id>.sheet.png` และ `noise bursts: 0`
 9. ส่งด้วย SendUserFile (display render) บอกว่าตรวจจากภาพ + ตัวเลขคลื่นเสียง ไม่ได้ฟังด้วยหู และไฟล์ใน container หายเมื่อปิด session
 10. commit เฉพาะ storyboard/โค้ด (ไม่ commit mp4/wav/`.cache`)
+11. ลงคิวโพสต์ Facebook เป็นร่าง (`prep.fb_posts` + `video_path`, ขอลิงก์อัปโหลดด้วย action `video_upload_url` ของ `prep-fb-agent`) — วิธีละเอียดอยู่ใน skill `prep-summary-clip` หัวข้อ "ลงคิวโพสต์ Facebook (Reels)" (branch `claude/wizardly-feynman-tjh65n`); เจ้าของอนุมัติเองในแอดมิน → Facebook; ซีรีส์ลงวันละ 2 ตอน 12:30 / 18:30 (7 ธ.ค.); Reels ต้อง ≤ 90 วิ
 
 ## แอนิเมชันตัวละคร (แบบที่ 2 — เจ้าของเลือกแล้ว 4 ธ.ค.)
 

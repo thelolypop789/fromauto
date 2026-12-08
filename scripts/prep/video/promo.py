@@ -587,7 +587,11 @@ SCENES = {"chips": sc_chips, "grid": sc_grid, "quiz": sc_quiz, "stage": sc_stage
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument("sb"); ap.add_argument("out")
     ap.add_argument("--voice", default="Charon"); ap.add_argument("--model", default="gemini-3.8-flash-tts"); ap.add_argument("--still", type=float, nargs="*")
+    ap.add_argument("--dry", action="store_true", help="ภาพนิ่งเท่านั้น: ไม่เรียก TTS ประโยคที่ยังไม่มีแคชใช้ความยาวประมาณ")
     a = ap.parse_args()
+    if a.dry:
+        if a.still is None: raise SystemExit("--dry ใช้กับ --still เท่านั้น (เวลาเป็นค่าประมาณ ห้ามเรนเดอร์จริง)")
+        story.DRY = True
     sb = json.load(open(a.sb, encoding="utf8"))
     cache = os.path.join(HERE, ".cache", "tts"); os.makedirs(cache, exist_ok=True)
     for sc in sb["scenes"]: sc.setdefault("type", "art")
@@ -603,7 +607,8 @@ def main():
     def frame(t):
         c = Image.new("RGBA", (W, H), (0, 0, 0, 255))
         k = max((i for i, s in enumerate(starts) if s - 0.12 <= t), default=0); sc = sb["scenes"][k]
-        T = (starts[k] - 0.12, starts[k + 1] - 0.12 if k + 1 < len(starts) else dur)
+        # ฉากแรก: ท่าเข้าฉาก/ป้าย hook จบก่อนเฟรม 0 — เฟรมแรกคือหน้าปก Reels และ 1–2 วิแรกตัดสินว่าคนดูต่อไหม ห้ามเป็นฉากว่าง
+        T = (starts[k] - 0.12 if k else -1.0, starts[k + 1] - 0.12 if k + 1 < len(starts) else dur)
         P = lambda pi: times[(k, min(pi, len(sc["say"]) - 1))][0]
         SCENES[sc["type"]](c, sc, t, P, T)
         f = prog(t, T[0], 0.12)   # แฟลชขาวสั้น ๆ ตอนตัดฉาก
@@ -614,7 +619,8 @@ def main():
     if a.still is not None:
         base = a.out.rsplit(".", 1)[0]
         for i, s in enumerate(a.still): frame(s).save(f"{base}-{i}.png" if len(a.still) > 1 else a.out)
-        print(f"dur {dur:.1f}s; scene starts", [round(s, 1) for s in starts]); return
+        print(f"dur {dur:.1f}s{' (ประมาณ: --dry)' if a.dry else ''}; scene starts", [round(s, 1) for s in starts]); return
+    json.dump({"dur": dur, "starts": starts}, open(a.out.rsplit(".", 1)[0] + ".scenes.json", "w"))   # ให้ qa.py ดูรอยต่อฉาก
     mix = np.clip(voice / (np.abs(voice).max() or 1) * 0.9, -1, 1).astype(np.float32)
     wav = a.out.rsplit(".", 1)[0] + ".wav"
     subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "f32le", "-ar", str(story.SR), "-ac", "1", "-i", "-", "-af", "loudnorm=I=-14:TP=-1.5:LRA=11", "-ar", "48000", wav], input=mix.tobytes(), check=True)

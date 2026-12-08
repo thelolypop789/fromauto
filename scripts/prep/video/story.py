@@ -12,12 +12,17 @@ from lib import sub_chunks
 FPS, SR = 30, 24000
 SPEED = 1.12
 FN = "https://diprxrkddsqmzzihjjwi.supabase.co/functions/v1/prep-media"
+DRY = False   # True = ไม่เรียก TTS: ประโยคที่ยังไม่มีในแคชใช้เสียงหลอกความยาวประมาณจากจำนวนตัวอักษร (ดูเลย์เอาต์ภาพนิ่งโดยไม่เปลืองโควตา)
+DRY_SEC_PER_CHAR = 0.087   # มัธยฐานจากเสียงจริง Charon (ก่อนเร่ง 1.12×)
 STYLE = "Say cheerfully and energetically, like a friendly Thai exam tutor: "
 
 # ---------------------------------------------------------------- voice
 def tts(text, voice, model, cache):
     key = hashlib.sha1(f"{model}|{voice}|{STYLE}|{text}".encode()).hexdigest()[:16]
     path = os.path.join(cache, key + ".pcm")
+    if not os.path.exists(path) and DRY:
+        n = int(len(text) * DRY_SEC_PER_CHAR * SR); tt = np.arange(n) / SR
+        return (0.2 * np.sin(2 * np.pi * 180 * tt) * (0.6 + 0.4 * np.sin(2 * np.pi * 3 * tt))).astype(np.float32)
     if not os.path.exists(path):
         sec = open(os.path.join(HERE, ".cache", "media_secret")).read().strip()
         body = {"action": "tts", "text": (STYLE + text) if "2.5" in model else text, "voice": voice, "model": model}

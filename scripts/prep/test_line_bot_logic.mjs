@@ -131,5 +131,19 @@ t('fbAction: echo from inbox = handoff, own echo = skip', L.fbAction({ sender: {
 t('fbAction: get started = welcome', L.fbAction({ sender: { id: '12345678' }, postback: { payload: 'GET_STARTED', title: 'เริ่มต้นใช้งาน' } }, A)?.type === 'welcome');
 const day3 = { stats: { conversations: 3, line_conversations: 1, app_conversations: 1, messenger_conversations: 1 }, conversations: [{ channel: 'messenger', turns: [{ role: 'user', content: 'ราคา' }] }] };
 t('summary: messenger counted + labelled', L.summaryPrompt('2026-12-07', day3).includes('Messenger 1') && L.transcript(day3).includes('(Messenger)'));
+// ซื้อกลุ่ม: ยอดรวมจริง + ถามซ้ำภายใน 10 นาที → แอดมิน (ops action 258)
+const LIVE = [{ package: 'ALL', term: 'round', amount: 129 }, { package: 'ALL', term: 'year', amount: 219 }, { package: 'B', term: 'round', amount: 99 }, { package: 'B', term: 'year', amount: 169 }];
+const gq = L.groupQuotes(LIVE);
+t('group quotes: same rounding as prep.seat_price', gq.find(q => q.seats === 2 && q.package === 'ALL' && q.term === 'year').total === 350
+  && gq.find(q => q.seats === 5 && q.package === 'B' && q.term === 'round').per_seat === 69 && gq.find(q => q.seats === 2 && q.package === 'ALL' && q.term === 'round').total === 206);
+const g = L.groupText(gq);
+t('group text: real totals per pack, year before round', g.includes('รวม 350 บาท (คนละ 175)') && g.includes('รวม 345 บาท (คนละ 69)') && g.indexOf('รายปี รวม 350') < g.indexOf('3 เดือน รวม 206') && g.includes('ใช้ร่วมกับโค้ดส่วนลดไม่ได้'));
+t('group text: inactive pack A never shown', !L.groupText([{ seats: 2, name: 'x', emoji: '🔥', pct_off: 20, package: 'A', term: 'round', per_seat: 39, total: 78 }]).includes('78'));
+t('group preset: DB quotes win, prices fallback otherwise', L.PRESETS.find(p => p.id === 'group').text(LIVE, [], [{ seats: 3, name: 'ทดสอบ', emoji: '✨', pct_off: 25, package: 'ALL', term: 'year', per_seat: 164, total: 492 }]).includes('รวม 492 บาท')
+  && L.PRESETS.find(p => p.id === 'group').text(LIVE, [], []).includes('รวม 350 บาท'));
+const NOW = Date.parse('2026-12-05T10:00:00+07:00');
+const H = (src, mins) => [{ role: 'user', content: 'ซื้อกลุ่ม' }, { role: 'assistant', content: '...', src, at: NOW - mins * 60_000 }];
+t('repeat group within 10 min → handoff', L.repeatedPreset(H('preset:group', 3), 'group', NOW) && !L.repeatedPreset(H('preset:group', 11), 'group', NOW)
+  && !L.repeatedPreset(H('preset:price', 1), 'group', NOW) && !L.repeatedPreset([{ role: 'assistant', content: '...', src: 'preset:group' }], 'group', NOW) && !L.repeatedPreset(null, 'group', NOW));
 console.log(bad ? `${bad}/${n} FAILED` : `all ${n} passed`);
 process.exit(bad ? 1 : 0);

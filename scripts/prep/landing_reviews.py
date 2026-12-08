@@ -6,6 +6,9 @@
 - ไม่แสดงชื่อ อีเมล หรือข้อมูลบัญชี แสดงแค่ดาว ข้อความ และวันที่
 - รีวิวที่ให้ดาวอย่างเดียว (ไม่มีข้อความ) แสดงเป็นป้ายเล็กแยกไว้ด้านล่าง
 - เขียนทับเฉพาะช่วงระหว่าง <!-- reviews:start --> ถึง <!-- reviews:end --> (หน้า landing แก้ด้วยมือ ห้ามรัน gen_landing.py)
+- ตัวเลขหัวหน้า (<!-- proof:start --> ถึง <!-- proof:end -->): ผู้ใช้ (ปัดลงหลักร้อย), จำนวนครั้งที่ตอบ prep.answer_log (ปัดลงหลักพัน),
+  ดาวเฉลี่ยของรีวิวชุดเดียวกับด้านล่าง — ปัดลงเสมอ ห้ามเกินของจริง
+- ไม่ดึงสดจากหน้าเว็บ (ต้องเปิด RPC ให้ anon + SEO) — เอเจนต์ ops รันทุกวันจันทร์แล้วเปิด PR (skill sobprep-ops §2 ข้อ 11)
 Run: python3 scripts/prep/landing_reviews.py   (ต้องใช้ ops.py ต่อ Supabase ได้) แล้ว commit + redeploy
 """
 import html
@@ -18,12 +21,13 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 PAGE = ROOT / "public" / "prep" / "welcome" / "index.html"
 START, END = "<!-- reviews:start", "<!-- reviews:end -->"
+P_START, P_END = "<!-- proof:start -->", "<!-- proof:end -->"
 MONTHS = ["ม.ค.", "ก.พ.", "มี.ค.", "เม.ย.", "พ.ค.", "มิ.ย.", "ก.ค.", "ส.ค.", "ก.ย.", "ต.ค.", "พ.ย.", "ธ.ค."]
 
 SQL = """
 select f.rating, f.body, to_char(f.created_at at time zone 'Asia/Bangkok', 'YYYY-MM-DD') as day
 from prep.feedback f where f.kind = 'review' and f.public_ok order by f.created_at desc, f.id desc;
-select count(*) as users from prep.profiles;
+select (select count(*) from prep.profiles) as users, (select count(*) from prep.answer_log) as answers;
 """
 
 
@@ -77,18 +81,30 @@ def build(rows, users: int) -> str:
     return "\n".join(parts)
 
 
+def proof(users: int, answers: int, avg: float) -> str:
+    items = [f'<li>ผู้ใช้ <b>{users // 100 * 100:,}+</b> คน</li>',
+             f'<li>ตอบในแอปแล้ว <b>{answers // 1000 * 1000:,}+</b> ครั้ง</li>']
+    if avg:
+        items.append(f'<li>รีวิว <b>{int(avg * 10) / 10:.1f}</b> ดาว</li>')
+    return f'{P_START}<ul class="proof">{"".join(items)}</ul>{P_END}'
+
+
 def main():
     res = sql(SQL.split(";")[0] + ";")
-    users = sql(SQL.split(";")[1] + ";")[0]["users"]
+    stat = sql(SQL.split(";")[1] + ";")[0]
+    users, answers = int(stat["users"]), int(stat["answers"])
     page = PAGE.read_text()
+    rated = [r["rating"] for r in res if r["rating"]]
+    a, b = page.find(P_START), page.find(P_END)
+    assert a >= 0 and b > a, "ไม่พบ marker proof:start / proof:end ในหน้า landing"
+    page = page[:a] + proof(users, answers, sum(rated) / len(rated) if rated else 0) + page[b + len(P_END):]
     i, j = page.find(START), page.find(END)
     assert i >= 0 and j > i, "ไม่พบ marker reviews:start / reviews:end ในหน้า landing"
     block = build(res, users)
     # กันหลุดอีเมล (รีวิวที่มีอีเมลในข้อความ ให้แอดมินตัดสินใจเองก่อน ไม่แก้ข้อความให้)
     assert not re.search(r"[\w.+-]+@[\w-]+\.[\w.]+", block), "พบข้อความคล้ายอีเมลในรีวิว ตรวจก่อนเผยแพร่"
     PAGE.write_text(page[:i] + block + page[j + len(END):])
-    rated = [r["rating"] for r in res if r["rating"]]
-    print(f"reviews {len(res)} · rated {len(rated)} · with text {sum(1 for r in res if (r['body'] or '').strip())} · users {users}")
+    print(f"reviews {len(res)} · rated {len(rated)} · with text {sum(1 for r in res if (r['body'] or '').strip())} · users {users} · answers {answers}")
 
 
 if __name__ == "__main__":

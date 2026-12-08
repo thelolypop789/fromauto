@@ -21,8 +21,7 @@ def tts(text, voice, model, cache):
     key = hashlib.sha1(f"{model}|{voice}|{STYLE}|{text}".encode()).hexdigest()[:16]
     path = os.path.join(cache, key + ".pcm")
     if not os.path.exists(path) and DRY:
-        n = int(len(text) * DRY_SEC_PER_CHAR * SR); tt = np.arange(n) / SR
-        return (0.2 * np.sin(2 * np.pi * 180 * tt) * (0.6 + 0.4 * np.sin(2 * np.pi * 3 * tt))).astype(np.float32)
+        return np.zeros(int(len(text) * DRY_SEC_PER_CHAR * SR), np.float64)   # float64 = ตัวหลอก (build_audio ไม่ตัดเงียบ) → ช่วงเงียบในคลิปตัวอย่าง
     if not os.path.exists(path):
         sec = open(os.path.join(HERE, ".cache", "media_secret")).read().strip()
         body = {"action": "tts", "text": (STYLE + text) if "2.5" in model else text, "voice": voice, "model": model}
@@ -88,7 +87,7 @@ def clean(x):
 def build_audio(sb, voice, model, cache):
     jobs = [(si, pi, t) for si, sc in enumerate(sb["scenes"]) for pi, t in enumerate(sc["say"])]
     with ThreadPoolExecutor(1) as ex:
-        clips = [clean(c) for c in ex.map(lambda j: tts(j[2], voice, model, cache), jobs)]
+        clips = [c.astype(np.float32) if c.dtype == np.float64 else clean(c) for c in ex.map(lambda j: tts(j[2], voice, model, cache), jobs)]
     out, t, times = [np.zeros(int(0.35 * SR), np.float32)], 0.35, {}
     k = 0
     for si, sc in enumerate(sb["scenes"]):

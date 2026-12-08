@@ -661,7 +661,7 @@ def main():
     ap.add_argument("--dry", action="store_true", help="ภาพนิ่งเท่านั้น: ไม่เรียก TTS ประโยคที่ยังไม่มีแคชใช้ความยาวประมาณ")
     a = ap.parse_args()
     if a.dry:
-        if a.still is None: raise SystemExit("--dry ใช้กับ --still เท่านั้น (เวลาเป็นค่าประมาณ ห้ามเรนเดอร์จริง)")
+        if a.still is None and "preview" not in a.out: raise SystemExit("--dry เรนเดอร์ได้แค่คลิปตัวอย่าง: ตั้งชื่อไฟล์ให้มีคำว่า preview (ประโยคที่ไม่มีเสียงเป็นช่วงเงียบ ห้ามโพสต์)")
         story.DRY = True
     sb = json.load(open(a.sb, encoding="utf8"))
     cache = os.path.join(HERE, ".cache", "tts"); os.makedirs(cache, exist_ok=True)

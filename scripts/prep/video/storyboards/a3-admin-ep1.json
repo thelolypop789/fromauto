@@ -95,7 +95,7 @@
     },
     {
      "id": "fai",
-     "pose": "fai_work",
+     "pose": "fai_idle",
      "x": 790,
      "h": 570,
      "enter": "right",

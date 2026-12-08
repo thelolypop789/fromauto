@@ -1,5 +1,5 @@
 import { useEffect, useState, type ReactNode } from "react";
-import { GROUPS, LEVELS, PASS_PCT, SECTIONS, rpc, thaiError, type Dashboard, type Insights, type Me, type Profile, type TopicStat } from "./api";
+import { GROUPS, LEVELS, PASS_PCT, rpc, sectionsFor, thaiError, type Dashboard, type Insights, type Me, type Profile, type TopicStat } from "./api";
 import type { Preset } from "./CreateSet";
 import { IconCheck, IconTarget, IconX } from "./icons";
 import Readiness from "./Readiness";
@@ -112,6 +112,7 @@ function Verdict({ p, n }: { p: number; n: number }) {
 type Tab = "overview" | "sections" | "trend" | "review";
 
 export default function Stats({ me, profile, onPractice }: Props) {
+  const SECTIONS = sectionsFor(profile?.track);
   const [d, setD] = useState<Dashboard | null>(null);
   const [ins, setIns] = useState<Insights | null>(null);
   const [error, setError] = useState("");

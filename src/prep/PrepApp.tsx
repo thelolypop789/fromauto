@@ -241,7 +241,7 @@ function PrepShell() {
     <div className="pp-app">
       {askTrack && <TrackPicker variant="popup" current={profile.track} onDone={changeProfile} />}
       {/* ลงสอบเขตไหน: ถามหลังเลือกสังกัด/เอกแล้วเท่านั้น จะได้ไม่ซ้อนป๊อปอัป */}
-      {!askTrack && profileLoaded && profile.major && view.name !== "admin" && <AreaPrompt track={profile.track} />}
+      {!askTrack && profileLoaded && profile.major && profile.track !== "bkk" && view.name !== "admin" && <AreaPrompt track={profile.track} />}
       <header className="pp-top">
         <div className="pp-top-in">
           <button className="pp-brand" onClick={() => go("home")}>
@@ -267,7 +267,7 @@ function PrepShell() {
         <ErrorBoundary key={view.name} label={view.name}>
         <Suspense fallback={<Skeleton kind="cards" n={2} />}>
         {view.name === "home" && <Home me={me} profile={profile} onMajor={setMajor} onProfile={changeProfile} onCreate={practice} onStart={startRound} onReview={startReview} onDaily={() => go("daily")} onMock={() => go("mock")} onPast={() => go("past")} onCalendar={() => go("calendar")} onUpgrade={() => go("buy")} onStats={() => go("stats")} onBoard={() => go("board")} onTarot={() => go("tarot")} onPlans={plans > 0 ? () => go("plans") : undefined} joined={session.user.created_at} />}
-        {view.name === "create" && <CreateSet me={me} major={profile.major} preset={held.preset} onCancel={() => go("home")}
+        {view.name === "create" && <CreateSet me={me} major={profile.major} exam={profile.track} preset={held.preset} onCancel={() => go("home")}
           onCreated={async id => { await refreshMe(); startRound(id, "full"); }} onUpgrade={() => go("buy")} />}
         {view.name === "result" && held.result && <RoundResult result={held.result} title={held.title ?? ""} me={me} majorName={profile.major_name} onStart={startRound}
           onHome={() => go("home")} onUpgrade={() => go("buy")} />}

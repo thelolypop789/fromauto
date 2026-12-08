@@ -199,12 +199,23 @@ export const GROUPS: Record<string, string> = {
   B1: "วิชาการศึกษา",
   B2: "กฎหมายและนโยบายการศึกษา",
   B3: "วิชาเอก",
+  // ครู กทม. จัดภาค ก ต่างจาก สพฐ. (prep.track_topics)
+  K1: "ความรอบรู้",
+  K2: "ความสามารถทั่วไป",
+  K3: "วิชาชีพครู",
 };
 
 export const SECTIONS: Record<"A" | "B", { short: string; name: string; groups: string[] }> = {
   A: { short: "ภาค ก", name: "ความรู้ความสามารถทั่วไป", groups: ["A1", "A2", "A3"] },
   B: { short: "ภาค ข", name: "ความรู้ความสามารถที่ใช้เฉพาะตำแหน่ง", groups: ["B1", "B2", "B3"] },
 };
+
+// ครูผู้ช่วย กทม.: ภาค ก = ความรอบรู้ / ความสามารถทั่วไป / วิชาชีพครู, ภาค ข = วิชาการศึกษา + วิชาเอก
+const SECTIONS_BKK: typeof SECTIONS = {
+  A: { short: "ภาค ก", name: "ความรอบรู้ ความสามารถทั่วไป และวิชาชีพครู", groups: ["K1", "K2", "K3"] },
+  B: { short: "ภาค ข", name: "ความรู้ความสามารถที่ใช้เฉพาะตำแหน่ง", groups: ["B1", "B3"] },
+};
+export const sectionsFor = (track?: Track | null): typeof SECTIONS => (track === "bkk" ? SECTIONS_BKK : SECTIONS);
 
 export const LEVELS: Record<string, string> = {
   remember: "จำ", understand: "เข้าใจ", apply: "ประยุกต์ใช้", analyze: "วิเคราะห์",
@@ -237,8 +248,9 @@ export const REPORT_CATEGORIES: [string, string, string][] = [
   ["other", "อื่นๆ", "ระบุรายละเอียด"],
 ];
 
-export type Track = "obec" | "vec";
-export const TRACK_LABEL: Record<Track, string> = { obec: "สพฐ.", vec: "อาชีวศึกษา (สอศ.)" };
+export type Track = "obec" | "vec" | "bkk";
+export const TRACK_LABEL: Record<Track, string> = { obec: "สพฐ.", vec: "อาชีวศึกษา (สอศ.)", bkk: "กรุงเทพมหานคร (กทม.)" };
+export const isTrack = (v: unknown): v is Track => v === "obec" || v === "vec" || v === "bkk";
 export type Profile = { major: string | null; major_name: string | null; track?: Track; track_chosen?: boolean; returning?: boolean };
 
 export type PackageKey = "A" | "B" | "ALL";
@@ -364,9 +376,9 @@ try {
   // Invite link (?ref=CODE): claimed once after sign-in (PrepApp), only by a brand-new account.
   const ref = new URLSearchParams(window.location.search).get("ref");
   if (ref && /^[A-Za-z0-9]{4,12}$/.test(ref)) localStorage.setItem(REF_KEY, ref.toUpperCase());
-  // ?track=obec|vec (landing page buttons) preselects the exam on the first-visit screen.
+  // ?track=obec|vec|bkk (landing page buttons) preselects the exam on the first-visit screen.
   const trk = new URLSearchParams(window.location.search).get("track");
-  if (trk === "obec" || trk === "vec") localStorage.setItem("pp-track", trk);
+  if (isTrack(trk)) localStorage.setItem("pp-track", trk);
 } catch { /* storage blocked: no source, nothing else lost */ }
 
 export type TrackName = "visit" | "buy_view" | "free_limit" | "level_view" | "readiness_view" | "subtopic_pick" | "promo_apply" | "scoredist_view" | "board_view" | "install_view" | "install_click" | "install_done" | "summary_view"

@@ -70,7 +70,7 @@ export default function Admin() {
   const groupBadge = (id: string) => GROUPS.find(g => g.id === id)!.tabs.reduce((n, [k]) => n + (badge[k] ?? 0), 0);
   const g = groupOf(tab);
   const [track, setTrackState] = useState<AdminTrack>(() => {
-    try { const v = localStorage.getItem("pp-admin-track"); return v === "obec" || v === "vec" ? v : null; } catch { return null; }
+    try { const v = localStorage.getItem("pp-admin-track"); return v === "obec" || v === "vec" || v === "bkk" ? v : null; } catch { return null; }
   });
   const setTrack = (t: AdminTrack) => {
     setTrackState(t);
@@ -96,7 +96,7 @@ export default function Admin() {
       </div>
       {trackScoped && (
         <div className="pp-seg pp-seg-sub pp-track-filter" role="radiogroup" aria-label="แสดงข้อมูลของผู้สอบสายใด">
-          {([[null, "ทุกสาย"], ["obec", "สพฐ."], ["vec", "สอศ. (อาชีวะ)"]] as [AdminTrack, string][]).map(([k, l]) => (
+          {([[null, "ทุกสาย"], ["obec", "สพฐ."], ["vec", "สอศ. (อาชีวะ)"], ["bkk", "กทม."]] as [AdminTrack, string][]).map(([k, l]) => (
             <button key={l} role="radio" aria-checked={track === k} className={track === k ? "on" : ""} onClick={() => setTrack(k)}>{l}</button>
           ))}
         </div>

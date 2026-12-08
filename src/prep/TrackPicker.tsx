@@ -1,15 +1,16 @@
 import { useState } from "react";
-import { rpc, thaiError, type Profile, type Track } from "./api";
+import { isTrack, rpc, thaiError, type Profile, type Track } from "./api";
 import Mascot from "./Mascot";
 
 // Set from ?track= by api.ts (landing page buttons link to /prep?track=vec).
 const readTrackPreset = (): Track | null => {
-  try { const v = localStorage.getItem("pp-track"); return v === "obec" || v === "vec" ? v : null; } catch { return null; }
+  try { const v = localStorage.getItem("pp-track"); return isTrack(v) ? v : null; } catch { return null; }
 };
 
 const OPTIONS: { key: Track; title: string; desc: string; costume: "teacher" | "vocational" }[] = [
   { key: "obec", title: "ครูผู้ช่วย สพฐ.", desc: "โรงเรียนระดับประถม/มัธยม · ภาค ข วิชาเอกสายสามัญ ปฐมวัย ประถมศึกษา ฯลฯ", costume: "teacher" },
   { key: "vec", title: "ครูผู้ช่วย อาชีวศึกษา (สอศ.)", desc: "วิทยาลัยเทคนิค อาชีวศึกษา การอาชีพ · ภาค ข หลักสูตร ปวช./ปวส. และวิชาเอกสายอาชีพ", costume: "vocational" },
+  { key: "bkk", title: "ครูผู้ช่วย กรุงเทพมหานคร (กทม.)", desc: "โรงเรียนสังกัด กทม. · ภาค ก ความรอบรู้ (กฎหมาย กทม.) ความสามารถทั่วไป วิชาชีพครู · ภาค ข วิชาการศึกษา + วิชาเอก", costume: "teacher" },
 ];
 
 // Which exam the user sits. variant "first": the first screen after signing in; "popup": shown once to people who
@@ -35,7 +36,7 @@ export default function TrackPicker({ variant, current, onDone }: { variant: "fi
         <div className="pp-modal-h">
           <h3 id="pp-track-h">{variant === "popup" ? "ตอนนี้มีโหมดครูอาชีวะแล้ว คุณสอบสังกัดไหน?" : "คุณจะสอบครูผู้ช่วยสังกัดไหน?"}</h3>
         </div>
-        <p className="pp-muted small">ใช้เลือกวิชาเอก หัวข้อภาค ข และข้อสอบจำลองให้ตรงกับสนามที่คุณสอบ · ภาค ก ใช้ร่วมกัน · เปลี่ยนได้ทุกเมื่อที่หน้าบัญชี</p>
+        <p className="pp-muted small">ใช้เลือกวิชาเอก หัวข้อที่ฝึก และข้อสอบจำลองให้ตรงกับสนามที่คุณสอบ · เปลี่ยนได้ทุกเมื่อที่หน้าบัญชี</p>
         <div className="pp-track-pick" role="radiogroup" aria-label="สังกัดที่สอบ">
           {OPTIONS.map(o => (
             <button key={o.key} role="radio" aria-checked={picked === o.key} className={picked === o.key ? "on" : ""} disabled={busy} onClick={() => setPicked(o.key)}>

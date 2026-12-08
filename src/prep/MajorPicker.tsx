@@ -4,7 +4,7 @@ import { IconCheck, IconX } from "./icons";
 import { useBackClose } from "./router";
 
 // forced = first visit / no major yet: it cannot be dismissed by a stray tap, only by choosing a major or the explicit skip.
-// track/onTrack: the exam (สพฐ. or สอศ.) decides which majors are listed; switching it saves at once and may clear the major.
+// track/onTrack: the exam (สพฐ. / สอศ. / กทม.) decides which majors are listed; switching it saves at once and may clear the major.
 type Props = {
   current: string | null; onClose: () => void; onSaved: (code: string, name: string) => void; forced?: boolean; onSkip?: () => void; skipsLeft?: number;
   track?: Track; onTrack?: (p: Profile) => void;
@@ -57,13 +57,14 @@ export default function MajorPicker({ current, onClose, onSaved, forced, onSkip,
         </div>
         <p className="pp-muted small">{forced ? "เลือกวิชาเอกที่คุณจะสอบ เราจะจัดข้อสอบภาค ข ให้ตรงสาย " : "ใช้จัดข้อสอบภาค ข ส่วนวิชาเอกให้ตรงกับตำแหน่งที่สมัคร "}เปลี่ยนได้ทุกเมื่อที่หน้าบัญชี</p>
         <div className="pp-seg pp-track" role="radiogroup" aria-label="สอบครูผู้ช่วยสังกัด">
-          {(["obec", "vec"] as Track[]).map(t => (
+          {(["obec", "vec", "bkk"] as Track[]).map(t => (
             <button key={t} role="radio" aria-checked={exam === t} className={exam === t ? "on" : ""} disabled={busy} onClick={() => switchExam(t)}>
-              ครูผู้ช่วย {TRACK_LABEL[t]}
+              {t === "bkk" ? "ครู กทม." : `ครูผู้ช่วย ${TRACK_LABEL[t]}`}
             </button>
           ))}
         </div>
         {exam === "vec" && <p className="pp-muted small">ภาค ก ใช้ร่วมกับ สพฐ. · ภาค ข ใช้หัวข้อของ สอศ. (หลักสูตร ปวช./ปวส. ประกันคุณภาพ พ.ร.บ.การอาชีวศึกษา) · วิชาเอกสายอาชีพกำลังทยอยเพิ่มข้อสอบ</p>}
+        {exam === "bkk" && <p className="pp-muted small">ภาค ก แบบ กทม. (ความรอบรู้ 75 · ความสามารถทั่วไป 50 · วิชาชีพครู 75) · ภาค ข วิชาการศึกษา 100 + วิชาเอก 100 · วิชาเอกใช้คลังเดียวกับ สพฐ.</p>}
         <input className="pp-input" type="search" placeholder="ค้นหาวิชาเอก" value={q} onChange={e => setQ(e.target.value)} />
         {!majors && !error && <div className="pp-spinner" />}
         <div className="pp-majors">

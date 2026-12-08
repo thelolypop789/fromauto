@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { setViewAs, type Me, type Profile } from "./api";
+import { isTrack, setViewAs, type Me, type Profile } from "./api";
 import { IconX } from "./icons";
 import Stats from "./Stats";
 
@@ -18,7 +18,7 @@ export default function AdminUserView({ user, onClose }: {
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, [onClose]);
-  const profile = { major: user.major, major_name: user.major_name, track: user.track === "vec" ? "vec" : "obec" } as Profile;
+  const profile = { major: user.major, major_name: user.major_name, track: isTrack(user.track) ? user.track : "obec" } as Profile;
   return (
     <div className="pp-viewas" role="dialog" aria-modal="true" aria-label={`หน้าวิเคราะห์ของ ${user.email}`}>
       <div className="pp-viewas-bar">

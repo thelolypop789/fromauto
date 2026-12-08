@@ -10,7 +10,7 @@
 //      so a person checks them.
 
 export type Q = {
-  id: number; topic: string; subtopic: string | null; track: "obec" | "vec"; grp: string;
+  id: number; topic: string; subtopic: string | null; track: "obec" | "vec" | "bkk"; grp: string;
   stem: string; choices: string[]; answer: number; explanation: string; law_ref: string | null;
 };
 export type Conf = "high" | "medium" | "low";
@@ -33,6 +33,7 @@ const L = "กขคง";
 const EXAM: Record<Q["track"], string> = {
   obec: "ครูผู้ช่วย สังกัด สพฐ. (หลักสูตรแกนกลางการศึกษาขั้นพื้นฐาน)",
   vec: "ครูผู้ช่วย สังกัด สอศ. (อาชีวศึกษา หลักสูตร ปวช. และ ปวส. ของ สอศ.)",
+  bkk: "ครูผู้ช่วย สังกัดกรุงเทพมหานคร (กฎหมาย/นโยบายของ กทม. ตามหลักสูตร ก.ก.)",
 };
 const head = (q: Q) => `### id ${q.id} · สนามสอบ: ${EXAM[q.track] ?? EXAM.obec} · ${q.grp === "B3" ? `วิชาเอก${q.topic}` : q.topic}${q.subtopic ? ` · หมวดย่อย ${q.subtopic}` : ""}`;
 const body = (q: Q) => `โจทย์: ${q.stem}\n${q.choices.map((c, i) => `${L[i]}) ${c}`).join("\n")}`;

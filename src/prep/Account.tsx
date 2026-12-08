@@ -71,7 +71,7 @@ export default function Account({ me, email, profile, onMajor, onProfile, onChan
         <button className="pp-btn pp-btn-outline" onClick={() => setPicking(true)}>{profile.major ? "เปลี่ยน" : "เลือกวิชาเอก"}</button>
       </div>
       {picking && <MajorPicker current={profile.major} track={profile.track} onTrack={onProfile} onClose={() => setPicking(false)} onSaved={onMajor} />}
-      <AreaCard track={profile.track} />
+      {profile.track !== "bkk" && <AreaCard track={profile.track} />}
       <CommunityCard />
 
       <ThemePicker />

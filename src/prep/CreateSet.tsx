@@ -1,10 +1,10 @@
 import { useEffect, useMemo, useState } from "react";
-import { GROUPS, PACKAGE_LABEL, SECTIONS, covers, rpc, thaiError, track, type Me, type Quote, type Subtopic, type Topic } from "./api";
+import { GROUPS, PACKAGE_LABEL, covers, rpc, sectionsFor, thaiError, track, type Me, type Quote, type Subtopic, type Topic, type Track } from "./api";
 import FreeWall from "./FreeWall";
 import Skeleton from "./Skeleton";
 
 export type Preset = { section?: "A" | "B"; topics?: string[]; subtopics?: string[]; mode?: Mode; size?: number };
-type Props = { me: Me; major?: string | null; preset?: Preset; onCancel: () => void; onCreated: (setId: string) => void; onUpgrade: () => void };
+type Props = { me: Me; major?: string | null; exam?: Track; preset?: Preset; onCancel: () => void; onCreated: (setId: string) => void; onUpgrade: () => void };
 
 type Mode = "new" | "weak" | "mixed" | "hard";
 const MODES = [
@@ -14,7 +14,8 @@ const MODES = [
   { key: "hard", label: "โหมดท้าทาย 🔥", hint: "โจทย์สถานการณ์ คิดวิเคราะห์ และข้อที่คนส่วนใหญ่ตอบผิด" },
 ] as const;
 
-export default function CreateSet({ me, major = null, preset, onCancel, onCreated, onUpgrade }: Props) {
+export default function CreateSet({ me, major = null, exam, preset, onCancel, onCreated, onUpgrade }: Props) {
+  const SECTIONS = sectionsFor(exam);
   const [topics, setTopics] = useState<Topic[] | null>(null);
   const [picked, setPicked] = useState<Set<string>>(() => new Set(preset?.topics ?? []));
   const [section, setSection] = useState<"A" | "B">(preset?.section ?? "A");

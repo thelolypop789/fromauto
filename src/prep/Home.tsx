@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { GROUPS, PASS_PCT, SECTIONS, rpc, thaiError, type Dashboard, type Me, type Profile, type ReviewCounts, type SetSummary } from "./api";
+import { GROUPS, PASS_PCT, rpc, sectionsFor, thaiError, type Dashboard, type Me, type Profile, type ReviewCounts, type SetSummary } from "./api";
 import MajorPicker from "./MajorPicker";
 import type { Preset } from "./CreateSet";
 import { IconCheck, IconCrown, IconPlus } from "./icons";
@@ -57,6 +57,7 @@ export default function Home({ me, profile, onMajor, onProfile, onCreate, onStar
   const canCreate = me.plan === "paid" || me.free_sets_used < me.free_sets_limit;
 
   const freeLeft = Math.max(0, me.free_sets_limit - me.free_sets_used);
+  const SECTIONS = sectionsFor(profile.track);
   const majorAvail = (profile.major && dash?.topics.find(t => t.code === profile.major)?.available) || 0;
   const cleared = sets?.filter(s => s.cleared_at).length ?? 0;
   const resume = sets?.find(s => s.open_round);   // the list comes newest first

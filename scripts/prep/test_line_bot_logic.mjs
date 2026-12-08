@@ -110,6 +110,27 @@ t('new prices from 16 Nov: yearly + 3 months, no ภาค ก', L.priceText(aft
 t('before 16 Nov: announces the new yearly price, no ภาค ก pack', L.priceText([], BEFORE).includes('รายปี 219 บาท') && !L.priceText([], BEFORE).includes('📘'));
 t('install: ขอลิ้งโหลดแอบครับ / แอบ / ลิงก์โหลด → install', id('ขอลิ้งโหลดแอบครับ') === 'install' && id('แอบ') === 'install' && id('ลิงก์โหลด') === 'install' && id('ขอราคาครับ') === 'price' && id('ขอบคุณครับ') === null);
 t('handoff: install/price answered, others silent', L.answerDuringHandoff(L.planBurst([T('ขอลิ้งโหลดแอบครับ')])) && L.answerDuringHandoff(L.planBurst([T('ราคา')])) && !L.answerDuringHandoff(L.planBurst([T('ซื้อ')])) && !L.answerDuringHandoff(L.planBurst([T('แอดมิน')])) && !L.answerDuringHandoff(L.planBurst([T('แอป'), M])));
+
+// ---------- Messenger ----------
+t('fbUser: PSID digits only', L.fbUser('1234567890123') === 'fb:1234567890123' && L.fbUser('U123') === null && L.fbUser(undefined) === null);
+const fm = L.forMessenger(L.WELCOME_TEXT);
+t('forMessenger: src=fb-msg, no openExternalBrowser', fm.includes('src=fb-msg') && !fm.includes('openExternalBrowser') && !fm.includes('line-oa'));
+const msp = L.messengerSystemPrompt(after16);
+t('messenger prompt: Messenger, fb-msg links only', msp.includes('Messenger') && !msp.includes('line-oa') && !msp.includes('openExternalBrowser') && !msp.includes('แชท LINE ของ'));
+const long = Array.from({ length: 60 }, (_, i) => 'ย่อหน้า ' + i + ' ' + 'ก'.repeat(80)).join('\n\n');
+const parts = L.splitMessenger(long);
+t('splitMessenger: ≤2000 each, ≤3 parts', parts.every(p => p.length <= 2000) && parts.length <= 3 && parts.length >= 2);
+t('splitMessenger: short stays one', L.splitMessenger('สวัสดี').length === 1);
+const A = '999';
+t('fbAction: text', JSON.stringify(L.fbAction({ sender: { id: '12345678' }, message: { text: ' ราคา ' } }, A)) === JSON.stringify({ type: 'message', user: 'fb:12345678', kind: 'text', text: 'ราคา' }));
+t('fbAction: image = media, sticker = quiet', L.fbAction({ sender: { id: '12345678' }, message: { attachments: [{ type: 'image' }] } }, A)?.kind === 'media'
+  && L.fbAction({ sender: { id: '12345678' }, message: { sticker_id: 369239263222822, attachments: [{ type: 'image' }] } }, A) === null);
+t('fbAction: echo from inbox = handoff, own echo = skip', L.fbAction({ sender: { id: '1' }, recipient: { id: '12345678' }, message: { is_echo: true, app_id: 263902037430900, text: 'x' } }, A)?.type === 'handoff'
+  && L.fbAction({ recipient: { id: '12345678' }, message: { is_echo: true, app_id: 999, text: 'x' } }, A) === null
+  && L.fbAction({ recipient: { id: '12345678' }, message: { is_echo: true, text: 'x' } }, '') === null);
+t('fbAction: get started = welcome', L.fbAction({ sender: { id: '12345678' }, postback: { payload: 'GET_STARTED', title: 'เริ่มต้นใช้งาน' } }, A)?.type === 'welcome');
+const day3 = { stats: { conversations: 3, line_conversations: 1, app_conversations: 1, messenger_conversations: 1 }, conversations: [{ channel: 'messenger', turns: [{ role: 'user', content: 'ราคา' }] }] };
+t('summary: messenger counted + labelled', L.summaryPrompt('2026-12-07', day3).includes('Messenger 1') && L.transcript(day3).includes('(Messenger)'));
 // ซื้อกลุ่ม: ยอดรวมจริง + ถามซ้ำภายใน 10 นาที → แอดมิน (ops action 258)
 const LIVE = [{ package: 'ALL', term: 'round', amount: 129 }, { package: 'ALL', term: 'year', amount: 219 }, { package: 'B', term: 'round', amount: 99 }, { package: 'B', term: 'year', amount: 169 }];
 const gq = L.groupQuotes(LIVE);

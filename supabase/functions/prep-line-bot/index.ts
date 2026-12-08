@@ -12,7 +12,12 @@
 //     own plan, orders and readiness read with their token; a human is reached through LINE. APP_DAILY_LIMIT a day.
 //   * action "summarize" {day}: pg_cron (x-cron-secret, prep_chat_secret_ok) or an admin (JWT) writes the AI summary of
 //     one Bangkok day of chats (prep_chat_day → prep_chat_summary_save), shown in แอดมิน → ผู้ใช้ → แชทลูกค้า.
-// Every message of both channels is logged (prep.chat_log, 90 days). Secrets: LINE_CHANNEL_SECRET,
+//   * Messenger webhook (เพจ Facebook): GET = Meta's verify handshake (FB_VERIFY_TOKEN); POST trusted only when
+//     x-hub-signature-256 matches FB_APP_SECRET. Same presets / AI / burst queue / hand-off as LINE (user = "fb:<PSID>"),
+//     links say src=fb-msg. A reply typed by a person in the page inbox (echo without our FB_APP_ID) hands the chat
+//     over for 2 hours. Replies go out with FB_PAGE_TOKEN (needs pages_messaging). action "messenger_setup" (cron
+//     secret or admin) subscribes the page to this webhook and sets the Get Started button + greeting.
+// Every message of all channels is logged (prep.chat_log, 90 days). Secrets: LINE_CHANNEL_SECRET,
 // LINE_CHANNEL_ACCESS_TOKEN, GEMINI_KEY (shared); optional PREP_LINE_MODEL (default gemini-flash-latest) and
 // PREP_SUMMARY_MODEL (default gemini-pro-latest).
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
@@ -20,7 +25,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import {
   APP_ADMIN_TEXT, GROUP_HANDOFF_TEXT, approveAllReply, isApproveAllKeyword, APP_DAILY_LIMIT, APP_LIMIT_TEXT, DEFAULT_TEXT, ANNOUNCED_PROMOS, FALLBACK_PRICES, PRESETS, SLIP_TEXT, WELCOME_TEXT, aiMessages,
   answerDuringHandoff, appSystemPrompt, cleanReply, commandReply, decideReply, isPendingKeyword, pendingMessages, type TopicCount, matchPreset, parseCommand, parsePostback, planBurst,
-  repeatedPreset, signatureOk, summaryPrompt, systemPrompt,
+  repeatedPreset, signatureOk, summaryPrompt, systemPrompt, fbAction, forMessenger, messengerSystemPrompt, splitMessenger, type FbMessaging,
   type AppContext, type GroupQuote, type DayData, type Pending, type Price, type PromoStatus, type Turn,
 } from "./logic.ts";
 
@@ -29,6 +34,12 @@ const TOKEN = (Deno.env.get("LINE_CHANNEL_ACCESS_TOKEN") ?? "").trim();
 const GEMINI_KEY = Deno.env.get("GEMINI_KEY") ?? "";
 const MODEL = Deno.env.get("PREP_LINE_MODEL") || "gemini-flash-latest";
 const SUMMARY_MODEL = Deno.env.get("PREP_SUMMARY_MODEL") || "gemini-pro-latest";
+const FB_APP_SECRET = (Deno.env.get("FB_APP_SECRET") ?? "").trim();
+const FB_APP_ID = (Deno.env.get("FB_APP_ID") ?? "").trim();
+const FB_VERIFY_TOKEN = (Deno.env.get("FB_VERIFY_TOKEN") ?? "").trim();
+const FB_PAGE_TOKEN = (Deno.env.get("FB_PAGE_TOKEN") ?? "").trim();
+const FB_PAGE_ID = (Deno.env.get("FB_PAGE_ID") ?? "").trim();
+const GRAPH = "https://graph.facebook.com/v21.0";
 // Live state of ANNOUNCED_PROMOS (prep_bot_promos), kept 1 minute so a used-up code disappears quickly.
 let promoCache: { at: number; promos: PromoStatus[] } | null = null;
 async function promos(): Promise<PromoStatus[]> {
@@ -201,6 +212,7 @@ async function answerBurst(user: string, id: number) {
     return;
   }
 
+  const fb = user.startsWith("fb:");
   let out: string, src: string;
   if (plan.type === "slip") { out = SLIP_TEXT; src = "slip"; }
   // ซื้อกลุ่มซ้ำภายใน 10 นาที: พรีเซตเดิมไม่ช่วยแล้ว → ส่งต่อแอดมิน (src handoff นับในสรุปแชทรายวัน)
@@ -208,12 +220,20 @@ async function answerBurst(user: string, id: number) {
   else if (plan.type === "preset") { out = await presetText(plan.id); src = `preset:${plan.id}`; }
   else if (!GEMINI_KEY) { out = DEFAULT_TEXT; src = "fallback"; }
   else {
-    try { out = await gemini(aiMessages(systemPrompt(await prices(), await promos(), await topics()), session.history, plan.question)); src = "ai"; }
-    catch (e) { console.error("AI:", (e as Error).message); out = DEFAULT_TEXT; src = "fallback"; }
+    try {
+      const sys = (fb ? messengerSystemPrompt : systemPrompt)(await prices(), await promos(), await topics());
+      out = await gemini(aiMessages(sys, session.history, plan.question)); src = "ai";
+    } catch (e) { console.error("AI:", (e as Error).message); out = DEFAULT_TEXT; src = "fallback"; }
   }
   const handoff = src === "preset:admin" || src === "handoff";
-  await reply(rows[rows.length - 1].reply_token, out);
-  if (!handoff) await markRead(user);
+  if (fb) {
+    out = forMessenger(out);
+    await fbSend(user.slice(3), out);
+    if (!handoff) await fbSenderAction(user.slice(3), "mark_seen");
+  } else {
+    await reply(rows[rows.length - 1].reply_token, out);
+    if (!handoff) await markRead(user);
+  }
   await saveSession(user, [...userTurns, { role: "assistant", content: out, src, at: Date.now() }], handoff); // at: repeatedPreset
 }
 
@@ -268,6 +288,87 @@ async function lineWebhook(req: Request): Promise<Response> {
     try { await handle(ev); } catch (e) { console.error("event:", (e as Error).message); }
   }
   return new Response("ok");
+}
+
+// ---------- Messenger (เพจ Facebook) ----------
+
+async function hmacHex(secret: string, body: string): Promise<string> {
+  const key = await crypto.subtle.importKey("raw", new TextEncoder().encode(secret), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+  const sig = new Uint8Array(await crypto.subtle.sign("HMAC", key, new TextEncoder().encode(body)));
+  return "sha256=" + Array.from(sig, b => b.toString(16).padStart(2, "0")).join("");
+}
+
+async function fbPost(path: string, payload: unknown): Promise<{ ok: boolean; data: Record<string, unknown> }> {
+  const res = await fetch(`${GRAPH}/${path}`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Authorization: `Bearer ${FB_PAGE_TOKEN}` },
+    body: JSON.stringify(payload),
+    signal: AbortSignal.timeout(15_000),
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) console.error("Messenger", path, res.status, JSON.stringify(data).slice(0, 300));
+  return { ok: res.ok, data };
+}
+
+// ตอบภายในหน้าต่าง 24 ชม. ของลูกค้า (messaging_type RESPONSE); ยาวเกิน 2,000 ตัวอักษรแบ่งส่ง
+async function fbSend(psid: string, text: string) {
+  for (const part of splitMessenger(text)) {
+    const r = await fbPost("me/messages", { recipient: { id: psid }, messaging_type: "RESPONSE", message: { text: part } });
+    if (!r.ok) break;
+  }
+}
+
+async function fbSenderAction(psid: string, action: "typing_on" | "mark_seen") {
+  await fbPost("me/messages", { recipient: { id: psid }, sender_action: action });
+}
+
+async function handleFb(m: FbMessaging) {
+  const a = fbAction(m, FB_APP_ID);
+  if (!a) return;
+  if (a.type === "handoff") return saveSession(a.user, [], true); // แอดมินตอบเองในกล่องข้อความเพจ
+  const psid = a.user.slice(3);
+  if (a.type === "welcome") {
+    const out = forMessenger(WELCOME_TEXT);
+    await fbSend(psid, out);
+    return saveSession(a.user, [{ role: "assistant", content: out, src: "welcome" }], false);
+  }
+  const { data: id, error } = await sb().rpc("prep_line_pending_add", { p_user: a.user, p_kind: a.kind, p_text: a.text, p_token: "" });
+  if (error || id == null) { console.error("prep_line_pending_add:", error?.message); return; }
+  if (!(await loadSession(a.user)).handoff) await fbSenderAction(psid, "typing_on");
+  later(answerBurst(a.user, Number(id)));
+}
+
+async function fbWebhook(req: Request): Promise<Response> {
+  if (!FB_APP_SECRET || !FB_PAGE_TOKEN) return new Response("Messenger secrets not set", { status: 503 });
+  const body = await req.text();
+  if (!signatureOk(await hmacHex(FB_APP_SECRET, body), req.headers.get("x-hub-signature-256"))) return new Response("bad signature", { status: 401 });
+  const data = JSON.parse(body) as { object?: string; entry?: { id?: string; messaging?: FbMessaging[] }[] };
+  if (data.object !== "page") return new Response("ok");
+  for (const e of data.entry ?? []) {
+    if (FB_PAGE_ID && e.id && e.id !== FB_PAGE_ID) continue; // เพจอื่นของแอปเดียวกัน: ไม่ใช่ของเรา
+    for (const m of e.messaging ?? []) {
+      try { await handleFb(m); } catch (err) { console.error("fb event:", (err as Error).message); }
+    }
+  }
+  return new Response("ok");
+}
+
+function fbVerify(url: URL): Response {
+  const ok = url.searchParams.get("hub.mode") === "subscribe" && FB_VERIFY_TOKEN.length >= 16
+    && url.searchParams.get("hub.verify_token") === FB_VERIFY_TOKEN;
+  return ok ? new Response(url.searchParams.get("hub.challenge") ?? "") : new Response("forbidden", { status: 403 });
+}
+
+// ผูกเพจกับ webhook นี้ + ปุ่มเริ่มต้นใช้งาน/ข้อความต้อนรับก่อนเริ่มแชท
+async function messengerSetup(): Promise<Response> {
+  if (!FB_PAGE_TOKEN || !FB_PAGE_ID) return json({ error: "ยังไม่ได้ตั้ง FB_PAGE_TOKEN / FB_PAGE_ID" }, 503);
+  const sub = await fbPost(`${FB_PAGE_ID}/subscribed_apps`, { subscribed_fields: ["messages", "messaging_postbacks", "message_echoes"] });
+  const profile = await fbPost("me/messenger_profile", {
+    get_started: { payload: "GET_STARTED" },
+    greeting: [{ locale: "default", text: "สวัสดีครับ 👋 SOBPREP แอปซ้อมข้อสอบครูผู้ช่วย ภาค ก · ข · วิชาเอก ถามเรื่องราคา วิธีซื้อ หรือการใช้งานได้เลยครับ" }],
+  });
+  return json({ ok: sub.ok && profile.ok, subscribed_apps: sub.data, messenger_profile: profile.data,
+                secrets: { FB_APP_SECRET: !!FB_APP_SECRET, FB_APP_ID: !!FB_APP_ID, FB_VERIFY_TOKEN: FB_VERIFY_TOKEN.length >= 16 } });
 }
 
 // ---------- in-app chat ----------
@@ -338,12 +439,17 @@ async function summarize(dayIn: unknown): Promise<Response> {
 
 serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: CORS });
+  if (req.method === "GET") {
+    const url = new URL(req.url);
+    return url.searchParams.has("hub.mode") ? fbVerify(url) : new Response("ok");
+  }
   if (req.method !== "POST") return new Response("ok");
   if (req.headers.has("x-line-signature")) return lineWebhook(req);
+  if (req.headers.has("x-hub-signature-256")) return fbWebhook(req);
   try {
     const body = await req.json().catch(() => ({}));
     const action = String(body.action ?? "");
-    if (action === "summarize") {
+    if (action === "summarize" || action === "messenger_setup") {
       const cron = req.headers.get("x-cron-secret");
       if (cron) {
         const { data } = await sb().rpc("prep_chat_secret_ok", { p_secret: cron });
@@ -354,7 +460,7 @@ serve(async (req) => {
         const { data: isAdmin, error } = await u.rpc("prep_admin_check");
         if (error || isAdmin !== true) return json({ error: "ไม่มีสิทธิ์แอดมิน" }, 403);
       }
-      return await summarize(body.day);
+      return action === "messenger_setup" ? await messengerSetup() : await summarize(body.day);
     }
     if (action === "chat" || action === "history") {
       const auth = req.headers.get("Authorization") ?? "";

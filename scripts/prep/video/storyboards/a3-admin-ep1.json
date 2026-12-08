@@ -1,0 +1,307 @@
+{
+ "id": "a3-admin-ep1",
+ "series": "สำนักงานไฟ ภาค 3 (ระเบียบบริหารราชการแผ่นดิน) EP.1/5",
+ "source": "prep.summaries a3-admin / a3-admin2 (พ.ร.บ.ระเบียบบริหารราชการแผ่นดิน 2534) · เรื่องไฟเป็นเรื่องแต่ง — แบ่งการบริหาร 3 ส่วน ม.4 ม.7 ม.51 ม.70; รวม/แบ่ง/กระจายอำนาจ; จังหวัดนิติบุคคล อำเภอไม่เป็น; ไม่มีส่วนรวม (สพฐ.66)",
+ "art": {
+  "govoffice": "Empty old-fashioned Thai government service office with NO characters: a long wooden service counter with many numbered-less windows, towers of blank paper files stacked to the ceiling, a slow ceiling fan, rows of waiting chairs, a wall clock, no signs with writing. Leave a wide open floor area in the middle and lower half of the picture where characters will stand. Ceiling fan at the very top, worn tiled floor at the very bottom.",
+  "onestop": "Empty bright modern one-stop government service center with NO characters: a clean open counter, comfortable waiting seats, plants, big windows with daylight, digital screens showing only abstract shapes, no signs with writing. Leave a wide open floor area in the middle and lower half of the picture. Ceiling lights at the very top, shiny floor at the very bottom."
+ },
+ "scenes": [
+  {
+   "type": "stage",
+   "bg": "govoffice",
+   "zoom": [
+    1.0,
+    1.08
+   ],
+   "banner": "EP.1 จังหวัด กับ อบจ.\nส่วนเดียวกันไหม?",
+   "actors": [
+    {
+     "id": "fah",
+     "pose": "fah_read",
+     "x": 290,
+     "h": 540,
+     "enter": "left",
+     "talk": [
+      0
+     ],
+     "fx": [
+      [
+       0,
+       "question"
+      ]
+     ],
+     "bubble": {
+      "at": 0,
+      "text": "จังหวัด = อบจ.?"
+     }
+    },
+    {
+     "id": "fai",
+     "pose": "fai_idle",
+     "x": 790,
+     "h": 570,
+     "enter": "right",
+     "talk": [],
+     "fx": [
+      [
+       1,
+       "sweat"
+      ],
+      [
+       1,
+       "shake"
+      ]
+     ]
+    }
+   ],
+   "say": [
+    "ภาคสามแล้ว วันนี้ฟ้าถามไฟว่า จังหวัด กับองค์การบริหารส่วนจังหวัด ก็หน่วยเดียวกันใช่ไหม",
+    "ไฟตอบไม่ได้เลยครับ"
+   ],
+   "caps": [
+    "ภาค 3 แล้ว ฟ้าถามไฟว่า จังหวัด กับ อบจ. ก็หน่วยเดียวกันใช่ไหม",
+    null
+   ]
+  },
+  {
+   "type": "stage",
+   "bg": "govoffice",
+   "zoom": [
+    1.04,
+    1.0
+   ],
+   "tag": [
+    "ม.4",
+    "แบ่งเป็น 3 ส่วน"
+   ],
+   "actors": [
+    {
+     "id": "prof",
+     "pose": "prof_point",
+     "x": 300,
+     "h": 620,
+     "enter": "pop",
+     "talk": [
+      0,
+      1
+     ],
+     "fx": [
+      [
+       0,
+       "bulb"
+      ]
+     ]
+    },
+    {
+     "id": "fai",
+     "pose": "fai_work",
+     "x": 790,
+     "h": 570,
+     "enter": "right",
+     "talk": [],
+     "fx": [
+      [
+       1,
+       "bulb"
+      ]
+     ]
+    }
+   ],
+   "say": [
+    "พระราชบัญญัติระเบียบบริหารราชการแผ่นดิน มาตราสี่ แบ่งการบริหารเป็นสามส่วน",
+    "ส่วนกลาง ส่วนภูมิภาค และส่วนท้องถิ่นครับ"
+   ],
+   "caps": [
+    "พ.ร.บ.ระเบียบบริหารราชการแผ่นดิน ม.4 แบ่งเป็น 3 ส่วน",
+    null
+   ]
+  },
+  {
+   "type": "chips",
+   "title": "3 ส่วน 3 หลักการ",
+   "tag": "ม.7 · ม.51 · ม.70",
+   "pill": {
+    "at": 3,
+    "text": "กลาง-รวม · ภูมิ-แบ่ง · ถิ่น-กระจาย"
+   },
+   "items": [
+    {
+     "at": 0,
+     "n": "1",
+     "text": "กลาง: สำนักนายกฯ กระทรวง กรม",
+     "tone": "blue"
+    },
+    {
+     "at": 1,
+     "n": "2",
+     "text": "ภูมิภาค: จังหวัด · อำเภอ",
+     "tone": "mint"
+    },
+    {
+     "at": 2,
+     "n": "3",
+     "text": "ท้องถิ่น: อบจ. เทศบาล อบต.",
+     "tone": "lem"
+    }
+   ],
+   "say": [
+    "ส่วนกลาง ใช้หลักรวมอำนาจ คือสำนักนายกรัฐมนตรี กระทรวง ทบวง กรม",
+    "ส่วนภูมิภาค ใช้หลักแบ่งอำนาจ คือจังหวัดกับอำเภอ",
+    "ส่วนท้องถิ่น ใช้หลักกระจายอำนาจ เช่น องค์การบริหารส่วนจังหวัด และเทศบาล",
+    "จำว่า กลางรวม ภูมิแบ่ง ถิ่นกระจาย"
+   ],
+   "caps": [
+    null,
+    null,
+    "ส่วนท้องถิ่น กระจายอำนาจ เช่น อบจ. เทศบาล",
+    "จำว่า กลาง-รวม ภูมิ-แบ่ง ถิ่น-กระจาย"
+   ]
+  },
+  {
+   "type": "stage",
+   "bg": "govoffice",
+   "zoom": [
+    1.0,
+    1.08
+   ],
+   "tag": [
+    "แบ่ง ≠ กระจาย",
+    "ใครเลือกผู้บริหาร"
+   ],
+   "actors": [
+    {
+     "id": "prof",
+     "pose": "prof_point",
+     "x": 300,
+     "h": 620,
+     "enter": "pop",
+     "talk": [
+      0,
+      1
+     ],
+     "fx": [
+      [
+       0,
+       "bulb"
+      ]
+     ]
+    },
+    {
+     "id": "fah",
+     "pose": "fah_read",
+     "x": 790,
+     "h": 540,
+     "enter": "right",
+     "talk": [],
+     "fx": [
+      [
+       1,
+       "sparkle"
+      ]
+     ]
+    }
+   ],
+   "say": [
+    "แบ่งอำนาจ คือส่วนกลางส่งคนของตัวเองไปประจำ เช่นผู้ว่าราชการจังหวัด สังกัดกระทรวงมหาดไทย",
+    "กระจายอำนาจ คือประชาชนในท้องถิ่น เลือกผู้บริหารและสภาเองครับ"
+   ]
+  },
+  {
+   "type": "cards",
+   "title": "จุดหลอกในข้อสอบ",
+   "tag": "นิติบุคคล?",
+   "pill": {
+    "at": 3,
+    "text": "ไม่มี \"ส่วนรวม\" (สพฐ. ปี 66)"
+   },
+   "items": [
+    {
+     "at": 1,
+     "text": "จังหวัด = ภูมิภาค\nเป็นนิติบุคคล",
+     "tone": "mint"
+    },
+    {
+     "at": 2,
+     "text": "อบจ. = ท้องถิ่น\nชื่อคล้าย คนละส่วน",
+     "tone": "lem"
+    },
+    {
+     "at": 3,
+     "text": "อำเภอ\nไม่เป็นนิติบุคคล",
+     "tone": "red"
+    }
+   ],
+   "say": [
+    "ระวังจุดหลอกครับ",
+    "จังหวัด เป็นส่วนภูมิภาค และเป็นนิติบุคคล",
+    "แต่องค์การบริหารส่วนจังหวัด เป็นส่วนท้องถิ่น ชื่อคล้ายกัน แต่คนละส่วน",
+    "ส่วนอำเภอ ไม่เป็นนิติบุคคล และในกฎหมาย ไม่มีส่วนรวมนะครับ"
+   ],
+   "caps": [
+    null,
+    null,
+    "แต่ อบจ. เป็นส่วนท้องถิ่น ชื่อคล้ายกัน แต่คนละส่วน",
+    "อำเภอไม่เป็นนิติบุคคล และไม่มี \"ส่วนรวม\""
+   ]
+  },
+  {
+   "type": "stage",
+   "bg": "onestop",
+   "zoom": [
+    1.0,
+    1.06
+   ],
+   "brand": {
+    "at": 2,
+    "text": "ลองทำข้อสอบฟรี sobprep.com/prep"
+   },
+   "actors": [
+    {
+     "id": "fah",
+     "pose": "fah_cheer",
+     "x": 290,
+     "h": 540,
+     "enter": "left",
+     "talk": [],
+     "fx": [
+      [
+       0,
+       "sparkle"
+      ]
+     ]
+    },
+    {
+     "id": "fai",
+     "pose": "fai_cheer",
+     "x": 790,
+     "h": 570,
+     "enter": "right",
+     "talk": [
+      0
+     ],
+     "fx": [
+      [
+       0,
+       "sparkle"
+      ]
+     ],
+     "bubble": {
+      "at": 0,
+      "text": "เข้าใจแล้ว!"
+     }
+    }
+   ],
+   "say": [
+    "ฟ้าได้คำตอบแล้ว จังหวัด กับองค์การบริหารส่วนจังหวัด คนละส่วนกัน",
+    "ตอนหน้า กระทรวงจะเปลี่ยนชื่อ ต้องออกกฎหมายแบบไหน",
+    "ลองทำข้อสอบฟรีได้ที่ ซอบเพร็พ ดอทคอม"
+   ],
+   "caps": [
+    "ฟ้าได้คำตอบแล้ว จังหวัด กับ อบจ. คนละส่วนกัน",
+    null,
+    "ลองทำข้อสอบฟรีที่ sobprep.com"
+   ]
+  }
+ ]
+}

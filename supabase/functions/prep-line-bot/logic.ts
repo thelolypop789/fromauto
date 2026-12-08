@@ -442,7 +442,7 @@ export type DayData = { stats: Record<string, number>; conversations: { channel:
 export function transcript(d: DayData, maxChars = 60_000): string {
   let out = "";
   d.conversations.forEach((c, i) => {
-    const block = `\n### แชท ${i + 1} (${c.channel === "app" ? "ในแอป" : "LINE"})\n` + c.turns.map(t =>
+    const block = `\n### แชท ${i + 1} (${c.channel === "app" ? "ในแอป" : c.channel === "messenger" ? "Messenger" : "LINE"})\n` + c.turns.map(t =>
       `${t.role === "user" ? "ลูกค้า" : `บอท${t.src && t.src !== "ai" ? ` [${t.src}]` : ""}`}: ${t.content.replace(/\s+/g, " ").slice(0, 400)}`).join("\n");
     if (out.length + block.length <= maxChars) out += block;
   });
@@ -452,7 +452,7 @@ export function transcript(d: DayData, maxChars = 60_000): string {
 export function summaryPrompt(day: string, d: DayData): string {
   const s = d.stats;
   return `สรุปแชทลูกค้าของ "ซ้อมสอบ SOBPREP" วันที่ ${day} ให้แอดมินอ่าน (ภาษาไทย กระชับ เป็นข้อ ๆ ไม่ใช้ตาราง)
-สถิติ: ${s.conversations} แชท (LINE ${s.line_conversations}, ในแอป ${s.app_conversations}), ลูกค้าพิมพ์ ${s.messages} ข้อความ, AI ตอบ ${s.ai}, พรีเซต ${s.preset}, ขอคุยกับแอดมิน ${s.handoff}, ระบบขัดข้อง ${s.fallback}
+สถิติ: ${s.conversations} แชท (LINE ${s.line_conversations}, ในแอป ${s.app_conversations}${s.messenger_conversations ? `, Messenger ${s.messenger_conversations}` : ""}), ลูกค้าพิมพ์ ${s.messages} ข้อความ, AI ตอบ ${s.ai}, พรีเซต ${s.preset}, ขอคุยกับแอดมิน ${s.handoff}, ระบบขัดข้อง ${s.fallback}
 
 หัวข้อที่ต้องมี:
 1. ลูกค้าถามเรื่องอะไรบ้าง (จัดกลุ่ม เรียงจากมากไปน้อย พร้อมจำนวนโดยประมาณ)
@@ -579,4 +579,72 @@ export function pendingMessages(res: Record<string, unknown> | null): unknown[] 
     });
   }
   return out.slice(0, 5);
+}
+
+// ---------- Messenger (เพจ Facebook) ----------
+// ใช้พรีเซต/AI/คิวรวบข้อความชุดเดียวกับ LINE; ผู้ใช้เก็บเป็น "fb:<PSID>" ในตารางเดิม (migration prep_messenger_bot)
+
+export const fbUser = (psid: unknown): string | null =>
+  typeof psid === "string" && /^[0-9]{5,32}$/.test(psid) ? "fb:" + psid : null;
+
+// ลิงก์ของ LINE → ลิงก์สำหรับ Messenger (ไม่มี openExternalBrowser ซึ่งใช้ได้เฉพาะ LINE, src=fb-msg ไว้นับคนเข้า)
+export function forMessenger(text: string): string {
+  return text.replaceAll(EXT, "").replaceAll("src=line-oa", "src=fb-msg")
+    .replaceAll("เบราว์เซอร์ของ LINE", "เบราว์เซอร์ของ Facebook");
+}
+
+export function messengerSystemPrompt(prices: Price[], promos: PromoStatus[] = [], topics: TopicCount[] = []): string {
+  return forMessenger(systemPrompt(prices, promos, topics)
+    .replace('คุณคือแอดมินตอบแชท LINE ของ "ซ้อมสอบ SOBPREP"', 'คุณคือแอดมินตอบแชท Messenger ของเพจ Facebook "SobPrep ซ้อมสอบ"'));
+}
+
+// Messenger รับข้อความละไม่เกิน 2,000 ตัวอักษร: ตัดที่ย่อหน้า/บรรทัดก่อน ไม่เกิน 3 ข้อความ
+export function splitMessenger(text: string, max = 2000): string[] {
+  const out: string[] = [];
+  let rest = text.trim();
+  while (rest.length > max && out.length < 2) {
+    let cut = rest.lastIndexOf("\n\n", max);
+    if (cut < max / 2) cut = rest.lastIndexOf("\n", max);
+    if (cut < max / 2) cut = max;
+    out.push(rest.slice(0, cut).trim());
+    rest = rest.slice(cut).trim();
+  }
+  if (rest) out.push(rest.slice(0, max));
+  return out;
+}
+
+export type FbMessaging = {
+  sender?: { id?: string }; recipient?: { id?: string }; timestamp?: number;
+  message?: { mid?: string; text?: string; is_echo?: boolean; sticker_id?: number; app_id?: number | string; attachments?: { type?: string }[]; quick_reply?: { payload?: string } };
+  postback?: { title?: string; payload?: string };
+};
+
+// แปลง event ของ Meta เป็นงานของบอท
+//   echo จากคนในกล่องข้อความเพจ (ไม่มี app_id ของเรา) = แอดมินตอบเอง → บอทเงียบ 2 ชม. สำหรับลูกค้าคนนั้น
+//   echo ที่บอทส่งเอง → ข้าม
+export type FbAction =
+  | { type: "handoff"; user: string }
+  | { type: "welcome"; user: string }
+  | { type: "message"; user: string; kind: "text" | "media"; text: string }
+  | null;
+
+export function fbAction(m: FbMessaging, ourAppId: string): FbAction {
+  if (m.message?.is_echo) {
+    const user = fbUser(m.recipient?.id);
+    if (!user || !ourAppId) return null; // ไม่รู้ app id ของเรา = แยกไม่ออกว่าใครส่ง → ไม่ทำอะไร
+    return m.message.app_id != null && String(m.message.app_id) === ourAppId ? null : { type: "handoff", user };
+  }
+  const user = fbUser(m.sender?.id);
+  if (!user) return null;
+  if (m.postback) {
+    // ปุ่ม "เริ่มต้นใช้งาน" → ทักทาย; ปุ่มอื่น ใช้ชื่อปุ่มเป็นข้อความ
+    if (/^(GET_STARTED|get_started)$/.test(m.postback.payload ?? "")) return { type: "welcome", user };
+    const t = (m.postback.title ?? "").trim();
+    return t ? { type: "message", user, kind: "text", text: t } : null;
+  }
+  if (!m.message || m.message.sticker_id != null) return null; // สติกเกอร์/ปุ่มไลก์: เงียบ
+  const text = (m.message.text ?? "").trim();
+  if (text) return { type: "message", user, kind: "text", text };
+  const media = (m.message.attachments ?? []).some(a => a.type === "image" || a.type === "file");
+  return media ? { type: "message", user, kind: "media", text: "" } : null; // สติกเกอร์/ไลก์: เงียบ
 }

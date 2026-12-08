@@ -1,0 +1,244 @@
+{
+ "id": "a3-goodgov-ep4",
+ "series": "สำนักงานไฟ EP.4/4",
+ "source": "prep.summaries a3-goodgov plan (ม.16 แก้ไข 2562 แผน 5 ปี เดิม 4 ปี; แผนประจำปีเสนอรัฐมนตรีเห็นชอบ ไม่ผ่านสำนักงบประมาณไม่จัดสรรงบ; สิ้นปีรายงานผลสัมฤทธิ์ต่อ ครม.; โอนงบจนภารกิจเดิมไม่สำเร็จ ต้อง ครม. อนุมัติ ม.18; oops แนวข้อสอบเก่ายังเฉลย 4 ปี, รัฐมนตรีไม่ใช่ ครม.) + happy (ม.8 ประชาชนเป็นศูนย์กลาง) · สำนักงานไฟเป็นเรื่องแต่ง",
+ "art": {
+  "govoffice": "Empty old-fashioned Thai government service office with NO characters: a long wooden service counter with many numbered-less windows, towers of blank paper files stacked to the ceiling, a slow ceiling fan, rows of waiting chairs, a wall clock, no signs with writing. Leave a wide open floor area in the middle and lower half of the picture where characters will stand. Ceiling fan at the very top, worn tiled floor at the very bottom.",
+  "onestop": "Empty bright modern one-stop government service center with NO characters: a clean open counter, comfortable waiting seats, plants, big windows with daylight, digital screens showing only abstract shapes, no signs with writing. Leave a wide open floor area in the middle and lower half of the picture. Ceiling lights at the very top, shiny floor at the very bottom."
+ },
+ "scenes": [
+  {
+   "type": "stage",
+   "bg": "onestop",
+   "zoom": [
+    1.0,
+    1.08
+   ],
+   "banner": "EP.4 ตอนจบ\nแผน 4 ปี หรือ 5 ปี?",
+   "actors": [
+    {
+     "id": "prof",
+     "pose": "prof_point",
+     "x": 300,
+     "h": 620,
+     "enter": "left",
+     "talk": [
+      0
+     ],
+     "fx": [
+      [
+       2,
+       "question"
+      ]
+     ]
+    },
+    {
+     "id": "fai",
+     "pose": "fai_stamp",
+     "x": 790,
+     "h": 560,
+     "enter": "right",
+     "talk": [
+      1
+     ],
+     "fx": [
+      [
+       1,
+       "sparkle"
+      ],
+      [
+       2,
+       "sweat"
+      ]
+     ],
+     "bubble": {
+      "at": 1,
+      "text": "แผน 4 ปี ชัวร์!"
+     }
+    }
+   ],
+   "say": [
+    "ศาสตราจารย์ม่วง สั่งงานสุดท้ายให้ไฟ ทำแผนปฏิบัติราชการ",
+    "ไฟเปิดแนวข้อสอบเก่าในเน็ต แล้วเขียนแผนสี่ปีอย่างมั่นใจ",
+    "ผิดครับ"
+   ],
+   "caps": [
+    null,
+    "ไฟเปิดแนวข้อสอบเก่าในเน็ต แล้วเขียนแผน 4 ปีอย่างมั่นใจ",
+    null
+   ]
+  },
+  {
+   "type": "stage",
+   "bg": "onestop",
+   "zoom": [
+    1.04,
+    1.0
+   ],
+   "tag": [
+    "ม.16 แก้ไข 2562",
+    "แผนปฏิบัติราชการ 5 ปี"
+   ],
+   "actors": [
+    {
+     "id": "prof",
+     "pose": "prof_point",
+     "x": 300,
+     "h": 620,
+     "enter": "pop",
+     "talk": [
+      0,
+      1,
+      2
+     ],
+     "fx": [
+      [
+       0,
+       "bulb"
+      ]
+     ]
+    },
+    {
+     "id": "fai",
+     "pose": "fai_stamp",
+     "x": 790,
+     "h": 560,
+     "enter": "right",
+     "talk": [],
+     "fx": [
+      [
+       1,
+       "shake"
+      ],
+      [
+       2,
+       "sweat"
+      ]
+     ]
+    }
+   ],
+   "say": [
+    "แผนสี่ปี เป็นของฉบับเดิม",
+    "พระราชกฤษฎีกาฉบับที่สอง ปีสองห้าหกสอง แก้เป็นแผนห้าปีแล้ว",
+    "แนวข้อสอบเก่าหลายเว็บ ยังเฉลยสี่ปีอยู่ ระวังด้วยนะ"
+   ],
+   "caps": [
+    "แผน 4 ปี เป็นของฉบับเดิม",
+    "พ.ร.ฎ. ฉบับที่ 2 ปี 2562 แก้เป็นแผน 5 ปีแล้ว",
+    "แนวข้อสอบเก่าหลายเว็บ ยังเฉลย 4 ปีอยู่ ระวังด้วยนะ"
+   ]
+  },
+  {
+   "type": "chips",
+   "title": "แผนเดินทางยังไง",
+   "tag": "หมวด 3",
+   "pill": {
+    "at": 4,
+    "text": "แผนประจำปี = รัฐมนตรี ไม่ใช่ ครม."
+   },
+   "say": [
+    "ลำดับเป็นแบบนี้ เริ่มจากแผนห้าปี",
+    "แตกเป็นแผนประจำปี เสนอรัฐมนตรีเห็นชอบ ถ้าไม่ผ่าน สำนักงบประมาณไม่จัดงบให้",
+    "สิ้นปีงบประมาณ รายงานผลสัมฤทธิ์ต่อคณะรัฐมนตรี",
+    "ถ้าโอนงบไปทำอย่างอื่น จนภารกิจเดิมไม่สำเร็จ ต้องให้คณะรัฐมนตรีอนุมัติ",
+    "จุดหลอก แผนประจำปี รัฐมนตรีเห็นชอบ ไม่ใช่คณะรัฐมนตรีครับ"
+   ],
+   "caps": [
+    "ลำดับเป็นแบบนี้ เริ่มจากแผน 5 ปี",
+    null,
+    null,
+    null,
+    "จุดหลอก แผนประจำปี รัฐมนตรีเห็นชอบ ไม่ใช่ ครม."
+   ],
+   "items": [
+    {
+     "at": 0,
+     "n": "1",
+     "text": "แผนปฏิบัติราชการ 5 ปี (ม.16)",
+     "tone": "mint"
+    },
+    {
+     "at": 1,
+     "n": "2",
+     "text": "แผนประจำปี → รัฐมนตรีเห็นชอบ",
+     "tone": "lem"
+    },
+    {
+     "at": 2,
+     "n": "3",
+     "text": "สิ้นปีงบ รายงานผล → ครม.",
+     "tone": "blue"
+    },
+    {
+     "at": 3,
+     "n": "4",
+     "text": "โอนงบทำอย่างอื่น → ครม. (ม.18)",
+     "tone": "pink"
+    }
+   ]
+  },
+  {
+   "type": "stage",
+   "bg": "onestop",
+   "zoom": [
+    1.0,
+    1.06
+   ],
+   "tag": [
+    "ม.8",
+    "ประชาชนเป็นศูนย์กลาง"
+   ],
+   "brand": {
+    "at": 3,
+    "text": "ลองทำข้อสอบฟรี sobprep.com/prep"
+   },
+   "actors": [
+    {
+     "id": "fah",
+     "pose": "fah_cheer",
+     "x": 300,
+     "h": 540,
+     "enter": "left",
+     "fx": [
+      [
+       1,
+       "sparkle"
+      ]
+     ]
+    },
+    {
+     "id": "fai",
+     "pose": "fai_cheer",
+     "x": 780,
+     "h": 560,
+     "enter": "right",
+     "talk": [
+      2
+     ],
+     "fx": [
+      [
+       2,
+       "sparkle"
+      ]
+     ],
+     "bubble": {
+      "at": 2,
+      "text": "ประชาชนมาก่อน!"
+     }
+    }
+   ],
+   "say": [
+    "จากสำนักงานที่ต้องกรอกสามสิบเจ็ดฟอร์ม",
+    "วันนี้ฟ้ายื่นที่เดียวจบ ได้คำตอบในสิบห้าวัน แถมมีเก้าอี้ดี ๆ ให้นั่ง",
+    "ราชการที่ดี ถือประชาชนเป็นศูนย์กลางครับ",
+    "ลองทำข้อสอบฟรีได้ที่ ซอบเพร็พ ดอทคอม"
+   ],
+   "caps": [
+    "จากสำนักงานที่ต้องกรอก 37 ฟอร์ม",
+    "วันนี้ฟ้ายื่นที่เดียวจบ ได้คำตอบใน 15 วัน แถมมีเก้าอี้ดี ๆ ให้นั่ง",
+    null,
+    "ลองทำข้อสอบฟรีที่ sobprep.com"
+   ]
+  }
+ ]
+}

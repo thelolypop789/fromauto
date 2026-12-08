@@ -1,0 +1,219 @@
+{
+ "id": "a3-admin-ep5",
+ "series": "สำนักงานไฟ ภาค 3 (ระเบียบบริหารราชการแผ่นดิน) EP.5/5",
+ "source": "prep.summaries a3-admin / a3-admin2 (พ.ร.บ.ระเบียบบริหารราชการแผ่นดิน 2534) · เรื่องไฟเป็นเรื่องแต่ง — แทนผู้ว่าฯ ม.56 (รองผู้ว่า→ผู้ช่วย→ปลัดจังหวัด→หัวหน้าส่วนฯ อาวุโส; หลายคน ปลัดกระทรวงมหาดไทยแต่งตั้ง); นายอำเภอ ม.64; จังหวัดนิติบุคคล ม.52; เลขาฯ คณะกรมการจังหวัด = หัวหน้าสำนักงานจังหวัด; ม.57(4) ผู้ว่าฯ กำกับข้าราชการอื่นได้ ยกเว้น ทหาร ตุลาการ อัยการ ครู ฯลฯ",
+ "art": {
+  "govoffice": "Empty old-fashioned Thai government service office with NO characters: a long wooden service counter with many numbered-less windows, towers of blank paper files stacked to the ceiling, a slow ceiling fan, rows of waiting chairs, a wall clock, no signs with writing. Leave a wide open floor area in the middle and lower half of the picture where characters will stand. Ceiling fan at the very top, worn tiled floor at the very bottom.",
+  "onestop": "Empty bright modern one-stop government service center with NO characters: a clean open counter, comfortable waiting seats, plants, big windows with daylight, digital screens showing only abstract shapes, no signs with writing. Leave a wide open floor area in the middle and lower half of the picture. Ceiling lights at the very top, shiny floor at the very bottom."
+ },
+ "scenes": [
+  {
+   "type": "stage",
+   "bg": "govoffice",
+   "zoom": [
+    1.0,
+    1.08
+   ],
+   "banner": "EP.5 ตอนจบ ผู้ว่าฯ ไม่อยู่\nใครรักษาแทน?",
+   "actors": [
+    {
+     "id": "fah",
+     "pose": "fah_read",
+     "x": 290,
+     "h": 540,
+     "enter": "left",
+     "talk": [],
+     "fx": [
+      [
+       1,
+       "question"
+      ]
+     ]
+    },
+    {
+     "id": "fai",
+     "pose": "fai_idle",
+     "x": 790,
+     "h": 570,
+     "enter": "right",
+     "talk": [
+      0
+     ],
+     "fx": [
+      [
+       1,
+       "sweat"
+      ]
+     ],
+     "bubble": {
+      "at": 1,
+      "text": "ใครแทนครับ?"
+     }
+    }
+   ],
+   "say": [
+    "ไฟมาช่วยงานที่ศาลากลางจังหวัด แต่วันนี้ผู้ว่าราชการจังหวัดไม่อยู่",
+    "แล้วใครจะรักษาราชการแทนครับ"
+   ]
+  },
+  {
+   "type": "chips",
+   "title": "ใครรักษาราชการแทนผู้ว่าฯ",
+   "tag": "ม.56",
+   "pill": {
+    "at": 3,
+    "text": "หลายคน → ปลัดกระทรวงตั้ง"
+   },
+   "items": [
+    {
+     "at": 0,
+     "n": "1",
+     "text": "รองผู้ว่าราชการจังหวัด",
+     "tone": "blue"
+    },
+    {
+     "at": 1,
+     "n": "2",
+     "text": "ผู้ช่วยผู้ว่าราชการจังหวัด",
+     "tone": "mint"
+    },
+    {
+     "at": 1,
+     "n": "3",
+     "text": "ปลัดจังหวัด",
+     "tone": "lem"
+    },
+    {
+     "at": 2,
+     "n": "4",
+     "text": "หัวหน้าส่วนราชการที่อาวุโส",
+     "tone": "lilac"
+    }
+   ],
+   "say": [
+    "ไล่ตามลำดับครับ เริ่มจากรองผู้ว่าราชการจังหวัด",
+    "ต่อด้วยผู้ช่วยผู้ว่าราชการจังหวัด แล้วก็ปลัดจังหวัด",
+    "จากนั้นจึงเป็นหัวหน้าส่วนราชการประจำจังหวัด ที่อาวุโส",
+    "ถ้าขั้นเดียวกันมีหลายคน ปลัดกระทรวงมหาดไทยเป็นผู้แต่งตั้ง ไม่ใช่ผู้ว่าครับ"
+   ],
+   "caps": [
+    null,
+    null,
+    null,
+    "ขั้นเดียวกันมีหลายคน ปลัดกระทรวง (มหาดไทย) แต่งตั้ง ไม่ใช่ผู้ว่าฯ"
+   ]
+  },
+  {
+   "type": "cards",
+   "title": "ถ้านายอำเภอไม่อยู่",
+   "tag": "ม.64",
+   "items": [
+    {
+     "at": 1,
+     "text": "ไม่มีนายอำเภอ\nผู้ว่าฯ แต่งตั้ง",
+     "tone": "mint"
+    },
+    {
+     "at": 2,
+     "text": "มีแต่ทำงานไม่ได้\nนายอำเภอแต่งตั้งเอง",
+     "tone": "lem"
+    }
+   ],
+   "say": [
+    "ระดับอำเภอก็ออกครับ",
+    "ถ้าไม่มีนายอำเภอ ผู้ว่าราชการจังหวัด แต่งตั้งปลัดอำเภอ หรือหัวหน้าส่วนราชการที่อาวุโส",
+    "ถ้ามีนายอำเภอ แต่ทำงานไม่ได้ นายอำเภอแต่งตั้งเองครับ"
+   ]
+  },
+  {
+   "type": "cards",
+   "title": "เรื่องจังหวัดที่ชอบออก",
+   "tag": "ม.52 – 60",
+   "pill": {
+    "at": 2,
+    "text": "เลขาฯ ไม่ใช่ปลัดจังหวัด!"
+   },
+   "items": [
+    {
+     "at": 1,
+     "text": "จังหวัด\nเป็นนิติบุคคล",
+     "tone": "mint"
+    },
+    {
+     "at": 2,
+     "text": "เลขาฯ คณะกรมการจังหวัด\n= หัวหน้าสำนักงานจังหวัด",
+     "tone": "lem"
+    },
+    {
+     "at": 3,
+     "text": "ผู้ว่าฯ กำกับข้าราชการอื่น\nยกเว้น ครู ทหาร ตุลาการ",
+     "tone": "red"
+    }
+   ],
+   "say": [
+    "เรื่องจังหวัดที่ชอบออก",
+    "จังหวัดเป็นนิติบุคคล",
+    "เลขานุการคณะกรมการจังหวัด คือหัวหน้าสำนักงานจังหวัด ไม่ใช่ปลัดจังหวัด",
+    "ผู้ว่าราชการจังหวัด กำกับข้าราชการอื่นในจังหวัดได้ ยกเว้นทหาร ตุลาการ อัยการ และข้าราชการครู"
+   ]
+  },
+  {
+   "type": "stage",
+   "bg": "onestop",
+   "zoom": [
+    1.0,
+    1.06
+   ],
+   "brand": {
+    "at": 2,
+    "text": "ลองทำข้อสอบฟรี sobprep.com/prep"
+   },
+   "actors": [
+    {
+     "id": "fah",
+     "pose": "fah_cheer",
+     "x": 290,
+     "h": 540,
+     "enter": "left",
+     "talk": [],
+     "fx": [
+      [
+       0,
+       "sparkle"
+      ]
+     ]
+    },
+    {
+     "id": "fai",
+     "pose": "fai_cheer",
+     "x": 790,
+     "h": 570,
+     "enter": "right",
+     "talk": [
+      0
+     ],
+     "fx": [
+      [
+       0,
+       "sparkle"
+      ]
+     ],
+     "bubble": {
+      "at": 0,
+      "text": "จบภาค 3!"
+     }
+    }
+   ],
+   "say": [
+    "ไฟรู้แล้วว่า ใครสั่งใครได้ จบภาคสาม",
+    "ภาคหน้า ไฟต้องออกคำสั่งทางปกครอง แต่ลืมให้เหตุผล",
+    "ลองทำข้อสอบฟรีได้ที่ ซอบเพร็พ ดอทคอม"
+   ],
+   "caps": [
+    "ไฟรู้แล้วว่า ใครสั่งใครได้ จบภาค 3",
+    null,
+    "ลองทำข้อสอบฟรีที่ sobprep.com"
+   ]
+  }
+ ]
+}

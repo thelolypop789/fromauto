@@ -1,0 +1,416 @@
+{
+ "id": "b2-vec-forms",
+ "source": "prep.summaries b2-vec (branch forms: ม.8 สามรูปแบบ, เรียนผสม/เทียบโอน ม.8 ม.50, จุดหลอก ทวิภาคีแทนตามอัธยาศัย) + b1-vec-curr (branch dual: เริ่มในไทย 2527 ต้นแบบโรงเรียน–โรงงานเยอรมนี, ม.51 ข้อตกลง) — ข้อเท็จจริงทุกข้อมาจากผังนี้",
+ "art": {
+  "vecshop": "Empty vocational college workshop with NO characters: workbenches with vises and hand tools on pegboards, a lathe machine and a drill press at the sides, safety posters with no writing, big windows with daylight. Leave a wide open concrete floor area in the middle and lower half of the picture where characters will stand. Ceiling lights at the very top, concrete floor at the very bottom.",
+  "vecclass": "Empty vocational college classroom with NO characters: rows of student desks, a big blank green chalkboard, a teacher's desk, a cutaway engine model on a side table, windows with daylight. Leave a wide open floor area in the middle and lower half of the picture. Ceiling lights at the very top, floor tiles at the very bottom.",
+  "vecfactory": "Empty modern factory floor with NO characters: an assembly line with robot arms, conveyor belts with boxes, yellow and black safety lines painted on the floor, high ceiling with industrial lamps, no signs with writing. Leave a wide open floor area in the middle and lower half of the picture. Industrial lamps at the very top, grey floor at the very bottom."
+ },
+ "scenes": [
+  {
+   "type": "stage",
+   "bg": "vecshop",
+   "zoom": [
+    1.0,
+    1.06
+   ],
+   "banner": "อาชีวศึกษา\nจัดได้กี่รูปแบบ?",
+   "actors": [
+    {
+     "id": "fah",
+     "pose": "fah_idle",
+     "x": 300,
+     "h": 560,
+     "enter": "left",
+     "talk": [
+      1
+     ],
+     "poses": [
+      [
+       1,
+       "fah_shock"
+      ]
+     ],
+     "fx": [
+      [
+       1,
+       "question"
+      ]
+     ]
+    },
+    {
+     "id": "fai",
+     "pose": "fai_idle",
+     "x": 780,
+     "h": 560,
+     "enter": "right",
+     "talk": [
+      2
+     ],
+     "fx": [
+      [
+       2,
+       "bulb"
+      ]
+     ],
+     "bubble": {
+      "at": 2,
+      "text": "3 แบบ!"
+     }
+    }
+   ],
+   "say": [
+    "การจัดอาชีวศึกษา มีกี่รูปแบบ",
+    "ข้อนี้ข้อสอบชอบหลอกครับ",
+    "คำตอบคือ สามรูปแบบ"
+   ],
+   "caps": [
+    null,
+    null,
+    "คำตอบคือ 3 รูปแบบ"
+   ]
+  },
+  {
+   "type": "cards",
+   "title": "การจัดอาชีวศึกษา 3 รูปแบบ",
+   "tag": "พ.ร.บ.การอาชีวศึกษา 2551 ม.8",
+   "items": [
+    {
+     "at": 1,
+     "n": "1",
+     "text": "ในระบบ",
+     "tone": "pink"
+    },
+    {
+     "at": 2,
+     "n": "2",
+     "text": "นอกระบบ",
+     "tone": "blue"
+    },
+    {
+     "at": 3,
+     "n": "3",
+     "text": "ทวิภาคี",
+     "tone": "lem"
+    }
+   ],
+   "say": [
+    "ตามมาตราแปด ของ พ.ร.บ.การอาชีวศึกษา",
+    "หนึ่ง ในระบบ",
+    "สอง นอกระบบ",
+    "สาม ทวิภาคี"
+   ],
+   "caps": [
+    "ตาม ม.8 พ.ร.บ.การอาชีวศึกษา 2551",
+    "1 ในระบบ",
+    "2 นอกระบบ",
+    "3 ทวิภาคี"
+   ]
+  },
+  {
+   "type": "stage",
+   "bg": "vecclass",
+   "zoom": [
+    1.04,
+    1.12
+   ],
+   "tag": [
+    "ในระบบ",
+    "เรียนในสถานศึกษาเป็นหลัก"
+   ],
+   "actors": [
+    {
+     "id": "fah",
+     "pose": "fah_read",
+     "x": 540,
+     "h": 720,
+     "enter": "pop",
+     "talk": [
+      0,
+      1,
+      2
+     ],
+     "fx": [
+      [
+       2,
+       "sparkle"
+      ]
+     ]
+    }
+   ],
+   "say": [
+    "แบบในระบบ เรียนในสถานศึกษาเป็นหลัก",
+    "มีหลักสูตร มีเวลาเรียน มีการวัดผล",
+    "ที่เป็นเงื่อนไขของการจบ"
+   ]
+  },
+  {
+   "type": "stage",
+   "bg": "room",
+   "zoom": [
+    1.04,
+    1.12
+   ],
+   "tag": [
+    "นอกระบบ",
+    "ยืดหยุ่นกว่า"
+   ],
+   "actors": [
+    {
+     "id": "fai",
+     "pose": "fai_phone",
+     "x": 540,
+     "h": 600,
+     "enter": "pop",
+     "talk": [
+      0,
+      1
+     ],
+     "fx": [
+      [
+       1,
+       "sparkle"
+      ]
+     ],
+     "bubble": {
+      "at": 1,
+      "text": "เรียนตามเวลาที่สะดวก"
+     }
+    }
+   ],
+   "say": [
+    "ส่วนแบบนอกระบบ จะยืดหยุ่นกว่า",
+    "ทั้งจุดมุ่งหมาย รูปแบบ เวลา และการวัดผล"
+   ]
+  },
+  {
+   "type": "stage",
+   "bg": "vecfactory",
+   "zoom": [
+    1.0,
+    1.08
+   ],
+   "tag": [
+    "ทวิภาคี",
+    "ม.51 ตามข้อตกลง"
+   ],
+   "actors": [
+    {
+     "id": "fah",
+     "pose": "fah_read",
+     "x": 290,
+     "h": 560,
+     "enter": "left",
+     "talk": [
+      1
+     ]
+    },
+    {
+     "id": "fai",
+     "pose": "fai_work",
+     "x": 790,
+     "h": 600,
+     "enter": "right",
+     "talk": [
+      2,
+      3
+     ],
+     "fx": [
+      [
+       2,
+       "sparkle"
+      ]
+     ]
+    }
+   ],
+   "say": [
+    "แบบที่สาม ทวิภาคี",
+    "เรียนทฤษฎีที่สถานศึกษา",
+    "แล้วไปฝึกงานจริงที่สถานประกอบการ",
+    "ตามข้อตกลงระหว่างสองฝ่ายครับ"
+   ]
+  },
+  {
+   "type": "stage",
+   "bg": "vecshop",
+   "zoom": [
+    1.0,
+    1.08
+   ],
+   "tag": [
+    "พ.ศ. 2527",
+    "ต้นแบบจากเยอรมนี"
+   ],
+   "actors": [
+    {
+     "id": "prof",
+     "pose": "prof_point",
+     "x": 540,
+     "h": 720,
+     "enter": "right",
+     "talk": [
+      0,
+      1,
+      2
+     ],
+     "fx": [
+      [
+       0,
+       "bulb"
+      ]
+     ]
+    }
+   ],
+   "say": [
+    "ระบบทวิภาคี เริ่มในไทยปี",
+    "สองพันห้าร้อยยี่สิบเจ็ด",
+    "ต้นแบบจากระบบโรงเรียน โรงงาน ของเยอรมนี"
+   ],
+   "caps": [
+    null,
+    "พ.ศ. 2527",
+    null
+   ]
+  },
+  {
+   "type": "cards",
+   "title": "จุดหลอกในข้อสอบ",
+   "tag": "อย่าจำสลับ",
+   "pill": {
+    "at": 3,
+    "text": "อาชีวะ ไม่มี \"ตามอัธยาศัย\""
+   },
+   "items": [
+    {
+     "at": 1,
+     "text": "พ.ร.บ.การศึกษาแห่งชาติ\nในระบบ · นอกระบบ · ตามอัธยาศัย",
+     "tone": "blue"
+    },
+    {
+     "at": 2,
+     "text": "พ.ร.บ.การอาชีวศึกษา\nในระบบ · นอกระบบ · ทวิภาคี",
+     "tone": "gold"
+    }
+   ],
+   "say": [
+    "จุดหลอกคือ อย่าจำสลับกับ พ.ร.บ.การศึกษาแห่งชาติ",
+    "ที่มี ในระบบ นอกระบบ และตามอัธยาศัย",
+    "แต่อาชีวะ ใช้ทวิภาคี แทนตามอัธยาศัย",
+    "ถ้าเห็นตามอัธยาศัยในข้อนี้ ผิดทันทีครับ"
+   ]
+  },
+  {
+   "type": "stage",
+   "bg": "vecclass",
+   "zoom": [
+    1.0,
+    1.06
+   ],
+   "tag": [
+    "ม.8 · ม.50",
+    "เรียนผสม + เทียบโอน"
+   ],
+   "actors": [
+    {
+     "id": "fah",
+     "pose": "fah_idle",
+     "x": 300,
+     "h": 560,
+     "enter": "left",
+     "talk": [
+      0
+     ],
+     "fx": [
+      [
+       0,
+       "question"
+      ]
+     ],
+     "bubble": {
+      "at": 0,
+      "text": "เรียนผสมได้ไหม?"
+     }
+    },
+    {
+     "id": "fai",
+     "pose": "fai_idle",
+     "x": 780,
+     "h": 560,
+     "enter": "right",
+     "talk": [
+      1,
+      2
+     ],
+     "poses": [
+      [
+       1,
+       "fai_cheer"
+      ]
+     ],
+     "fx": [
+      [
+       1,
+       "sparkle"
+      ]
+     ]
+    }
+   ],
+   "say": [
+    "แล้วเรียนผสมกันได้ไหม",
+    "ได้ครับ เรียนผสมหลายรูปแบบได้",
+    "และเทียบโอนผลการเรียน กับประสบการณ์ได้ด้วย"
+   ]
+  },
+  {
+   "type": "stage",
+   "bg": "vecshop",
+   "zoom": [
+    1.0,
+    1.06
+   ],
+   "brand": {
+    "at": 1,
+    "text": "ลองทำข้อสอบฟรี sobprep.com/prep"
+   },
+   "actors": [
+    {
+     "id": "fah",
+     "pose": "fah_cheer",
+     "x": 300,
+     "h": 560,
+     "enter": "left",
+     "fx": [
+      [
+       0,
+       "sparkle"
+      ]
+     ]
+    },
+    {
+     "id": "fai",
+     "pose": "fai_work",
+     "x": 780,
+     "h": 600,
+     "enter": "right",
+     "talk": [
+      0
+     ],
+     "fx": [
+      [
+       0,
+       "sparkle"
+      ]
+     ]
+    }
+   ],
+   "say": [
+    "จำไว้ ในระบบ นอกระบบ ทวิภาคี",
+    "ลองทำข้อสอบฟรีได้ที่ ซอบเพร็พ ดอทคอม"
+   ],
+   "caps": [
+    null,
+    "ลองทำข้อสอบฟรีที่ sobprep.com"
+   ]
+  }
+ ]
+}

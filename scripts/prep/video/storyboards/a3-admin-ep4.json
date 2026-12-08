@@ -1,0 +1,293 @@
+{
+ "id": "a3-admin-ep4",
+ "series": "สำนักงานไฟ ภาค 3 (ระเบียบบริหารราชการแผ่นดิน) EP.4/5",
+ "source": "prep.summaries a3-admin / a3-admin2 (พ.ร.บ.ระเบียบบริหารราชการแผ่นดิน 2534) · เรื่องไฟเป็นเรื่องแต่ง — มอบอำนาจ ม.38–40 (หนังสือ, ผู้รับมอบต้องรับ, ผู้มอบกำกับได้); รักษาราชการแทน ม.41–47 (อธิบดี→รองอธิบดี, หลายคนปลัดกระทรวงแต่งตั้ง; ปลัด→รองปลัด, หลายคน รมว. แต่งตั้ง); ม.48 อำนาจเท่าผู้ที่ตนแทน",
+ "art": {
+  "govoffice": "Empty old-fashioned Thai government service office with NO characters: a long wooden service counter with many numbered-less windows, towers of blank paper files stacked to the ceiling, a slow ceiling fan, rows of waiting chairs, a wall clock, no signs with writing. Leave a wide open floor area in the middle and lower half of the picture where characters will stand. Ceiling fan at the very top, worn tiled floor at the very bottom.",
+  "onestop": "Empty bright modern one-stop government service center with NO characters: a clean open counter, comfortable waiting seats, plants, big windows with daylight, digital screens showing only abstract shapes, no signs with writing. Leave a wide open floor area in the middle and lower half of the picture. Ceiling lights at the very top, shiny floor at the very bottom."
+ },
+ "scenes": [
+  {
+   "type": "stage",
+   "bg": "govoffice",
+   "zoom": [
+    1.0,
+    1.08
+   ],
+   "banner": "EP.4 อธิบดีลาพักร้อน\nใครทำงานแทน?",
+   "actors": [
+    {
+     "id": "fah",
+     "pose": "fah_shock",
+     "x": 290,
+     "h": 540,
+     "enter": "left",
+     "talk": [],
+     "fx": [
+      [
+       0,
+       "shake"
+      ]
+     ]
+    },
+    {
+     "id": "fai",
+     "pose": "fai_hero",
+     "x": 790,
+     "h": 570,
+     "enter": "right",
+     "talk": [
+      0
+     ],
+     "fx": [
+      [
+       0,
+       "sparkle"
+      ]
+     ],
+     "bubble": {
+      "at": 0,
+      "text": "ผมทำแทนเอง!"
+     }
+    }
+   ],
+   "say": [
+    "อธิบดีลาพักร้อน ไฟประกาศว่า จะนั่งทำงานแทนเอง",
+    "แต่ใครทำแทนได้ กฎหมายเขียนไว้แล้วครับ"
+   ]
+  },
+  {
+   "type": "stage",
+   "bg": "govoffice",
+   "zoom": [
+    1.04,
+    1.0
+   ],
+   "tag": [
+    "ม.38–40",
+    "มอบอำนาจ"
+   ],
+   "actors": [
+    {
+     "id": "prof",
+     "pose": "prof_point",
+     "x": 300,
+     "h": 620,
+     "enter": "pop",
+     "talk": [
+      0,
+      1,
+      2
+     ],
+     "fx": [
+      [
+       0,
+       "bulb"
+      ]
+     ]
+    },
+    {
+     "id": "fai",
+     "pose": "fai_hero",
+     "x": 790,
+     "h": 570,
+     "enter": "right",
+     "talk": [],
+     "fx": [
+      [
+       1,
+       "question"
+      ]
+     ]
+    }
+   ],
+   "say": [
+    "การทำแทนมีสองแบบครับ แบบแรก มอบอำนาจ ให้ปฏิบัติราชการแทน",
+    "ตัวจริงยังอยู่ แต่มอบบางเรื่องให้ทำแทน ต้องทำเป็นหนังสือ",
+    "ผู้รับมอบมีหน้าที่ต้องรับ และผู้มอบยังกำกับ แก้ไขได้"
+   ],
+   "caps": [
+    "การทำแทนมี 2 แบบ แบบแรก มอบอำนาจ ให้ปฏิบัติราชการแทน",
+    null,
+    null
+   ]
+  },
+  {
+   "type": "stage",
+   "bg": "govoffice",
+   "zoom": [
+    1.0,
+    1.08
+   ],
+   "tag": [
+    "ม.41–47",
+    "รักษาราชการแทน"
+   ],
+   "actors": [
+    {
+     "id": "prof",
+     "pose": "prof_point",
+     "x": 300,
+     "h": 620,
+     "enter": "pop",
+     "talk": [
+      0,
+      1,
+      2
+     ],
+     "fx": [
+      [
+       0,
+       "bulb"
+      ]
+     ]
+    },
+    {
+     "id": "fai",
+     "pose": "fai_idle",
+     "x": 790,
+     "h": 570,
+     "enter": "right",
+     "talk": [],
+     "fx": [
+      [
+       2,
+       "bulb"
+      ]
+     ]
+    }
+   ],
+   "say": [
+    "แบบที่สอง รักษาราชการแทน",
+    "ใช้เมื่อไม่มีตัวจริง หรือมีแต่ปฏิบัติราชการไม่ได้",
+    "เกิดขึ้นเองตามลำดับที่กฎหมายกำหนดครับ"
+   ]
+  },
+  {
+   "type": "chips",
+   "title": "ใครรักษาราชการแทน",
+   "tag": "ส่วนกลาง ม.41–47",
+   "pill": {
+    "at": 3,
+    "text": "รองหลายคน → เจ้านายเลือก"
+   },
+   "items": [
+    {
+     "at": 0,
+     "n": "1",
+     "text": "ไม่มีอธิบดี → รองอธิบดี",
+     "tone": "mint"
+    },
+    {
+     "at": 1,
+     "n": "2",
+     "text": "รองหลายคน → ปลัดกระทรวงตั้ง",
+     "tone": "lem"
+    },
+    {
+     "at": 2,
+     "n": "3",
+     "text": "ไม่มีปลัดกระทรวง → รองปลัด",
+     "tone": "mint"
+    },
+    {
+     "at": 2,
+     "n": "4",
+     "text": "รองปลัดหลายคน → รมว. ตั้ง",
+     "tone": "lem"
+    }
+   ],
+   "say": [
+    "ไม่มีอธิบดี รองอธิบดีรักษาราชการแทน",
+    "ถ้ามีรองหลายคน ปลัดกระทรวงเป็นผู้แต่งตั้ง",
+    "ไม่มีปลัดกระทรวง รองปลัดรักษาแทน ถ้ามีหลายคน รัฐมนตรีว่าการเป็นผู้แต่งตั้ง",
+    "จำง่าย ๆ ไล่ไปที่รองก่อน ถ้ารองหลายคน เจ้านายเลือก"
+   ]
+  },
+  {
+   "type": "cards",
+   "title": "สองแบบ ต่างกันยังไง",
+   "tag": "ม.38 · ม.41 · ม.48",
+   "pill": {
+    "at": 3,
+    "text": "มีอำนาจเท่าคนที่ตนแทน (ม.48)"
+   },
+   "items": [
+    {
+     "at": 1,
+     "text": "ปฏิบัติราชการแทน\nตัวจริงอยู่ · ทำเป็นหนังสือ",
+     "tone": "blue"
+    },
+    {
+     "at": 2,
+     "text": "รักษาราชการแทน\nไม่มีตัวจริง · ตามกฎหมาย",
+     "tone": "mint"
+    }
+   ],
+   "say": [
+    "สรุปครับ",
+    "ปฏิบัติราชการแทน ตัวจริงยังอยู่ ต้องมอบเป็นหนังสือ",
+    "รักษาราชการแทน ไม่มีตัวจริง เกิดขึ้นตามกฎหมาย",
+    "ทั้งสองแบบ มีอำนาจเหมือนคนที่ตนแทนครับ"
+   ]
+  },
+  {
+   "type": "stage",
+   "bg": "onestop",
+   "zoom": [
+    1.0,
+    1.06
+   ],
+   "brand": {
+    "at": 2,
+    "text": "ลองทำข้อสอบฟรี sobprep.com/prep"
+   },
+   "actors": [
+    {
+     "id": "fah",
+     "pose": "fah_cheer",
+     "x": 290,
+     "h": 540,
+     "enter": "left",
+     "talk": [],
+     "fx": [
+      [
+       0,
+       "sparkle"
+      ]
+     ]
+    },
+    {
+     "id": "fai",
+     "pose": "fai_cheer",
+     "x": 790,
+     "h": 570,
+     "enter": "right",
+     "talk": [
+      0
+     ],
+     "fx": [
+      [
+       0,
+       "sparkle"
+      ]
+     ],
+     "bubble": {
+      "at": 0,
+      "text": "กลับที่เดิมครับ"
+     }
+    }
+   ],
+   "say": [
+    "ไฟไม่ใช่รองอธิบดี เลยกลับไปนั่งที่เดิม",
+    "ตอนหน้า ไฟไปช่วยงานศาลากลาง แล้วผู้ว่าราชการจังหวัดไม่อยู่",
+    "ลองทำข้อสอบฟรีได้ที่ ซอบเพร็พ ดอทคอม"
+   ],
+   "caps": [
+    null,
+    "ตอนหน้า ไฟไปช่วยงานศาลากลาง แล้วผู้ว่าฯ ไม่อยู่",
+    "ลองทำข้อสอบฟรีที่ sobprep.com"
+   ]
+  }
+ ]
+}

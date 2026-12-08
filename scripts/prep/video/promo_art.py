@@ -3,6 +3,7 @@
 ไม่มีตัวหนังสือในภาพ (ตัวหนังสือทั้งหมดใส่ทีหลังด้วยโค้ด ไม่ให้ AI สะกดเพี้ยน)
 
   python3 -I promo_art.py <storyboard.json> [ชื่อภาพ ...]   # วาดภาพที่ยังไม่มี หรือเฉพาะที่ระบุ
+  python3 -I promo_art.py <storyboard.json> --fit <ชื่อภาพ ...>  # ตัดขอบขาว/ดำของภาพที่มีอยู่ ไม่วาดใหม่
 → .cache/art/<ชื่อ>.png (1080×1920)
 ฉากอยู่ใน storyboard: "art": {"<ชื่อ>": "<คำบรรยายฉากภาษาอังกฤษ>"}
 """
@@ -37,16 +38,33 @@ def draw(name, scene, rf, sec):
     body = json.dumps({"action": "image", "prompt": STYLE + scene, "images": rf, "aspect": "9:16"}).encode()
     req = urllib.request.Request(FN, data=body, headers={"x-media-secret": sec, "Content-Type": "application/json"})
     d = json.load(urllib.request.urlopen(req, timeout=240))
-    img = Image.open(io.BytesIO(base64.b64decode(d["image"]))).convert("RGB")
-    w, h = img.size; tw = min(w, int(h * 9 / 16)); th = int(tw * 16 / 9)
-    img = img.crop(((w - tw) // 2, (h - th) // 2, (w - tw) // 2 + tw, (h - th) // 2 + th)).resize((1080, 1920), Image.LANCZOS)
+    img = fit(Image.open(io.BytesIO(base64.b64decode(d["image"]))).convert("RGB"), name)
     os.makedirs(OUT, exist_ok=True); img.save(os.path.join(OUT, name + ".png"))
     print(name, "ok", flush=True)
+
+
+def fit(img, name=""):
+    """ตัดขอบสีเรียบ (ขาว/ดำ ที่ AI ชอบเติม) แล้วครอปเต็มกรอบ 9:16 → 1080×1920; เตือนถ้าภาพที่เหลือแบนเกินจนต้องตัดข้างทิ้งมาก"""
+    import numpy as np
+    a = np.asarray(img.convert("L"), np.float32)
+    def keep(ax):  # แถว/คอลัมน์ที่เป็นภาพ (ไม่ใช่แถบขาว/ดำเกือบเรียบ ซึ่งอาจมีไล่เฉดหรือ noise เล็กน้อย)
+        m, sd = a.mean(ax), a.std(ax)
+        return np.where(~((sd < 14) & ((m < 40) | (m > 235))))[0]
+    rows, cols = keep(1), keep(0)
+    if len(rows) and len(cols):
+        img = img.crop((int(cols[0]), int(rows[0]), int(cols[-1]) + 1, int(rows[-1]) + 1))
+    w, h = img.size; tw = min(w, int(h * 9 / 16)); th = int(tw * 16 / 9)
+    if tw < w * 0.7: print(f"  warning: {name} is wide ({w}x{h}); {100 - tw * 100 // w}% of the width is cut — consider redrawing", flush=True)
+    return img.crop(((w - tw) // 2, (h - th) // 2, (w - tw) // 2 + tw, (h - th) // 2 + th)).resize((1080, 1920), Image.LANCZOS)
 
 
 def main():
     sb = json.load(open(sys.argv[1], encoding="utf-8"))
     only = sys.argv[2:]
+    if only[:1] == ["--fit"]:   # ตัดขอบภาพที่วาดแล้ว (ไม่เรียก Gemini)
+        for k in only[1:]:
+            f = os.path.join(OUT, k + ".png"); fit(Image.open(f).convert("RGB"), k).save(f); print(k, "fitted")
+        return
     todo = only or [k for k in sb["art"] if not os.path.exists(os.path.join(OUT, k + ".png"))]
     sec = open(os.path.join(HERE, ".cache", "media_secret")).read().strip(); rf = refs()
     for k in todo:

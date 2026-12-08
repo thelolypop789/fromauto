@@ -31,7 +31,7 @@ description: Make a SOBPREP video clip in the owner's chosen house style — sto
 8. `python3 -I qa.py out/<id>.mp4` — ตรวจบนไฟล์ที่ส่งจริง ทุกบรรทัดต้อง ✓ (ถอดรหัสครบ, ยาว ≤ 90 วิ, true peak ≤ -1 dBFS, `noise bursts: 0`) แล้ว**ดูภาพ 2 แผ่น**: `<id>.sheet.png` (ภาพรวม) และ `<id>.joins.png` = จุดที่คลิปมักพัง: เฟรมแรก (หน้าปก Reels/hook — ต้องมีตัวละคร+ป้าย ไม่ใช่ฉากว่าง), สองฝั่งของทุกรอยตัดฉาก, เฟรมสุดท้าย; เจออะไรให้บอกว่าคนดูจะพลาด/เข้าใจผิดอะไรตรงนั้น แก้ที่ต้นเหตุ แล้วดูจุดเดิมซ้ำ
 9. ส่งด้วย SendUserFile (display render) บอกว่าตรวจอะไรแล้ว (ภาพ + ตัวเลข qa) และอะไรตรวจไม่ได้ (ไม่ได้ฟังด้วยหู — น้ำเสียง/จังหวะ/การออกเสียงคำยากยังไม่ได้ยืนยัน) และไฟล์ใน container หายเมื่อปิด session
 10. commit เฉพาะ storyboard/โค้ด (ไม่ commit mp4/wav/`.cache`)
-11. ลงคิวโพสต์ Facebook เป็นร่าง (`prep.fb_posts` + `video_path`, ขอลิงก์อัปโหลดด้วย action `video_upload_url` ของ `prep-fb-agent`) — วิธีละเอียดอยู่ใน skill `prep-summary-clip` หัวข้อ "ลงคิวโพสต์ Facebook (Reels)" (branch `claude/wizardly-feynman-tjh65n`); เจ้าของอนุมัติเองในแอดมิน → Facebook; ซีรีส์ลงวันละ 2 ตอน 12:30 / 18:30 (7 ธ.ค.); Reels ต้อง ≤ 90 วิ
+11. ลงคิวโพสต์ Facebook เป็นร่าง (`prep.fb_posts` + `video_path`, ขอลิงก์อัปโหลดด้วย action `video_upload_url` ของ `prep-fb-agent`) — วิธีละเอียดอยู่ใน skill `prep-summary-clip` หัวข้อ "ลงคิวโพสต์ Facebook (Reels)" (branch `claude/wizardly-feynman-tjh65n`); เจ้าของอนุมัติเองในแอดมิน → Facebook; วันละ 3 คลิป (8 ธ.ค.): 12:30 / 18:30 คลิปให้ความรู้ (ซีรีส์) · 21:30 คลิป "ฟ้า vs ไฟ" เทคนิคการเรียน (`storyboards/promo-*.json`); Reels ต้อง ≤ 90 วิ
 
 ## แอนิเมชันตัวละคร (แบบที่ 2 — เจ้าของเลือกแล้ว 4 ธ.ค.)
 

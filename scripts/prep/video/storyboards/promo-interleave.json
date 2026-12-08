@@ -1,0 +1,375 @@
+{
+ "id": "promo-interleave",
+ "series": "ฟ้า vs ไฟ (เทคนิคการเรียน)",
+ "source": "Rohrer & Taylor (2007) The shuffling of mathematics problems improves learning, Instructional Science 35:481–498, Exp.2: practice Blockers 89% vs Mixers 60%; test 1 week later Mixers 63% vs Blockers 20%. แอป: โหมดจำลองสอบสุ่มตามสัดส่วนหมวด (Guide.tsx), สร้างชุด 'สุ่มทั้งหมด' (CreateSet.tsx)",
+ "hl": [
+  "ทีละบท",
+  "ทีละแบบ",
+  "คละ"
+ ],
+ "art": {
+  "room": "Empty cozy study room with NO characters: two small wooden desks side by side with lamps, bookshelves, a window with daylight, posters with no writing. Leave a wide open floor area in the middle and lower half of the picture where characters will stand. Ceiling at the very top, wooden floor at the very bottom.",
+  "hall": "Empty large exam hall with NO characters: rows of identical small desks with blank answer sheets seen from the front, a big wall clock, tall windows. Leave an open aisle area in the middle and lower half of the picture. Ceiling at the very top, floor at the very bottom.",
+  "psylab": "Empty university psychology research room with NO characters: a big blank whiteboard, shelves with folders, a desk with a computer and stacks of papers, a few chairs. Leave a wide open floor area in the middle and lower half of the picture. Ceiling lights at the very top, floor tiles at the very bottom."
+ },
+ "scenes": [
+  {
+   "type": "stage",
+   "bg": "room",
+   "zoom": [
+    1.0,
+    1.06
+   ],
+   "banner": "ทำข้อสอบทีละบท\nvs คละทุกบท ใครชนะ?",
+   "actors": [
+    {
+     "id": "fah",
+     "pose": "fah_read",
+     "x": 300,
+     "h": 560,
+     "enter": "left",
+     "talk": [],
+     "fx": []
+    },
+    {
+     "id": "fai",
+     "pose": "fai_phone",
+     "x": 780,
+     "h": 580,
+     "enter": "right",
+     "talk": [],
+     "fx": [
+      [
+       3,
+       "question"
+      ]
+     ]
+    }
+   ],
+   "say": [
+    "ฝาแฝดคู่นี้ ฝึกทำข้อสอบคนละแบบ",
+    "ฟ้า ทำทีละบท บทหนึ่งจบ ค่อยไปบทสอง",
+    "ไฟ สุ่มคละทุกบทปนกัน",
+    "คิดว่าใครสอบได้คะแนนมากกว่ากันครับ"
+   ]
+  },
+  {
+   "type": "stage",
+   "bg": "room",
+   "zoom": [
+    1.08,
+    1.14
+   ],
+   "actors": [
+    {
+     "id": "fah",
+     "pose": "fah_cheer",
+     "x": 540,
+     "h": 560,
+     "enter": "pop",
+     "talk": [],
+     "fx": [
+      [
+       1,
+       "sparkle"
+      ]
+     ],
+     "bubble": {
+      "at": 1,
+      "text": "ถูกเกือบหมด!"
+     }
+    }
+   ],
+   "say": [
+    "ฟ้าทำบทเดียวกันติด ๆ กัน",
+    "ถูกเกือบทุกข้อ มั่นใจสุด ๆ"
+   ]
+  },
+  {
+   "type": "stage",
+   "bg": "room",
+   "zoom": [
+    1.08,
+    1.14
+   ],
+   "actors": [
+    {
+     "id": "fai",
+     "pose": "fai_think",
+     "x": 540,
+     "h": 580,
+     "enter": "pop",
+     "talk": [],
+     "fx": [
+      [
+       0,
+       "sweat"
+      ],
+      [
+       1,
+       "question"
+      ]
+     ],
+     "bubble": {
+      "at": 1,
+      "text": "ข้อนี้บทไหนเนี่ย…"
+     }
+    }
+   ],
+   "say": [
+    "ส่วนไฟ เจอข้อปนกัน ผิดเพียบ",
+    "ต้องคิดทุกข้อว่า ข้อนี้มาจากบทไหน"
+   ]
+  },
+  {
+   "type": "stage",
+   "bg": "psylab",
+   "zoom": [
+    1.0,
+    1.08
+   ],
+   "tag": [
+    "ค.ศ. 2007",
+    "Rohrer & Taylor"
+   ],
+   "actors": [
+    {
+     "id": "prof",
+     "pose": "prof_point",
+     "x": 540,
+     "h": 620,
+     "enter": "pop",
+     "talk": [
+      0,
+      1,
+      2
+     ],
+     "fx": [
+      [
+       0,
+       "bulb"
+      ]
+     ]
+    }
+   ],
+   "say": [
+    "เรื่องนี้มีการทดลองจริงครับ",
+    "ปี ค.ศ. สองพันเจ็ด ให้นักศึกษาฝึกคำนวณปริมาตรรูปทรงสี่แบบ",
+    "กลุ่มหนึ่งฝึกทีละแบบ อีกกลุ่มฝึกแบบคละ"
+   ],
+   "caps": [
+    null,
+    "ปี ค.ศ. 2007 ให้นักศึกษาฝึกคำนวณปริมาตรรูปทรง 4 แบบ",
+    null
+   ]
+  },
+  {
+   "type": "bars",
+   "title": "ผลการทดลอง",
+   "tag": "Rohrer & Taylor, 2007",
+   "legend": [
+    "ทีละแบบ",
+    "คละ"
+   ],
+   "values": true,
+   "note": "ที่มา: Rohrer & Taylor (2007) การทดลองที่ 2",
+   "rounds": [
+    {
+     "at": 0,
+     "label": "ตอนฝึก",
+     "a": 0.89,
+     "b": 0.6
+    },
+    {
+     "at": 2,
+     "label": "สอบ 1 สัปดาห์ต่อมา",
+     "a": 0.2,
+     "b": 0.63
+    }
+   ],
+   "pill": {
+    "at": 3,
+    "text": "ฝึกได้ดี ≠ สอบได้ดี"
+   },
+   "say": [
+    "ตอนฝึก กลุ่มทีละแบบได้แปดสิบเก้าเปอร์เซ็นต์ กลุ่มคละได้แค่หกสิบ",
+    "แต่พอสอบจริง หนึ่งสัปดาห์ต่อมา",
+    "กลุ่มคละได้หกสิบสาม กลุ่มทีละแบบเหลือแค่ยี่สิบ",
+    "ฝึกได้ดี ไม่ได้แปลว่าสอบได้ดีครับ"
+   ],
+   "caps": [
+    "ตอนฝึก: ทีละแบบ 89% · คละ 60%",
+    null,
+    "สอบ: คละ 63% · ทีละแบบ 20%",
+    null
+   ]
+  },
+  {
+   "type": "stage",
+   "bg": "psylab",
+   "zoom": [
+    1.08,
+    1.0
+   ],
+   "notes": [
+    {
+     "at": 0,
+     "text": "ทีละบท\nรู้วิธีก่อนอ่านโจทย์",
+     "x": 290,
+     "y": 380,
+     "tone": "lem",
+     "rot": -3
+    },
+    {
+     "at": 2,
+     "text": "คละทุกบท\nฝึกเลือกวิธีเอง",
+     "x": 790,
+     "y": 380,
+     "tone": "mint",
+     "rot": 3
+    }
+   ],
+   "actors": [
+    {
+     "id": "prof",
+     "pose": "prof_point",
+     "x": 540,
+     "h": 540,
+     "enter": "pop",
+     "talk": [
+      0,
+      1,
+      2
+     ],
+     "fx": []
+    }
+   ],
+   "say": [
+    "เพราะตอนทำทีละบท เรารู้ก่อนอ่านโจทย์แล้วว่าต้องใช้วิธีไหน",
+    "แต่ข้อสอบจริง ไม่บอกว่าข้อนี้มาจากบทไหน",
+    "การฝึกแบบคละ คือการฝึกเลือกวิธีให้ถูกนั่นเองครับ"
+   ]
+  },
+  {
+   "type": "stage",
+   "bg": "hall",
+   "zoom": [
+    1.0,
+    1.08
+   ],
+   "banner": "วันสอบจริง",
+   "actors": [
+    {
+     "id": "fah",
+     "pose": "fah_shock",
+     "x": 300,
+     "h": 560,
+     "enter": "left",
+     "talk": [],
+     "fx": [
+      [
+       1,
+       "sweat"
+      ],
+      [
+       1,
+       "shake"
+      ]
+     ]
+    },
+    {
+     "id": "fai",
+     "pose": "fai_cheer",
+     "x": 780,
+     "h": 580,
+     "enter": "right",
+     "talk": [],
+     "fx": [
+      [
+       2,
+       "sparkle"
+      ]
+     ],
+     "bubble": {
+      "at": 2,
+      "text": "เจอทุกวันแล้ว!"
+     }
+    }
+   ],
+   "say": [
+    "วันสอบจริง ข้อสอบคละมาทุกเรื่อง",
+    "ฟ้าเริ่มงง",
+    "ส่วนไฟ เจอแบบนี้มาทุกวัน"
+   ]
+  },
+  {
+   "type": "phone",
+   "art": "room",
+   "shot": "mock",
+   "focus": [
+    0.6,
+    0.02,
+    0.8,
+    0.075
+   ],
+   "say": [
+    "ในแอป ซอบเพร็พ โหมดจำลองสอบ สุ่มข้อคละทุกหมวด ตามสัดส่วนข้อสอบ",
+    "หรือจะสร้างชุดเอง แบบสุ่มทั้งหมด ก็ได้ครับ"
+   ],
+   "caps": [
+    "ในแอป SOBPREP โหมดจำลองสอบ สุ่มข้อคละทุกหมวด ตามสัดส่วนข้อสอบ",
+    "หรือสร้างชุดเอง แบบ \"สุ่มทั้งหมด\""
+   ]
+  },
+  {
+   "type": "stage",
+   "bg": "hall",
+   "zoom": [
+    1.0,
+    1.06
+   ],
+   "brand": {
+    "at": 1,
+    "text": "ลองทำข้อสอบฟรี sobprep.com/prep"
+   },
+   "actors": [
+    {
+     "id": "fah",
+     "pose": "fah_cheer",
+     "x": 300,
+     "h": 560,
+     "enter": "left",
+     "talk": [],
+     "fx": [
+      [
+       0,
+       "sparkle"
+      ]
+     ]
+    },
+    {
+     "id": "fai",
+     "pose": "fai_cheer",
+     "x": 780,
+     "h": 580,
+     "enter": "right",
+     "talk": [],
+     "fx": [
+      [
+       0,
+       "sparkle"
+      ]
+     ]
+    }
+   ],
+   "say": [
+    "ฟ้าเลยเปลี่ยนมาฝึกแบบคละแล้วครับ",
+    "ลองทำข้อสอบฟรีได้ที่ ซอบเพร็พ ดอทคอม"
+   ],
+   "caps": [
+    null,
+    "ลองทำข้อสอบฟรีที่ sobprep.com"
+   ]
+  }
+ ]
+}

@@ -548,12 +548,15 @@ def sc_bars(c, sc, t, P, T):
             u = ease_out(prog(t, P(r["at"]) + 0.15 * i, 0.6)); bh = (base - top - 40) * v * u
             bx = cx + (i - 1) * 140 + 10
             d.rounded_rectangle([bx, base - bh, bx + 120, base], radius=14, fill=(*cols[i], 255))
+            if sc.get("values") and u > 0.6:   # ตัวเลขจริงจากงานวิจัย (ใส่ "values": true + "note" ที่มา)
+                vi = text_img(f"{round(v * 100)}%", 40, 800, (255, 255, 255)); c.alpha_composite(vi, (int(bx + 60 - vi.width / 2), int(base - bh + 4)))
         win = 0 if r["a"] > r["b"] else 1
         if t >= P(r["at"]) + 0.8:
             bx = cx + (win - 1) * 140 + 70; put(c, pill("ชนะ", 32, (255, 255, 255), cols[win], pad=16), bx, base - (base - top - 40) * max(r["a"], r["b"]) - 40, pop_s(t, P(r["at"]) + 0.8))
         lab = text_img(r["label"], 40, 800, INK); c.alpha_composite(lab, (int(cx - lab.width / 2), base + 12))
     d.line([(x0, base), (x1, base)], fill=(60, 50, 60, 255), width=5)
-    im = text_img("ภาพประกอบ: ทิศทางตามผลการทดลอง", 26, 600, (150, 140, 130)); c.alpha_composite(im, (W - 100 - im.width, 1240))
+    if sc.get("note"): im = text_img(sc["note"], 30, 600, (200, 200, 220)); c.alpha_composite(im, (W - 90 - im.width, 1296))   # ที่มา ใต้กรอบ
+    else: im = text_img("ภาพประกอบ: ทิศทางตามผลการทดลอง", 26, 600, (150, 140, 130)); c.alpha_composite(im, (W - 100 - im.width, 1240))
 
 @lru_cache(None)
 def choice_img(text, label, state, width=900):

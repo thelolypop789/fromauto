@@ -114,19 +114,35 @@ def make_caps(sb, times):
             txt = (sc.get("caps") or [None] * 99)[pi] or say
             a, b = times[(si, pi)]; gs = cap_groups(txt); L = sum(len(g) for g in gs); t = a
             if not gs: continue   # caps = " " → ไม่มีซับช่วงนี้ (เช่น ช่วงนับถอยหลังควิซ)
+            hl = tuple(sb.get("hl", [])) + tuple(sc.get("hl", []))
             for g in gs:
-                d = (b - a) * len(g) / L; caps.append((t, t + d, g)); t += d
-            caps[-1] = (caps[-1][0], b + 0.18, caps[-1][2])
+                d = (b - a) * len(g) / L; caps.append((t, t + d, g, hl)); t += d
+            caps[-1] = (caps[-1][0], b + 0.18, caps[-1][2], hl)
     return caps
 
+HL = (255, 214, 64)   # สีคำสำคัญในซับ
+
 @lru_cache(512)
-def cap_img(g): return text_img(g, CAP_SIZE, 800, (255, 255, 255), 9, (20, 12, 24))
+def cap_img(g, hl=()):
+    """ซับ; คำใน hl (storyboard/ฉาก "hl": [...]) เป็นสีเหลือง"""
+    segs, i = [], 0
+    while i < len(g):
+        hits = [(g.find(w, i), w) for w in hl if w and g.find(w, i) >= 0]
+        if not hits: segs.append((g[i:], False)); break
+        j, w = min(hits, key=lambda h: (h[0], -len(h[1])))
+        if j > i: segs.append((g[i:j], False))
+        segs.append((w, True)); i = j + len(w)
+    if len(segs) == 1 and not segs[0][1]: return text_img(g, CAP_SIZE, 800, (255, 255, 255), 9, (20, 12, 24))
+    ims = [text_img(s, CAP_SIZE, 800, HL if k else (255, 255, 255), 9, (20, 12, 24)) for s, k in segs]
+    pad = 2 * 9 + 8; out = Image.new("RGBA", (sum(m.width - pad for m in ims) + pad, max(m.height for m in ims)), (0, 0, 0, 0)); x = 0
+    for m in ims: out.alpha_composite(m, (x, 0)); x += m.width - pad
+    return out
 
 def draw_cap(c, caps, t):
     cur = [x for x in caps if x[0] - 0.03 <= t < x[1]]
     if not cur: return
-    a, b, g = cur[-1]; s = 0.82 + 0.18 * back_out(prog(t, a, 0.16))
-    put(c, cap_img(g), W / 2, CAP_Y, s)
+    a, b, g, hl = cur[-1]; s = 0.82 + 0.18 * back_out(prog(t, a, 0.16))
+    put(c, cap_img(g, hl), W / 2, CAP_Y, s)
 
 # ---------------------------------------------------------------- curve scenes
 GX0, GX1, GY0, GY1 = 170, 960, 520, 1150    # พื้นที่กราฟ (บน = ความจำ 100%)
@@ -444,6 +460,60 @@ def draw_actor(c, a, t, P, T, talking):
         bi = bubble_img(bb["text"]); bx = min(max(x + bi.width * 0.2, bi.width / 2 + 30), W - bi.width / 2 - 30)
         put(c, bi, bx, top - bi.height / 2 + 10, pop_s(t, P(bb["at"])))
 
+# ---------------------------------------------------------------- ข้อมูลในฉาก (แทนกระดานน้ำเงิน): โน้ตแปะผนัง · ตราประทับ · แถบบอกตำแหน่ง
+@lru_cache(None)
+def note_img(text, tone, width=470):
+    size = 50; lines = [l2 for l in text.split("\n") for l2 in wrap(l, size, width - 60, 800)]
+    h = 72 * len(lines) + 70
+    im = Image.new("RGBA", (width, h + 30), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
+    d.rectangle([0, 30, width - 1, h + 29], fill=(255, 250, 238, 255), outline=(60, 40, 30, 255), width=4)
+    d.rectangle([4, 34, width - 5, 48], fill=(*TONES.get(tone, GOLD), 255))
+    y = 30 + (h - 72 * len(lines)) // 2 - 6
+    for l in lines:
+        li = text_img(l, size, 800, INK); im.alpha_composite(li, ((width - li.width) // 2, y)); y += 72
+    d.ellipse([width / 2 - 22, 8, width / 2 + 22, 52], fill=(0xD8, 0x2A, 0x2A, 255), outline=(60, 20, 20, 255), width=4)   # หมุด
+    d.ellipse([width / 2 - 10, 16, width / 2 + 2, 28], fill=(255, 170, 170, 255))
+    return shadow(im, 10, 120)[0]
+
+def draw_notes(c, sc, t, P):
+    """notes: [{at, dt?, text, x, y, tone?, rot?, to?:[x, y]}] — โน้ตแปะผนังสะสมไปเรื่อย ๆ; to = เส้นประชี้จุด/ตัวละคร"""
+    for nt in sc.get("notes", []):
+        t0 = P(nt["at"]) + nt.get("dt", 0)
+        if t < t0: continue
+        x, y = nt["x"], nt["y"]
+        if nt.get("to"):
+            u = ease_out(prog(t, t0 + 0.15, 0.3)); tx, ty = nt["to"]; ex, ey = x + (tx - x) * u, y + (ty - y) * u
+            d = ImageDraw.Draw(c); n = max(1, int(math.hypot(ex - x, ey - y) // 26))
+            for i in range(n):
+                f0, f1 = i / n, (i + 0.55) / n
+                d.line([(x + (ex - x) * f0, y + (ey - y) * f0), (x + (ex - x) * f1, y + (ey - y) * f1)], fill=(255, 255, 255, 255), width=7)
+            if u > 0.95: d.ellipse([tx - 14, ty - 14, tx + 14, ty + 14], fill=(255, 255, 255, 255), outline=(40, 30, 30, 255), width=4)
+        put(c, note_img(nt["text"], nt.get("tone", "gold")), x, y, pop_s(t, t0), rot=nt.get("rot", 0))
+
+@lru_cache(None)
+def stamp_img(txt, tone):
+    col = {"red": (0xD8, 0x2A, 0x2A), "orange": (0xF0, 0x7A, 0x1A), "mint": (0x1F, 0x9E, 0x6E)}.get(tone, (0xD8, 0x2A, 0x2A))
+    ti = text_img(txt, 78, 800, (255, 255, 255)); bw, bh = ti.width + 70, ti.height + 10
+    im = Image.new("RGBA", (bw + 14, bh + 14), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
+    d.rectangle([14, 14, bw + 13, bh + 13], fill=(40, 10, 14, 255))
+    d.rectangle([0, 0, bw - 1, bh - 1], fill=(*col, 255), outline=(255, 255, 255, 255), width=8)
+    im.alpha_composite(ti, (35, 2)); return im
+
+def draw_stamp(c, sc, t, P):
+    """stamp: {at, text, tone?: red|orange|mint, y?, rot?} — ป้ายเอียงกระแทกลงมา (ประโยคเด็ด/คำตัดสิน)"""
+    st = sc.get("stamp")
+    if not st or t < P(st["at"]): return
+    u = prog(t, P(st["at"]), 0.16); s = 1 + 0.7 * (1 - ease_out(u))
+    put(c, stamp_img(st["text"], st.get("tone", "red")), W / 2, st.get("y", 640), s, min(1, u * 2), rot=st.get("rot", 6))
+
+def draw_hud(c, sb, sc, t):
+    """sb.hud = ป้ายซ้ายบน (เช่น "ภาค 3 · EP.2"), sc.step = [i, n] ป้ายขวาบน — ให้คนดูรู้ว่าอยู่ตรงไหนของเรื่อง"""
+    if sc.get("banner"): return
+    if sb.get("hud"):
+        im = pill(sb["hud"], 34, (255, 255, 255), (20, 16, 40), pad=20); put(c, im, 50 + im.width / 2, 110)
+    if sc.get("step"):
+        i, n = sc["step"]; im = pill(f"{i}/{n}", 34, INK, GOLD, pad=20); put(c, im, W - 150 - im.width / 2, 110)
+
 def sc_stage(c, sc, t, P, T):
     a, b = sc.get("zoom", [1.0, 1.06]); u = ease_in_out(prog(t, T[0], T[1] - T[0]))
     z = a + (b - a) * u; im = art(sc["bg"])
@@ -457,6 +527,7 @@ def sc_stage(c, sc, t, P, T):
     if sc.get("tag"):
         put(c, pill(sc["tag"][0], 70, INK, GOLD), W / 2, 230, pop_s(t, P(0)))
         put(c, pill(sc["tag"][1], 44, (255, 255, 255), (*MAROON,)), W / 2, 345, pop_s(t, P(1)))
+    draw_notes(c, sc, t, P); draw_stamp(c, sc, t, P)
     if sc.get("brand") and t >= P(sc["brand"]["at"]):
         s = pop_s(t, P(sc["brand"]["at"])) * (1 + 0.03 * math.sin(t * 5)); put(c, brand_img(sc["brand"]["text"]), W / 2, 1180, s)
 
@@ -613,6 +684,7 @@ def main():
         SCENES[sc["type"]](c, sc, t, P, T)
         f = prog(t, T[0], 0.12)   # แฟลชขาวสั้น ๆ ตอนตัดฉาก
         if k > 0 and f < 1: c.alpha_composite(Image.new("RGBA", (W, H), (255, 255, 255, int(120 * (1 - f)))))
+        draw_hud(c, sb, sc, t)
         draw_cap(c, caps, t)
         return c.convert("RGB")
 

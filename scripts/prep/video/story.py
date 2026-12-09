@@ -61,13 +61,13 @@ def clean(x):
     db = 20 * np.log10(np.sqrt((fr ** 2).mean(1)) + 1e-9)
     zc = (np.abs(np.diff(np.sign(fr), axis=1)) / 2).mean(1)
     quiet = db < -45
-    def burst_end(lim=18):  # index where speech really ends
+    def burst_end(lim=18, gap=4):  # index where speech really ends
         i = n
         while i > 0 and not quiet[i - 1]: i -= 1          # the loud run at the very end
         run = n - i
         j = i
         while j > 0 and quiet[j - 1]: j -= 1              # the quiet gap before it
-        if 0 < run <= lim and i - j >= 4 and zc[i:].mean() > 0.08: return j
+        if 0 < run <= lim and i - j >= gap and zc[i:].mean() > 0.08: return j
         return n
     def burst_start(lim=18):
         i = 0
@@ -76,7 +76,8 @@ def clean(x):
         while j < n and quiet[j]: j += 1
         if 0 < run <= lim and j - i >= 4 and zc[:i].mean() > 0.08: return j
         return 0
-    a = burst_start(4 if cut_start else 18); b = burst_end(4 if cut_end else 18)   # after a zero-run cut only a tiny leftover blip goes
+    # 9 ธ.ค.: TTS บางรอบมีเสียงซ่า ~50 ms ก่อนช่วงศูนย์ด้วย (เงียบคั่นแค่ ~40 ms) → หลังตัดที่ช่วงศูนย์ ยอมรับช่องเงียบ 2 เฟรม
+    a = burst_start(4 if cut_start else 18); b = burst_end(4, 2) if cut_end else burst_end(18)   # after a zero-run cut only a tiny leftover blip goes
     y = x[a * f: b * f]
     idx = np.where(np.abs(y) > 0.01)[0]
     if len(idx): y = y[max(0, idx[0] - int(0.02 * SR)): idx[-1] + int(0.08 * SR)]

@@ -39,6 +39,8 @@ FILES = {"bank-scenario-2026.json": "claude-scenario-2026-11", "bank-news-2026.j
          # นโยบายอาชีวศึกษา 2570 — นำเข้าเป็น review (แก้ 'approved' ใน SQL ที่สร้าง) ให้เจ้าของตรวจในคิวก่อน
          "bank-vec-policy2570-2026-12.json": "claude-bank-2026-12",
          "bank-vec-policy2570-deep-2026-12.json": "claude-bank-2026-12",
+         # เติมวิชาเอกอาชีวะ ไฟฟ้า/อิเล็กทรอนิกส์/ก่อสร้าง ให้ครบเป้า (9 ธ.ค. 2569) — แทนระบบ Gemini อัตโนมัติ
+         "bank-vec-fill-2026-12.json": "claude-bank-2026-12",
          # สนามครู กทม. (8 ธ.ค. 2569): ref = "claude-news-bkk-2026-12 | <แหล่ง>" เก็บแหล่งข่าวรายข้อไว้ — ถอนทั้งชุดด้วย ref like 'claude-news-bkk-2026-12%'
          "bank-bkk-2026-12.json": "claude-news-bkk-2026-12"}
 picked = sys.argv[1:] or ["bank-scenario-2026.json", "bank-news-2026.json"]

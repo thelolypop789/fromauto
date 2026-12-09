@@ -1,5 +1,5 @@
-// Writes new questions for one major sub-topic (prep.subtopics) with Gemini, then has a second, stronger model answer
-// them blind; only questions where it picks the same answer and calls them sound are saved (approved, labelled).
+// Writes new questions for one major sub-topic (prep.subtopics) with Gemini, then has a second call answer
+// them blind (temperature 0, no key shown); only questions where it picks the same answer and calls them sound are saved (approved, labelled).
 // Callers: pg_cron via prep.gen_tick() with header x-cron-secret (checked in the database), or an admin JWT.
 // Body: { subtopic: "B3-HEALTH-BODY", count?: number }. Work and writes go through service_role RPCs only.
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
@@ -13,8 +13,9 @@ const GEMINI_KEY = Deno.env.get("GEMINI_KEY")!;
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
 const SUPABASE_ANON_KEY = Deno.env.get("SUPABASE_ANON_KEY")!;
 const SERVICE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
-const GEN_MODELS = [Deno.env.get("PREP_GEN_MODEL") || "gemini-3.5-flash", "gemini-flash-latest", "gemini-pro-latest"];
-const VERIFY_MODELS = [Deno.env.get("PREP_VERIFY_MODEL") || "gemini-pro-latest", "gemini-3.5-flash", "gemini-flash-latest"];
+// ใช้ Flash ทั้งสร้างและตรวจ (Pro แพงจนเครดิตหมด 9 ธ.ค. 69) — ตั้ง secret PREP_GEN_MODEL / PREP_VERIFY_MODEL เพื่อเปลี่ยนได้
+const GEN_MODELS = [Deno.env.get("PREP_GEN_MODEL") || "gemini-3.5-flash", "gemini-flash-latest"];
+const VERIFY_MODELS = [Deno.env.get("PREP_VERIFY_MODEL") || "gemini-3.5-flash", "gemini-flash-latest"];
 const BATCH = 10;
 
 const CORS = {

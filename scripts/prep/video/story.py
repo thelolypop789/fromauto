@@ -34,7 +34,10 @@ def tts(text, voice, model, cache):
             except urllib.error.HTTPError as e:
                 if attempt == 7 or e.code not in (429, 500, 502, 503) or (e.code == 502 and attempt >= 1): raise
                 print(f"  TTS {e.code}, waiting…", flush=True); time.sleep(15 * (attempt + 1))
-        pcm = np.frombuffer(base64.b64decode(d["pcm"]), dtype=np.int16).astype(np.float32) / 32768
+        raw = base64.b64decode(d["pcm"])
+        if raw[:4] == b"RIFF":   # 9 ธ.ค.: prep-media ส่ง WAV (มีหัว 44 ไบต์) — ข้ามหัวไปที่ก้อน data ไม่งั้นหัวไฟล์กลายเป็นเสียงคลิก
+            i = raw.find(b"data", 12); raw = raw[i + 8:] if i >= 0 else raw[44:]
+        pcm = np.frombuffer(raw[:len(raw) // 2 * 2], dtype=np.int16).astype(np.float32) / 32768
         if d["rate"] != SR: raise SystemExit(f"unexpected rate {d['rate']}")
         # trim leading/trailing silence so phrases butt together tightly
         a = np.abs(pcm); thr = 0.01; idx = np.where(a > thr)[0]

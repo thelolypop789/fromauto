@@ -1,0 +1,426 @@
+{
+ "id": "promo-highlight",
+ "series": "ฟ้า vs ไฟ (เทคนิคการเรียน)",
+ "source": "Dunlosky, Rawson, Marsh, Nathan & Willingham (2013) Improving students' learning with effective learning techniques, Psychological Science in the Public Interest 14(1): 10 เทคนิค — ได้ผลสูง practice testing, distributed practice; ได้ผลต่ำ highlighting, rereading (และ summarization, keyword mnemonic, imagery). แอป: ข้อสอบประจำวัน 10 ข้อ ฟรีทุกบัญชี (Guide.tsx)",
+ "hl": [
+  "ไฮไลต์",
+  "ปิดหนังสือ",
+  "ทำข้อสอบฝึก",
+  "เว้นระยะ",
+  "อ่านซ้ำ"
+ ],
+ "art": {
+  "room": "Empty cozy study room with NO characters: two small wooden desks side by side with lamps, bookshelves, a window with daylight, posters with no writing. Leave a wide open floor area in the middle and lower half of the picture where characters will stand. Ceiling at the very top, wooden floor at the very bottom.",
+  "hall": "Empty large exam hall with NO characters: rows of identical small desks with blank answer sheets seen from the front, a big wall clock, tall windows. Leave an open aisle area in the middle and lower half of the picture. Ceiling at the very top, floor at the very bottom.",
+  "psylab": "Empty university psychology research room with NO characters: a big blank whiteboard, shelves with folders, a desk with a computer and stacks of papers, a few chairs. Leave a wide open floor area in the middle and lower half of the picture. Ceiling lights at the very top, floor tiles at the very bottom."
+ },
+ "scenes": [
+  {
+   "type": "stage",
+   "bg": "room",
+   "zoom": [
+    1.0,
+    1.06
+   ],
+   "banner": "ไฮไลต์ทั้งเล่ม\nvs ปิดหนังสือแล้วนึก?",
+   "actors": [
+    {
+     "id": "fah",
+     "pose": "fah_highlight",
+     "x": 300,
+     "h": 560,
+     "enter": "left",
+     "talk": [],
+     "fx": []
+    },
+    {
+     "id": "fai",
+     "pose": "fai_recall",
+     "x": 780,
+     "h": 580,
+     "enter": "right",
+     "talk": [],
+     "fx": [
+      [
+       3,
+       "question"
+      ]
+     ]
+    }
+   ],
+   "say": [
+    "ฝาแฝดคู่นี้ อ่านหนังสือคนละแบบ",
+    "ฟ้า ขีดไฮไลต์ทุกหน้า หนังสือสีรุ้งทั้งเล่ม",
+    "ไฟ อ่านจบหนึ่งหน้า ปิดหนังสือ แล้วนึกเล่าออกมาเอง",
+    "คิดว่าใครจำได้มากกว่ากันครับ"
+   ]
+  },
+  {
+   "type": "stage",
+   "bg": "room",
+   "zoom": [
+    1.08,
+    1.14
+   ],
+   "actors": [
+    {
+     "id": "fah",
+     "pose": "fah_highlight",
+     "x": 540,
+     "h": 560,
+     "enter": "pop",
+     "talk": [],
+     "fx": [
+      [
+       1,
+       "sparkle"
+      ]
+     ],
+     "bubble": {
+      "at": 1,
+      "text": "สวยทุกหน้า!"
+     }
+    }
+   ],
+   "say": [
+    "ฟ้าภูมิใจมาก หนังสือสวยทุกหน้า",
+    "ดูแล้วรู้สึกว่า เข้าใจหมดแล้ว"
+   ]
+  },
+  {
+   "type": "stage",
+   "bg": "room",
+   "zoom": [
+    1.08,
+    1.14
+   ],
+   "actors": [
+    {
+     "id": "fai",
+     "pose": "fai_recall",
+     "x": 540,
+     "h": 580,
+     "enter": "pop",
+     "talk": [],
+     "fx": [
+      [
+       0,
+       "question"
+      ]
+     ],
+     "bubble": {
+      "at": 0,
+      "text": "เมื่อกี้อ่านว่าอะไรนะ…"
+     }
+    }
+   ],
+   "say": [
+    "ส่วนไฟ ปิดหนังสือแล้วนึกไม่ออก ต้องเปิดดูใหม่หลายรอบ",
+    "เหนื่อยกว่าเยอะ"
+   ]
+  },
+  {
+   "type": "stage",
+   "bg": "psylab",
+   "zoom": [
+    1.0,
+    1.08
+   ],
+   "tag": [
+    "ค.ศ. 2013",
+    "Dunlosky และคณะ"
+   ],
+   "actors": [
+    {
+     "id": "prof",
+     "pose": "prof_point",
+     "x": 540,
+     "h": 620,
+     "enter": "pop",
+     "talk": [
+      0,
+      1,
+      2
+     ],
+     "fx": [
+      [
+       0,
+       "bulb"
+      ]
+     ]
+    }
+   ],
+   "say": [
+    "ปี ค.ศ. สองพันสิบสาม นักจิตวิทยากลุ่มหนึ่ง",
+    "รวบรวมงานวิจัยเทคนิคการเรียน สิบแบบ",
+    "แล้วประเมินว่า แบบไหนได้ผลจริง"
+   ],
+   "caps": [
+    "ปี ค.ศ. 2013 นักจิตวิทยากลุ่มหนึ่ง",
+    "รวบรวมงานวิจัยเทคนิคการเรียน 10 แบบ",
+    null
+   ]
+  },
+  {
+   "type": "stage",
+   "bg": "psylab",
+   "zoom": [
+    1.0,
+    1.05
+   ],
+   "notes": [
+    {
+     "at": 0,
+     "text": "ได้ผลสูง\nทำข้อสอบฝึก",
+     "x": 290,
+     "y": 340,
+     "tone": "mint",
+     "rot": -3
+    },
+    {
+     "at": 0,
+     "dt": 1.6,
+     "text": "ได้ผลสูง\nเว้นระยะทบทวน",
+     "x": 790,
+     "y": 350,
+     "tone": "mint",
+     "rot": 2
+    },
+    {
+     "at": 1,
+     "text": "ได้ผลต่ำ\nไฮไลต์",
+     "x": 290,
+     "y": 640,
+     "tone": "red",
+     "rot": 2
+    },
+    {
+     "at": 1,
+     "dt": 1.0,
+     "text": "ได้ผลต่ำ\nอ่านซ้ำ",
+     "x": 790,
+     "y": 650,
+     "tone": "red",
+     "rot": -2
+    }
+   ],
+   "stamp": {
+    "at": 2,
+    "text": "ไฮไลต์อย่างเดียว ไม่พอ",
+    "tone": "red",
+    "y": 1245,
+    "rot": -6
+   },
+   "actors": [
+    {
+     "id": "prof",
+     "pose": "prof_point",
+     "x": 250,
+     "h": 480,
+     "enter": "pop",
+     "talk": [
+      0,
+      1,
+      2
+     ],
+     "fx": []
+    },
+    {
+     "id": "fah",
+     "pose": "fah_shock",
+     "x": 830,
+     "h": 460,
+     "enter": "right",
+     "talk": [],
+     "fx": [
+      [
+       1,
+       "sweat"
+      ],
+      [
+       1,
+       "shake"
+      ]
+     ]
+    }
+   ],
+   "say": [
+    "ที่ได้ผลสูงสุด คือการทำข้อสอบฝึก และการเว้นระยะทบทวน",
+    "ส่วนการไฮไลต์ และการอ่านซ้ำ ได้ผลต่ำ",
+    "ไม่ได้ห้ามไฮไลต์นะครับ แต่ถ้าทำอย่างเดียว ไม่ค่อยช่วยให้คะแนนดีขึ้น"
+   ]
+  },
+  {
+   "type": "stage",
+   "bg": "psylab",
+   "zoom": [
+    1.05,
+    1.0
+   ],
+   "notes": [
+    {
+     "at": 0,
+     "text": "ไฮไลต์\nแค่เห็นคำซ้ำ",
+     "x": 290,
+     "y": 380,
+     "tone": "lem",
+     "rot": -3
+    },
+    {
+     "at": 1,
+     "text": "ปิดหนังสือแล้วนึก\nดึงความจำออกมาใช้",
+     "x": 790,
+     "y": 390,
+     "tone": "mint",
+     "rot": 3
+    }
+   ],
+   "actors": [
+    {
+     "id": "prof",
+     "pose": "prof_point",
+     "x": 540,
+     "h": 520,
+     "enter": "pop",
+     "talk": [
+      0,
+      1,
+      2
+     ],
+     "fx": [
+      [
+       1,
+       "bulb"
+      ]
+     ]
+    }
+   ],
+   "say": [
+    "เพราะการไฮไลต์ แค่ทำให้เราเห็นคำเดิมซ้ำ ๆ",
+    "แต่การปิดหนังสือแล้วนึก คือการดึงความจำออกมาใช้จริง",
+    "นึกยากตอนฝึก แต่จำได้นานกว่าครับ"
+   ]
+  },
+  {
+   "type": "stage",
+   "bg": "hall",
+   "zoom": [
+    1.0,
+    1.08
+   ],
+   "banner": "วันสอบจริง",
+   "actors": [
+    {
+     "id": "fah",
+     "pose": "fah_shock",
+     "x": 300,
+     "h": 560,
+     "enter": "left",
+     "talk": [],
+     "fx": [
+      [
+       0,
+       "sweat"
+      ],
+      [
+       0,
+       "shake"
+      ]
+     ],
+     "bubble": {
+      "at": 0,
+      "text": "ตรงนี้เคยไฮไลต์สีเหลือง…"
+     }
+    },
+    {
+     "id": "fai",
+     "pose": "fai_cheer",
+     "x": 780,
+     "h": 580,
+     "enter": "right",
+     "talk": [],
+     "fx": [
+      [
+       1,
+       "sparkle"
+      ]
+     ]
+    }
+   ],
+   "say": [
+    "วันสอบจริง ฟ้าจำได้แค่ว่า ตรงนี้เคยไฮไลต์สีเหลือง",
+    "ส่วนไฟ นึกออกทันที"
+   ]
+  },
+  {
+   "type": "phone",
+   "art": "room",
+   "shot": "daily",
+   "steps": {
+    "at": 1,
+    "items": [
+     "วันละ 10 ข้อ",
+     "ฟรีทุกบัญชี"
+    ]
+   },
+   "say": [
+    "ในแอป ซอบเพร็พ มีข้อสอบประจำวัน วันละสิบข้อ",
+    "ฟรีทุกบัญชี ได้ฝึกนึกทุกวันครับ"
+   ],
+   "caps": [
+    "ในแอป SOBPREP มีข้อสอบประจำวัน วันละ 10 ข้อ",
+    null
+   ]
+  },
+  {
+   "type": "stage",
+   "bg": "hall",
+   "zoom": [
+    1.0,
+    1.06
+   ],
+   "brand": {
+    "at": 1,
+    "text": "ลองทำข้อสอบฟรี sobprep.com/prep"
+   },
+   "actors": [
+    {
+     "id": "fah",
+     "pose": "fah_cheer",
+     "x": 300,
+     "h": 560,
+     "enter": "left",
+     "talk": [],
+     "fx": [
+      [
+       0,
+       "sparkle"
+      ]
+     ]
+    },
+    {
+     "id": "fai",
+     "pose": "fai_cheer",
+     "x": 780,
+     "h": 580,
+     "enter": "right",
+     "talk": [],
+     "fx": [
+      [
+       0,
+       "sparkle"
+      ]
+     ]
+    }
+   ],
+   "say": [
+    "ฟ้าเลยวางปากกาไฮไลต์ แล้วหันมาฝึกนึกเองครับ",
+    "ลองทำข้อสอบฟรีได้ที่ ซอบเพร็พ ดอทคอม"
+   ],
+   "caps": [
+    null,
+    "ลองทำข้อสอบฟรีที่ sobprep.com"
+   ]
+  }
+ ]
+}

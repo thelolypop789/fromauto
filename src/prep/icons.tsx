@@ -33,3 +33,9 @@ export const IconBolt = ({ size = 20 }: P) => svg(size, <path d="M13 2 4 14h7l-1
 export const IconExpand = ({ size = 20 }: P) => svg(size, <><path d="M4 9V4h5" /><path d="M20 9V4h-5" /><path d="M4 15v5h5" /><path d="M20 15v5h-5" /></>);
 export const IconShare = ({ size = 20 }: P) => svg(size, <><path d="M12 3v12" /><path d="m7 8 5-5 5 5" /><path d="M5 12v8h14v-8" /></>);
 export const IconFeather = ({ size = 20 }: P) => svg(size, <><path d="M20 4c-7 0-12 5-12 12v4" /><path d="M20 4c0 7-5 12-12 12" /><path d="M8 16 4 20" /></>);
+// Skill-map group icons (one per exam group, see SkillMap.tsx).
+export const IconBulb = ({ size = 22 }: P) => svg(size, <><path d="M9 18h6" /><path d="M10 21h4" /><path d="M12 3a6 6 0 0 0-3.6 10.8c.7.6 1.1 1.3 1.1 2.2h5c0-.9.4-1.6 1.1-2.2A6 6 0 0 0 12 3Z" /></>);
+export const IconGlobe = ({ size = 22 }: P) => svg(size, <><circle cx="12" cy="12" r="9" /><path d="M3 12h18" /><path d="M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3Z" /></>);
+export const IconScale = ({ size = 22 }: P) => svg(size, <><path d="M12 4v16" /><path d="M7 20h10" /><path d="M5 7h14" /><path d="m5 7-3 6a3 3 0 0 0 6 0z" /><path d="m19 7-3 6a3 3 0 0 0 6 0z" /></>);
+export const IconMedal = ({ size = 22 }: P) => svg(size, <><path d="M8 3h8l-2 6h-4z" /><circle cx="12" cy="15" r="6" /><path d="m12 12.5.9 1.8 2 .3-1.4 1.4.3 2-1.8-1-1.8 1 .3-2-1.4-1.4 2-.3z" /></>);
+export const IconCompass = ({ size = 22 }: P) => svg(size, <><circle cx="12" cy="12" r="9" /><path d="m15.5 8.5-2 5-5 2 2-5z" /></>);

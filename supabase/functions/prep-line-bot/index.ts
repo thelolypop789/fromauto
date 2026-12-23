@@ -201,7 +201,7 @@ async function answerBurst(user: string, id: number) {
   const userTurns = plan.said.map(t => ({ role: "user" as const, content: t }));
 
   const session = await loadSession(user);
-  if (session.handoff) {   // an admin has this chat: log only — except pure-info presets (ลิงก์แอป/ราคา)
+  if (session.handoff) {   // an admin has this chat: log only — except pure-info presets (HANDOFF_PRESETS)
     if (plan.type === "preset" && answerDuringHandoff(plan)) {
       const out = await presetText(plan.id);
       await reply(rows[rows.length - 1].reply_token, out);   // no markRead: the admin still sees the chat as unread

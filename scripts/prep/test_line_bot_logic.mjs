@@ -151,5 +151,15 @@ const TP = [{ code: 'A1', section: 'A', grp: 'A1', name: 'x', track: null, avail
 t('bankLine sums live counts, floors to 100', L.bankLine(TP) === 'กว่า 7,100 ข้อ: ภาค ก กว่า 3,200 ข้อ, ภาค ข กว่า 2,300 ข้อ, วิชาเอกกว่า 1,500 ข้อ' && L.bankLine([]).includes('15,000'));
 t('majorRule counts majors with questions; B3-V-* is สอศ. even with track null', L.majorRule(TP).includes('สพฐ. 1 วิชา, สอศ. 1 สาขา') && !L.majorRule([]).includes('0 วิชา'));
 t('majorLines tags B3-V-ELEC as สอศ.', L.majorLines(TP).includes('ช่างไฟฟ้ากำลัง (สอศ.) 400') && !L.majorLines(TP).includes('ธุรกิจ'));
+// ขอดูตัวอย่าง / รีวิว: จับแบบมีคำอยู่ในประโยค (ops action 310)
+t('sample: word inside a sentence', ['มีเนื้อหาให้ดูตัวอย่างใหม่', 'ขอตัวอย่างข้อสอบหน่อยค่ะ', 'ทดลองใช้ก่อนได้ไหม', 'อยากลองทำก่อนครับ', 'แล้วมีตัวอย่างให้ดูไหม', 'ตัวอย่าง'].every(m => id(m) === 'sample'));
+t('review: word inside a sentence, wins over sample', ['ขอเครดิสคนที่เคยซื้อด้วยครับ ขอรีวิว', 'มีรีวิวไหมคะ', 'ขอเครดิตหน่อย', 'ขอดูรีวิวกับตัวอย่าง'].every(m => id(m) === 'review'));
+t('sample/review words that are not a request → AI', ['ลองทำแล้วคะแนนไม่ขึ้น', 'ทดลองฟรีหมดแล้วทำไงต่อ', 'กดลองทำไม่ได้', 'จ่ายด้วยบัตรเครดิตได้ไหม', 'อยากเขียนรีวิวให้ค่ะ', 'มีตัวอย่างแผนการสอนไหม', 'ทดลอง จะสอบเข้าม.1',
+  'ขอตัวอย่างข้อสอบ อาชีวะ หน่อย  สัก 5-6 ข้อ  แล้วก็ตัวอย่างเอกอิ้งที่มีในระบบ สัก 2-3 ข้อ'].every(m => id(m) === null));
+t('sample does not steal other presets', id('สอบจำลอง') === 'mock' && id('แอดมิน') === 'admin' && L.planBurst([T('ขอดูตัวอย่าง'), T('แอดมิน')]).id === 'admin');
+t('handoff: sample answered, review silent', L.answerDuringHandoff(L.planBurst([T('มีเนื้อหาให้ดูตัวอย่างใหม่')])) && !L.answerDuringHandoff(L.planBurst([T('มีรีวิวไหม')])));
+const pre = (k) => L.PRESETS.find(p => p.id === k).text([]);
+t('sample text: free quota + links; review text: #reviews', ['3 ชุด', '40 ข้อ', '10 ข้อ', 'sobprep.com/prep?src=line-oa'].every(x => pre('sample').includes(x)) && /welcome\/\?src=line-oa\S*#reviews/.test(pre('review')));
+t('review link on Messenger / in-app prompt', L.forMessenger(pre('review')).includes('welcome/?src=fb-msg#reviews') && L.appSystemPrompt([], {}).includes('welcome/?src=app-chat#reviews'));
 console.log(bad ? `${bad}/${n} FAILED` : `all ${n} passed`);
 process.exit(bad ? 1 : 0);

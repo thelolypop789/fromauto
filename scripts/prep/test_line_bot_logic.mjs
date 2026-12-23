@@ -145,5 +145,11 @@ const NOW = Date.parse('2026-12-05T10:00:00+07:00');
 const H = (src, mins) => [{ role: 'user', content: 'ซื้อกลุ่ม' }, { role: 'assistant', content: '...', src, at: NOW - mins * 60_000 }];
 t('repeat group within 10 min → handoff', L.repeatedPreset(H('preset:group', 3), 'group', NOW) && !L.repeatedPreset(H('preset:group', 11), 'group', NOW)
   && !L.repeatedPreset(H('preset:price', 1), 'group', NOW) && !L.repeatedPreset([{ role: 'assistant', content: '...', src: 'preset:group' }], 'group', NOW) && !L.repeatedPreset(null, 'group', NOW));
+const TP = [{ code: 'A1', section: 'A', grp: 'A1', name: 'x', track: null, available: 3237 }, { code: 'B1', section: 'B', grp: 'B1', name: 'y', track: null, available: 2348 },
+  { code: 'B3-V-ELEC', section: 'B', grp: 'B3', name: 'ช่างไฟฟ้ากำลัง', track: null, available: 400 }, { code: 'B3-THAI', section: 'B', grp: 'B3', name: 'ภาษาไทย', track: null, available: 1175 },
+  { code: 'B3-BUS', section: 'B', grp: 'B3', name: 'ธุรกิจ', track: 'obec', available: 0 }];
+t('bankLine sums live counts, floors to 100', L.bankLine(TP) === 'กว่า 7,100 ข้อ: ภาค ก กว่า 3,200 ข้อ, ภาค ข กว่า 2,300 ข้อ, วิชาเอกกว่า 1,500 ข้อ' && L.bankLine([]).includes('15,000'));
+t('majorRule counts majors with questions; B3-V-* is สอศ. even with track null', L.majorRule(TP).includes('สพฐ. 1 วิชา, สอศ. 1 สาขา') && !L.majorRule([]).includes('0 วิชา'));
+t('majorLines tags B3-V-ELEC as สอศ.', L.majorLines(TP).includes('ช่างไฟฟ้ากำลัง (สอศ.) 400') && !L.majorLines(TP).includes('ธุรกิจ'));
 console.log(bad ? `${bad}/${n} FAILED` : `all ${n} passed`);
 process.exit(bad ? 1 : 0);

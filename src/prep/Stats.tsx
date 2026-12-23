@@ -1,9 +1,10 @@
 import { useEffect, useState, type ReactNode } from "react";
-import { GROUPS, LEVELS, PASS_PCT, rpc, sectionsFor, thaiError, type Dashboard, type Insights, type Me, type Profile, type TopicStat } from "./api";
+import { LEVELS, PASS_PCT, rpc, sectionsFor, thaiError, type Dashboard, type Insights, type Me, type Profile, type TopicStat } from "./api";
 import type { Preset } from "./CreateSet";
 import { IconCheck, IconTarget, IconX } from "./icons";
 import Readiness from "./Readiness";
 import MajorSubtopics from "./MajorSubtopics";
+import SkillMap from "./SkillMap";
 import Skeleton from "./Skeleton";
 
 type Props = { me: Me; profile?: Profile; onPractice: (preset?: Preset) => void };
@@ -151,7 +152,7 @@ export default function Stats({ me, profile, onPractice }: Props) {
     { k: "wrong", label: "ยังตอบผิดอยู่", n: m.still_wrong, cls: "s-bad" },
   ];
 
-  const tabs: [Tab, string][] = [["overview", "ภาพรวม"], ["sections", "ภาค / หมวด"], ["trend", "แนวโน้ม"], ["review", "ทบทวน"]];
+  const tabs: [Tab, string][] = [["overview", "ภาพรวม"], ["sections", "ผังทักษะ"], ["trend", "แนวโน้ม"], ["review", "ทบทวน"]];
 
   return (
     <>
@@ -227,25 +228,7 @@ export default function Stats({ me, profile, onPractice }: Props) {
 
       {tab === "sections" && (
         <>
-          {(["A", "B"] as const).map(sec => (
-            <div key={sec} className="pp-card">
-              <div className="pp-ready-h"><span className="pp-sec-badge sm">{SECTIONS[sec].short}</span><b>{SECTIONS[sec].name}</b></div>
-              {SECTIONS[sec].groups.map(g => {
-                const ts = d.topics.filter(t => t.grp === g && (t.available > 0 || t.n > 0));
-                if (!ts.length) return null;
-                const n = ts.reduce((s, t) => s + t.n, 0), c = ts.reduce((s, t) => s + t.correct, 0);
-                return (
-                  <details key={g} className="pp-acc">
-                    <summary>
-                      <Meter label={<b>{GROUPS[g]}</b>} c={c} n={n}
-                        sub={`${ts.length} หมวด · ทำครั้งแรก ${n} ข้อ · เห็นแล้ว ${ts.reduce((s, t) => s + t.seen, 0)}/${ts.reduce((s, t) => s + t.available, 0)}`} />
-                    </summary>
-                    <div className="pp-acc-body">{ts.map(t => <TopicRow key={t.code} t={t} />)}</div>
-                  </details>
-                );
-              })}
-            </div>
-          ))}
+          <SkillMap topics={d.topics} sections={SECTIONS} profile={profile} onPractice={canMakeSet ? onPractice : undefined} />
 
           <div className="pp-two">
             <div className="pp-card">

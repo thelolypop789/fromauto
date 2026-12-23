@@ -47,6 +47,7 @@ Browser (React SPA, lazy chunk ต่อแอป)
 - ข้อความ UI และคอมเมนต์ธุรกิจเป็นภาษาไทย; แก้ `prep-import/index.ts` หรือ `logic.ts` แล้วรัน `python3 scripts/prep/bundle_import_fn.py` เพื่อสร้าง `deploy-single-file.ts` ใหม่
 - ฟังก์ชัน `prep_*` ต้องไม่เปิดให้ `anon` เรียก (ยกเว้น `prep_topics`); migration ใหม่ต้องคง RLS/grant นี้
 - migration schema รันซ้ำไม่ได้ — เพิ่มไฟล์ใหม่ อย่าแก้ไฟล์เก่า
+- **เพิ่มข้อสอบ: Claude ออกข้อสอบเองก่อน** (`source='claude:authored'`) — ไม่เปิดระบบสร้างอัตโนมัติ `prep-gen-questions` (`prep.gen_settings.enabled`) เองถ้าเจ้าของไม่สั่ง (เคยทำเครดิต Gemini หมดในวันเดียว)
 - ราคาจริงอยู่ใน DB (`prep.prices`); ค่าใน `config.ts` เป็น fallback; QR ราคาใหม่ทำด้วย `scripts/prep/make_qr.py`
 - ปัญหาที่รู้: `api/lib/sgsHelper.ts` ปิดตรวจ TLS (`NODE_TLS_REJECT_UNAUTHORIZED=0`); README ยังเป็น template Vite
 

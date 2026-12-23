@@ -4,6 +4,7 @@ export type Work = {
   subtopic: string; topic: string; major: string; name: string; kind: "content" | "pedagogy"; keywords: string;
   need: number; stems: string[]; sibling_names: string[];
   grp?: string; track?: "obec" | "vec";   // missing = a สพฐ. major
+  hint?: string | null;                  // prep.gen_targets.hint — owner instruction for this topic
 };
 
 // Wording that differs between the สพฐ. and สอศ. (อาชีวศึกษา) exams, and between majors and other ภาค ข topics.
@@ -45,7 +46,7 @@ ${pedagogy
 7. ข้อ "ข้อใดไม่ใช่" ไม่เกิน 20% ห้ามถามให้จำเลขมาตรา เลขข้อ หรือเลขหน้า
 8. level เลือก remember/understand/apply/analyze
 9. ตัวเลือกทั้ง 4 ข้อต้องยาวและละเอียดใกล้เคียงกัน ห้ามทำให้ข้อที่ถูกยาวหรือมีรายละเอียดมากกว่าตัวลวงอย่างเห็นได้ชัด (ผู้สอบมักเดาจากข้อที่ยาวที่สุด) ตัวลวงต้องมีรายละเอียดและน้ำเสียงเหมือนข้อถูก
-${w.stems.length ? `\nข้อที่มีอยู่แล้วในหมวดนี้ ห้ามซ้ำหรือถามประเด็นเดียวกัน:\n${w.stems.map(s => "- " + s).join("\n")}\n` : ""}
+${w.hint ? `\nคำสั่งเพิ่มเติมของวิชานี้: ${w.hint}\n` : ""}${w.stems.length ? `\nข้อที่มีอยู่แล้วในหมวดนี้ ห้ามซ้ำหรือถามประเด็นเดียวกัน:\n${w.stems.map(s => "- " + s).join("\n")}\n` : ""}
 ตอบเป็น JSON object { "questions": [ { "level", "stem", "choices", "answer", "explanation" } ] } เท่านั้น`;
 }
 

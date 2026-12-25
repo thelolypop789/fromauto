@@ -102,7 +102,7 @@ def head(title, desc, path, extra=""):
 <main class="w">"""
 
 
-FOOT = """<a class="cta" href="/prep">ลองฟรี 3 ชุด ไม่ต้องสมัคร → sobprep.com/prep</a>
+FOOT = """<a class="cta" href="/prep">ทำต่อในแอป ฟรี 3 ชุด เข้าด้วยบัญชี Google →</a>
 <footer>เป็นข้อสอบฝึกตามหัวข้อที่ออกสอบ ไม่ใช่ข้อสอบจริง และไม่รับประกันว่าจะออกสอบ ·
 <a href="/prep/privacy">ความเป็นส่วนตัวและข้อกำหนด</a> · ติดต่อ LINE @701pvghq</footer></main></body></html>"""
 

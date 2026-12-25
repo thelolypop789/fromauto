@@ -57,6 +57,11 @@ PAGES = [
      "แนวข้อสอบวิชาเอกพลศึกษา วิทยาศาสตร์การกีฬา กติกากีฬา การปฐมพยาบาล การสอนพลศึกษา พร้อมเฉลย"),
 ]
 
+# หน้าลองทำข้อสอบแบบกดตอบได้ (สร้างด้วย gen_try_vec.py) — ใส่ไว้บนสุดของหน้ารวม และใน sitemap
+VEC_PATH = "/prep/sample/vec/"
+VEC_CARD = (f'<section class="q"><h2><a href="{VEC_PATH}" style="color:#8E1B2E;text-decoration:none">ลองทำข้อสอบครูผู้ช่วย สอศ. (อาชีวะ) ฟรี</a></h2>'
+            '<p class="note">กดตอบได้เลย รู้ผลทันที ไม่ต้องสมัคร: ช่างไฟฟ้ากำลัง ช่างยนต์ ช่างกลโรงงาน คอมพิวเตอร์ธุรกิจ การบัญชี วิชาละ 10 ข้อ</p></section>')
+
 CSS = """
 *{box-sizing:border-box}body{margin:0;font-family:Prompt,Sarabun,system-ui,sans-serif;background:#FBF7F1;color:#2A1418;line-height:1.65}
 header{background:linear-gradient(135deg,#8E1B2E,#4A0B16);color:#fff;border-bottom:4px solid #D4AF37}
@@ -97,7 +102,7 @@ def head(title, desc, path, extra=""):
 <main class="w">"""
 
 
-FOOT = """<a class="cta" href="/prep">ลองฟรี 3 ชุด ไม่ต้องสมัคร → sobprep.com/prep</a>
+FOOT = """<a class="cta" href="/prep">ทำต่อในแอป ฟรี 3 ชุด เข้าด้วยบัญชี Google →</a>
 <footer>เป็นข้อสอบฝึกตามหัวข้อที่ออกสอบ ไม่ใช่ข้อสอบจริง และไม่รับประกันว่าจะออกสอบ ·
 <a href="/prep/privacy">ความเป็นส่วนตัวและข้อกำหนด</a> · ติดต่อ LINE @701pvghq</footer></main></body></html>"""
 
@@ -154,10 +159,10 @@ def main(src):
         for s, _, _, h, d in PAGES)
     idx_desc = "ตัวอย่างข้อสอบครูผู้ช่วย ภาค ก ภาค ข และวิชาเอก พร้อมเฉลยและคำอธิบาย ทำฟรี ไม่ต้องสมัคร"
     idx = (head("ตัวอย่างข้อสอบครูผู้ช่วย พร้อมเฉลย ภาค ก ภาค ข วิชาเอก | ซ้อมสอบ SOBPREP", idx_desc, "/prep/sample/")
-           + f'<h1>ตัวอย่างข้อสอบครูผู้ช่วย พร้อมเฉลย</h1><p class="lead">{idx_desc} เลือกวิชาที่ต้องการ</p>{cards}{FOOT}')
+           + f'<h1>ตัวอย่างข้อสอบครูผู้ช่วย พร้อมเฉลย</h1><p class="lead">{idx_desc} เลือกวิชาที่ต้องการ</p>{VEC_CARD}{cards}{FOOT}')
     (OUT / "index.html").write_text(idx, encoding="utf-8")
     # Only pages a crawler can read: /prep and /prep/guide are the app shell (rendered by JavaScript, canonical /prep).
-    urls = [f"{BASE}/prep/welcome/", f"{BASE}/prep/sample/"] + [BASE + p for p in pages]
+    urls = [f"{BASE}/prep/welcome/", f"{BASE}/prep/sample/", BASE + VEC_PATH] + [BASE + p for p in pages]
     today = date.today().isoformat()
     sm = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + "".join(
         f"  <url><loc>{u}</loc><lastmod>{today}</lastmod></url>\n" for u in urls) + "</urlset>\n"

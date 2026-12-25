@@ -31,6 +31,7 @@ Browser (React SPA, lazy chunk ต่อแอป)
 - `api/sgs/*`, `api/lib/sgsHelper.ts` — Vercel functions SGS (vite.config.ts mount middleware เดียวกันตอน dev)
 - `content/prep/*.json` — คลังข้อสอบ; `content/summaries/*.ts` — สรุปเนื้อหา; `docs/` — คู่มือเปิดระบบ + blueprint วิชาเอก/อาชีวะ
 - `scripts/prep/` — generator (landing, หน้า sample, ข้อสอบเชิงปริมาณ, QR, bundle prep-import เป็นไฟล์เดียว)
+- หน้าลองทำข้อสอบ สอศ. แบบไม่ต้องล็อกอิน: `content/prep/try-vec.json` → `python3 scripts/prep/gen_try_vec.py` → `/prep/sample/vec/?m=elec|auto|mech|bizit|acc&src=...`
 - แผนใหม่ร่างด้วย Gem บน Gemini ตาม `docs/lesson-plan-authoring-prompt.md` แล้ว Claude ตรวจ/สร้าง/ขึ้นระบบ (แผนใหม่ published = false)
 - `content/news/*.html` → `python3 scripts/prep/gen_news.py` — หน้าข่าว/บทความ static `/prep/news/` (+ sitemap/RSS ของข่าว, บล็อกข่าวล่าสุดในหน้า landing); เนื้อหาต้องตรวจสอบได้ ห้ามอ้างประกาศที่ยังไม่ออก
 - **แผนการสอนสำเร็จรูป** (`/prep/plans`, `src/prep/plans/`): เนื้อหาพรีเซต `content/lesson-plans/<slug>.json` + รูปแบบ `_formats.json` (PhenoBL / Active Learning / 5E) → `node scripts/prep/lesson_plans/build.mjs --out supabase/migrations/<ts>_prep_lesson_plans_content.sql` (upsert + ใบความรู้ static `public/prep/media/<slug>/` จาก `media.hero/sections/quiz` ในไฟล์แผน ใช้ CSS `content/lesson-plans/media/_style.css`; ภาพ SVG ผ่าน `checkArt`); ดูตัวอย่างฟรี (ข้อ 1–4), โหลด PDF (ภาพ ไม่มีลายน้ำ ชื่อผู้สอนล็อกกับบัญชี) เมื่อมีแพ็กครบทุกภาคหรือซื้อรายแผน (`orders.package='PLAN'`)

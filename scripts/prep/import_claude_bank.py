@@ -44,6 +44,7 @@ FILES = {"bank-scenario-2026.json": "claude-scenario-2026-11", "bank-news-2026.j
          # ภาค ข เฉพาะ สอศ. หลักสูตร/ทวิภาคี ประกันคุณภาพ บริบทโลก (25 ธ.ค. 2569)
          "bank-vec-b1-2026-12.json": "claude-bank-2026-12",
          "bank-vec-mkt2-2026-12.json": "claude-bank-2026-12",
+         "bank-vec-hotel2-2026-12.json": "claude-bank-2026-12",
          # สนามครู กทม. (8 ธ.ค. 2569): ref = "claude-news-bkk-2026-12 | <แหล่ง>" เก็บแหล่งข่าวรายข้อไว้ — ถอนทั้งชุดด้วย ref like 'claude-news-bkk-2026-12%'
          "bank-bkk-2026-12.json": "claude-news-bkk-2026-12",
          # ร่าง พ.ร.บ.การศึกษาแห่งชาติ (ครม. 22 ธ.ค. 2569) — นำเข้าเป็น review · ถอนด้วย ref like 'claude-news-nea-draft-2026-12%'

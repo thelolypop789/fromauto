@@ -17,6 +17,7 @@ const EXT = "&openExternalBrowser=1";
 const LINK = `https://sobprep.com/prep?src=line-oa${EXT}`;
 const BUY = `https://sobprep.com/prep/buy?src=line-oa${EXT}`;
 const SUMMARY_LINK = `https://sobprep.com/prep/summary?src=line-oa${EXT}`;
+const REVIEW_LINK = `https://sobprep.com/prep/welcome/?src=line-oa${EXT}#reviews`;
 const MOCK_LINK = `https://sobprep.com/prep/mock?src=line-oa${EXT}`;
 
 const PACK_NAME: Record<string, string> = { A: "แพ็กภาค ก", B: "แพ็กภาค ข + วิชาเอก", ALL: "แพ็กครบทุกภาค" };
@@ -146,6 +147,26 @@ const MOCK_TEXT = `⏱️ สอบจำลองเสมือนจริง
 
 🎁 ภาษาอังกฤษ ภาค ก ลองฟรี 1 ครั้ง
 👉 ${MOCK_LINK}`;
+
+// สิทธิ์ฟรีตรงกับ prep_create_set (3 ชุด ชุดละ 40), prep.mock_subjects.free_trial, prep.summaries.free
+const SAMPLE_TEXT = `🎁 ดูตัวอย่างและลองทำได้ฟรีครับ ไม่ต้องจ่ายก่อน
+👉 ${LINK}
+ล็อกอินด้วย Google แล้วเริ่มได้เลย
+
+บัญชีฟรีได้
+• สร้างชุดข้อสอบเอง 3 ชุด ชุดละไม่เกิน 40 ข้อ พร้อมเฉลยละเอียด
+• ข้อสอบประจำวัน 10 ข้อ ทุกวัน
+• สอบจำลองภาษาอังกฤษ ภาค ก 1 ครั้ง
+• สรุปเนื้อหาแผนผัง + แฟลชการ์ด วิชาละ 1 เรื่อง
+ดูตัวอย่างสรุป 👉 ${SUMMARY_LINK}
+
+ชอบแล้วค่อยซื้อแพ็ก พิมพ์ "ราคา" ได้เลยครับ`;
+
+const REVIEW_TEXT = `⭐ อ่านรีวิวจากผู้ใช้จริงได้ที่นี่ครับ (ข้อความตามที่ผู้ใช้เขียน ไม่ตัดต่อ)
+👉 ${REVIEW_LINK}
+
+🎁 หรือลองทำเองก่อนได้ฟรี 3 ชุด
+👉 ${LINK}`;
 
 const INSTALL_TEXT = `📲 SOBPREP เป็นเว็บแอป ไม่ต้องโหลดจาก App Store / Play Store
 เปิดลิงก์แล้วเพิ่มไอคอนไว้หน้าจอ จะเปิดเหมือนแอปทั่วไป
@@ -290,10 +311,22 @@ export const PRESETS: Preset[] = [
   { id: "install", keywords: ["แอป", "แอพ", "แอบ", "โหลดแอป", "โหลดแอพ", "โหลดแอบ", "ดาวน์โหลด",
     "ลิงก์โหลด", "ลิ้งโหลด", "ลิงค์โหลด", "ลิงก์แอป", "ลิ้งแอป", "ลิงค์แอป", "ลิ้งโหลดแอป", "ลิ้งโหลดแอบ", "ลิงก์โหลดแอป", "ลิงค์โหลดแอป", "ติดตั้ง", "app", "appstore", "playstore"], text: () => INSTALL_TEXT },
   { id: "group", keywords: ["ซื้อกลุ่ม", "ซื้อคู่", "กลุ่ม", "ซื้อหลายคน", "ซื้อเป็นกลุ่ม"], text: (p, _ps, g) => groupText(g?.length ? g : groupQuotes(p)) },
+  { id: "review", keywords: ["รีวิว", "เครดิต"], text: () => REVIEW_TEXT },
+  { id: "sample", keywords: ["ตัวอย่าง", "ทดลอง", "ลองทำ"], text: () => SAMPLE_TEXT },
   { id: "admin", keywords: ["แอดมิน", "ติดต่อ", "สอบถาม", "ปัญหา"], text: () => ADMIN_TEXT },
 ];
 
-// Same rule as LINE OA Manager keywords: the whole message must be the keyword. Spaces, case, a trailing
+// ขอดูรีวิว/ตัวอย่าง: คนพิมพ์เป็นประโยค ("มีเนื้อหาให้ดูตัวอย่างไหม") จึงจับแบบมีคำอยู่ในข้อความ (แชท 22 ธ.ค. 69)
+// รีวิวมาก่อน เพราะ "ขอรีวิวกับตัวอย่าง" ข้อความรีวิวมีลิงก์ลองฟรีอยู่แล้ว
+const CONTAINS: { id: string; re: RegExp }[] = [
+  { id: "review", re: /รีวิว|เครดิ[ตส]/u },
+  { id: "sample", re: /ตัวอย่าง|ทดลอง|ลองทำ/u },
+];
+// มีคำข้างบนแต่ไม่ได้ขอดู: เล่าปัญหา/ใช้ไปแล้ว, บัตรเครดิต, จะเขียนรีวิว, แผนการสอน, สอบเข้าอย่างอื่น → ให้ AI ตอบ
+const NOT_ASKING = /แล้ว|ไม่ได้|ไม่ขึ้น|หมด|ครบ|ผิด|บัตร|(เขียน|ให้|ส่ง)รีวิว|แผน|สอบเข้า/u;
+const CONTAINS_MAX = 60; // ยาวกว่านี้มักถามเจาะจงหลายเรื่อง → AI
+
+// Other presets: same rule as LINE OA Manager keywords: the whole message must be the keyword. Spaces, case, a trailing
 // ครับ/ค่ะ/คะ/จ้า and punctuation are ignored, so "ราคา ครับ?" still matches but "ซื้อแล้วใช้ได้นานไหม" goes to the AI.
 export function normalize(s: string): string {
   return s.toLowerCase().replace(/\s+/g, "").replace(/[?!.。…~]+$/u, "").replace(/(ครับ|คับ|ค่ะ|คะ|จ้า|จ้ะ|นะ)+$/u, "").replace(/[?!.。…~]+$/u, "");
@@ -302,7 +335,12 @@ export function normalize(s: string): string {
 export function matchPreset(message: string): Preset | null {
   const m = normalize(message).replace(/^(รบกวน)?ขอ(?=.)/u, ""); // "ขอลิ้งโหลดแอบครับ" = "ลิ้งโหลดแอบ"
   if (!m) return null;
-  return PRESETS.find(p => p.keywords.some(k => normalize(k) === m)) ?? null;
+  const exact = PRESETS.find(p => p.keywords.some(k => normalize(k) === m));
+  if (exact) return exact;
+  const q = m.replace(/^แล้ว/u, ""); // "แล้วมีตัวอย่างไหม" = ถามต่อ
+  if (q.length > CONTAINS_MAX || NOT_ASKING.test(q)) return null;
+  const hit = CONTAINS.find(c => c.re.test(q));
+  return hit ? PRESETS.find(p => p.id === hit.id)! : null;
 }
 
 // The AI sees the same facts as the presets, so a free-form question gets an answer that agrees with them.
@@ -369,6 +407,7 @@ ${lifetimeOpen() ? `- ราคา: แพ็กครบทุกภาค ร�
 - วิธีซื้อ: เข้า ${BUY} ล็อกอิน Google เลือกแพ็กและแบบ สแกน QR (ยอดตรงแล้ว) แนบสลิปในหน้าเดียวกันแล้วกด "ส่งสลิป" ทีมงานเปิดสิทธิ์ให้บัญชีนั้นอัตโนมัติ ไม่ต้องกรอกคีย์ ส่วนใหญ่ไม่กี่นาที ส่งช่วงดึกอาจได้ช่วงเช้า ดูสถานะด้านล่างหน้าซื้อ ถ้าแนบสลิปแล้วขึ้น "Failed to fetch" ให้เปิดลิงก์ใน Safari/Chrome (แตะ ⋯ > เปิดในเบราว์เซอร์) แล้วแนบใหม่
 - สลิปรับเฉพาะในหน้าซื้อเท่านั้น ห้ามรับสลิปหรือรับปากว่าจะเปิดสิทธิ์ทางแชท ถ้าลูกค้าโอนแล้วให้ไปแนบสลิปในหน้าซื้อ (เลือกแพ็กเดียวกับที่โอน ไม่ต้องโอนซ้ำ) ถ้าแนบไม่ได้จริงให้พิมพ์ "แอดมิน"
 - คีย์ (PREP-XXXX-XXXX-XXXX): ล็อกอิน > แท็บ "ฉัน" มุมขวาล่าง > การ์ด "มีคีย์แล้ว? เปิดใช้งาน" คีย์ใช้ได้ 1 บัญชี สิทธิ์ขึ้นทันที
+- รีวิวจากผู้ใช้จริง: ${REVIEW_LINK} (ห้ามแต่งรีวิวหรือยกคำพูดผู้ใช้เอง)
 - แจ้งข้อสอบ/เฉลยผิด: กด "รายงานข้อนี้" ใต้เฉลยในแอป
 - ข้อสอบเป็นข้อสอบฝึกตามหัวข้อที่ออกสอบ ไม่ใช่ข้อสอบจริง ไม่รับประกันว่าจะออกสอบหรือผลสอบ
 - "คีย์" (PREP-XXXX) คือรหัสเปิดสิทธิ์ ต่างจาก "โค้ดส่วนลด" ที่กรอกตอนซื้อ ถ้าลูกค้าพูดว่า "โค้ด" เฉย ๆ ให้ดูบริบทหรือถามกลับสั้น ๆ
@@ -510,7 +549,7 @@ export function planBurst(rows: Pending[]): BurstPlan {
 }
 
 // ระหว่างรอแอดมิน (handoff) บอทเงียบ ยกเว้นพรีเซตข้อมูลล้วนที่ตอบได้แน่นอน — ตอบแล้วยังคง handoff ไว้
-export const HANDOFF_PRESETS = ["install", "price"];
+export const HANDOFF_PRESETS = ["install", "price", "sample"];
 export const answerDuringHandoff = (plan: BurstPlan) => plan.type === "preset" && HANDOFF_PRESETS.includes(plan.id);
 
 // ---------- เจ้าของร้าน: ปุ่มอนุมัติ + คำสั่ง (prep-ops, docs/ops-agents.md) ----------

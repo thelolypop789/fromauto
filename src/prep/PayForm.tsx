@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { PACKAGE_LABEL, TERM_LABEL, fmtUntil, rpc, supabase, thaiError, track, type Order, type GroupQuote, type PackageKey, type PromoQuote, type Quote, type Term } from "./api";
-import { LIFETIME_LAST_DAY, PACKAGES, SHOP, lifetimeOpen } from "./config";
+import { LIFETIME_LAST_DAY, PACKAGES, SHOP, saleTerms } from "./config";
 import { IconCheck } from "./icons";
 import { ask } from "./dialog";
 import { shrink } from "./slip";
@@ -11,8 +11,6 @@ const ORDER_STATUS: Record<Order["status"], [string, string]> = {
 const fmt = (s: string) => new Date(s).toLocaleString("th-TH", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
 
 const TERM_ORDER: Term[] = ["year", "round", "lifetime"];
-// ใช้เมื่อโหลดราคาจากเซิร์ฟเวอร์ไม่ได้: ถึง 15 พ.ย. 69 รายรอบ + ซื้อขาด, ตั้งแต่ 16 พ.ย. รายปี + รายรอบ
-const fallbackTerms = (): Term[] => (lifetimeOpen() ? ["round", "lifetime"] : ["year", "round"]);
 
 // `initial`: a package and term already picked on the price cards above the form (Buy.tsx remounts the form with it).
 export default function PayForm({ email, onApproved, initial = null }: {
@@ -40,7 +38,7 @@ export default function PayForm({ email, onApproved, initial = null }: {
   // Refresh the account when an order was approved since the page loaded data last.
   const load = useCallback(() => { rpc<Quote[]>("prep_quotes").then(setQuotes).catch(() => {
       // Server pricing not available (older database): fall back to the list prices in config.
-      setQuotes(PACKAGES.flatMap(k => fallbackTerms().map(t => {
+      setQuotes(PACKAGES.flatMap(k => saleTerms(k.key).map(t => {
         const amount = Number(k[t].replace(/\D/g, "")) || undefined;
         return { package: k.key, term: t, base: amount, credit: 0, amount, kind: "new" as const, expires_at: undefined };
       })));
@@ -55,13 +53,14 @@ export default function PayForm({ email, onApproved, initial = null }: {
   // The server prices every choice for this account (full price, or the difference when upgrading).
   const quoteOf = (k: PackageKey, t: Term) => quotes?.find(x => x.package === k && x.term === t);
   // แบบที่เปิดขาย = แบบที่เซิร์ฟเวอร์ส่งราคามา (เฉพาะราคา active)
-  const TERMS: Term[] = quotes ? TERM_ORDER.filter(t => quotes.some(x => x.term === t)) : fallbackTerms();
+  const termsOf = (k: PackageKey): Term[] => quotes ? TERM_ORDER.filter(t => quotes.some(x => x.package === k && x.term === t)) : saleTerms(k);
   // Until the buyer picks, show the first choice that can actually be bought (e.g. the upgrade offer).
-  const firstOpen = (["ALL", "B"] as const).flatMap(k => TERMS.map(t => ({ pkg: k as PackageKey, term: t })))
+  const firstOpen = (["ALL", "B"] as const).flatMap(k => termsOf(k).map(t => ({ pkg: k as PackageKey, term: t })))
     .find(c => { const x = quoteOf(c.pkg, c.term); return !!x && !x.error; });
-  // ตัวเลือกจากลิงก์/การ์ดที่ปิดขายไปแล้ว (เช่น ซื้อขาดหลัง 15 พ.ย.) → ใช้ตัวเลือกแรกที่ซื้อได้แทน
-  const valid = choice && (!quotes || TERMS.includes(choice.term)) ? choice : null;
-  const { pkg, term } = valid ?? firstOpen ?? { pkg: "ALL" as PackageKey, term: TERMS[0] ?? "round" };
+  // ตัวเลือกจากลิงก์/การ์ดที่แพ็กนั้นไม่ได้ขาย (เช่น ตลอดชีพนอกช่วงโปร) → ใช้ตัวเลือกแรกที่ซื้อได้แทน
+  const valid = choice && (!quotes || termsOf(choice.pkg).includes(choice.term)) ? choice : null;
+  const { pkg, term } = valid ?? firstOpen ?? { pkg: "ALL" as PackageKey, term: "round" as Term };
+  const TERMS = termsOf(pkg);
   const q = quoteOf(pkg, term);
   const promoKey = applied ? `${applied}|${pkg}|${term}` : "";
   const promo = pq && pq.key === promoKey ? pq : null;      // only a result for the current choice counts
@@ -84,7 +83,7 @@ export default function PayForm({ email, onApproved, initial = null }: {
     return () => io.disconnect();
   }, [qr]);
   const pending = orders.filter(o => o.status === "pending").length;
-  const offers = (quotes ?? []).filter(x => x.kind === "upgrade" && !x.error && x.package === "ALL" && TERMS.includes(x.term));
+  const offers = (quotes ?? []).filter(x => x.kind === "upgrade" && !x.error && x.package === "ALL");
   // Holders of ALL รายรอบ: the only upgrade left is ซื้อขาด for the difference.
   const roundAll = offers.length > 0 && offers.every(o => o.term === "lifetime") && (quotes ?? []).some(x => x.package === "ALL" && x.term === "round" && x.kind === "renew");
 
@@ -136,7 +135,7 @@ export default function PayForm({ email, onApproved, initial = null }: {
       <h3>ซื้อแพ็ก</h3>
       {offers.length > 0 && (
         <div className="pp-note pp-offer">
-          <b>{roundAll ? "อัปเกรดเป็นซื้อขาด ใช้ได้ทุกรอบสอบ จ่ายแค่ส่วนต่าง" : "มีแพ็กอยู่แล้ว? อัปเกรดเป็นครบทุกภาค จ่ายแค่ส่วนต่าง"}</b>
+          <b>{roundAll ? "อัปเกรดเป็นตลอดชีพ ใช้ได้ทุกรอบสอบ จ่ายแค่ส่วนต่าง" : "มีแพ็กอยู่แล้ว? อัปเกรดเป็นครบทุกภาค จ่ายแค่ส่วนต่าง"}</b>
           <div className="pp-row">
             {offers.map(o => (
               <button key={o.term} className="pp-btn pp-btn-gold" onClick={() => setChoice({ pkg: "ALL", term: o.term })}>
@@ -153,7 +152,7 @@ export default function PayForm({ email, onApproved, initial = null }: {
       )}
       <label className="small pp-muted"><span className="pp-step">1</span>เลือกแพ็ก</label>
       <div className="pp-seg">
-        {PACKAGES.map(p => <button key={p.key} className={pkg === p.key ? "on" : ""} onClick={() => { setChoice({ pkg: p.key, term }); track("pkg_select"); }}>{PACKAGE_LABEL[p.key]}</button>)}
+        {PACKAGES.map(p => <button key={p.key} className={pkg === p.key ? "on" : ""} onClick={() => { setChoice({ pkg: p.key, term: termsOf(p.key).includes(term) ? term : termsOf(p.key)[0] ?? "round" }); track("pkg_select"); }}>{PACKAGE_LABEL[p.key]}</button>)}
       </div>
       <div className="pp-seg">
         {TERMS.map(t => (
@@ -167,7 +166,7 @@ export default function PayForm({ email, onApproved, initial = null }: {
           </button>
         ))}
       </div>
-      {TERMS.includes("lifetime") && <p className="pp-muted small">⏰ แบบซื้อขาดขายถึง {LIFETIME_LAST_DAY} (23:59 น.) เท่านั้น</p>}
+      {TERMS.includes("lifetime") && <p className="pp-muted small">⏰ แบบตลอดชีพขายถึง {LIFETIME_LAST_DAY} (23:59 น.)</p>}
       {deals.length > 0 && (
         <div className="pp-seats">
           <label className="small pp-muted">ซื้อกี่คน? ซื้อหลายคนถูกกว่า</label>

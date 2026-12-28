@@ -1,6 +1,6 @@
 import { useRef, useState, useEffect } from "react";
 import { TERM_LABEL, rpc, type Me, type PackageKey, type Price, type Term } from "./api";
-import { LIFETIME_LAST_DAY, PACKAGES, SHOP, lifetimeOpen } from "./config";
+import { LIFETIME_LAST_DAY, PACKAGES, SHOP, lifetimeOpen, saleTerms } from "./config";
 import { IconCheck, IconCrown } from "./icons";
 import PayForm from "./PayForm";
 
@@ -16,7 +16,7 @@ export default function Buy({ me, email, onChanged }: { me: Me; email: string; o
     const q = new URLSearchParams(window.location.search);
     const pkg = q.get("pkg"), term = q.get("term");
     if (!PACKAGES.some(p => p.key === pkg) || !isTerm(term)) return null;
-    // ลิงก์เก่าที่ชี้ซื้อขาด (ปิดขายหลัง 15 พ.ย. 69) → รายปี
+    // ลิงก์ที่ชี้แบบตลอดชีพนอกช่วงขาย → รายปี
     return { pkg: pkg as PackageKey, term: term === "lifetime" && !lifetimeOpen() ? "year" : term, n: 1 };
   });
   const form = useRef<HTMLDivElement>(null);
@@ -31,11 +31,10 @@ export default function Buy({ me, email, onChanged }: { me: Me; email: string; o
   };
   const pkgs = me.packages ?? [];
   // แบบที่เปิดขาย: ตามราคาในฐานข้อมูล (เฉพาะที่ active) · ก่อนโหลดเสร็จ/โหลดไม่ได้ ใช้ตามวันที่
-  // (ถึง 15 พ.ย. 69: รายรอบ + ซื้อขาด · ตั้งแต่ 16 พ.ย.: รายปี + รายรอบ)
   const [lifeOpen] = useState(lifetimeOpen);
   const termsOf = (k: PackageKey): Term[] => {
     const db = TERM_ORDER.filter(t => prices.some(x => x.package === k && x.term === t));
-    return db.length ? db : lifeOpen ? ["round", "lifetime"] : ["year", "round"];
+    return db.length ? db : saleTerms(k);
   };
   const owned = new Set(pkgs.map(p => p.package));
   const lifetimeAll = pkgs.some(p => p.package === "ALL" && !p.expires_at);
@@ -55,7 +54,7 @@ export default function Buy({ me, email, onChanged }: { me: Me; email: string; o
           <button key={t} className={pick?.pkg === p.key && pick.term === t ? "on" : ""} onClick={() => choose(p.key, t)}>
             <span>{TERM_LABEL[t]}</span>
             <b>{priceOf(p.key, t, p[t]) || "สอบถาม"}</b>
-            {t === "lifetime" && <em>{p.best ? "ใช้ได้ทุกรอบสอบ · " : ""}ขายถึง {LIFETIME_LAST_DAY} เท่านั้น</em>}
+            {t === "lifetime" && <em>{p.best ? "ใช้ได้ทุกรอบสอบ · " : ""}ขายถึง {LIFETIME_LAST_DAY}</em>}
             {t === "year" && <em>ถูกกว่าซื้อ 3 เดือน 4 ครั้ง</em>}
           </button>
         ))}
@@ -75,8 +74,8 @@ export default function Buy({ me, email, onChanged }: { me: Me; email: string; o
       )}
       {lifeOpen && (
         <div className="pp-life-last">
-          <b>⏰ แพ็กซื้อขาด ขายถึง {LIFETIME_LAST_DAY} (23:59 น.) เท่านั้น</b>
-          <span>ซื้อไว้ก่อนใช้ได้ทุกรอบสอบตลอดไป ไม่ต้องจ่ายเพิ่ม · ตั้งแต่ 16 พ.ย. แพ็กครบทุกภาคจะเป็น <b>รายปี 219 บาท</b> / 3 เดือน 129 บาท{pkgs.length ? " · มีแพ็กรายรอบอยู่แล้ว อัปเกรดเป็นซื้อขาดจ่ายแค่ส่วนต่าง" : ""}</span>
+          <b>⏰ โปรปีใหม่ แพ็กตลอดชีพ ขายถึง {LIFETIME_LAST_DAY} (23:59 น.)</b>
+          <span>แพ็กครบทุกภาค จ่ายครั้งเดียว <b>{priceOf("ALL", "lifetime", "379 บาท")}</b> ใช้ได้ทุกรอบสอบ ไม่ต้องต่ออายุ{pkgs.length ? " · มีแพ็กอยู่แล้ว อัปเกรดจ่ายแค่ส่วนต่าง" : ""}</span>
         </div>
       )}
       <ul className="pp-perks">
@@ -84,7 +83,7 @@ export default function Buy({ me, email, onChanged }: { me: Me; email: string; o
         <li><IconCheck />ดึงข้อใหม่จากคลังทั้งหมด พร้อมเฉลยและคำอธิบายทุกข้อ</li>
         <li><IconCheck />ใช้บนเว็บแอป เปิดในเบราว์เซอร์ได้เลย เพิ่มไอคอนไว้หน้าจอได้ ไม่ต้องโหลดจาก Store · ทำข้อสอบในแอปแล้วตรวจเฉลยอัตโนมัติ ไม่ใช่ไฟล์/PDF</li>
         <li><IconCheck /><span>{lifeOpen
-          ? <>เลือกได้ทั้ง <b>รายรอบ</b>{SHOP.roundText ? ` (${SHOP.roundText})` : ""} หรือ <b>ซื้อขาด</b> ใช้ได้ตลอด</>
+          ? <><b>รายปี</b> ใช้ได้ 12 เดือน · <b>รายรอบ</b>{SHOP.roundText ? ` (${SHOP.roundText})` : ""} · <b>ตลอดชีพ</b> เฉพาะแพ็กครบทุกภาค</>
           : <><b>รายปี</b> ใช้ได้ 12 เดือน หรือ <b>รายรอบ</b>{SHOP.roundText ? ` (${SHOP.roundText})` : ""}</>} · ซื้อซ้ำจะต่อเวลาจากวันหมดอายุเดิม</span></li>
       </ul>
       {/* 97% of orders are the full pack: it leads, the single-part packs sit behind "แพ็กแยกภาค". */}

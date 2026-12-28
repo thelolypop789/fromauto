@@ -1,6 +1,6 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { TERM_LABEL, rpc, type Price, type PackageKey, type Term } from "./api";
-import { LIFETIME_LAST_DAY, PACKAGES, SHOP, lifetimeOpen } from "./config";
+import { LIFETIME_LAST_DAY, PACKAGES, SHOP, lifetimeOpen, saleTerms } from "./config";
 import { Logo } from "./icons";
 
 const SECTIONS: { id: string; title: string }[] = [
@@ -38,9 +38,8 @@ export default function Guide() {
     const c = PACKAGES.find(p => p.key === k);
     return c ? Number(c[t].replace(/\D/g, "")) : 0;
   };
-  // ถึง 15 พ.ย. 69: รายรอบ + ซื้อขาด · ตั้งแต่ 16 พ.ย.: รายปี + รายรอบ (ภาค ก ปิดการขายแล้ว)
   const life = lifetimeOpen();
-  const terms: Term[] = life ? ["round", "lifetime"] : ["year", "round"];
+  const terms: Term[] = saleTerms("ALL");
   const baht = (v: number) => `${v} บาท`;
 
   return (
@@ -149,13 +148,12 @@ export default function Guide() {
             <div><b>บัญชีฟรี</b><span>สร้างชุดได้ 3 ชุด ชุดละไม่เกิน 40 ข้อ ทำซ้ำชุดเดิมได้ไม่จำกัด</span></div>
             {PACKAGES.map(p => (
               <div key={p.key}><b>{p.name}</b>
-                <span>{p.desc}<br />{terms.map(t => `${TERM_LABEL[t]} ${baht(n(p.key, t))}`).join(" · ")}</span></div>
+                <span>{p.desc}<br />{saleTerms(p.key).map(t => `${TERM_LABEL[t]} ${baht(n(p.key, t))}`).join(" · ")}</span></div>
             ))}
           </div>
           <ul className="pp-list">
-            {life
-              ? <li><b>ซื้อขาด</b> ใช้ได้ตลอด (ขายถึง {LIFETIME_LAST_DAY} 23:59 น. เท่านั้น ตั้งแต่ 16 พ.ย. เปลี่ยนเป็นรายปี) · <b>รายรอบ 3 เดือน</b> นับจากวันที่ทีมงานเปิดสิทธิ์ ซื้อซ้ำก่อนหมดจะต่อจากวันหมดอายุเดิม</li>
-              : <li><b>รายปี</b> ใช้ได้ 12 เดือน · <b>รายรอบ</b> ใช้ได้ 3 เดือน นับจากวันที่ทีมงานเปิดสิทธิ์ ซื้อซ้ำก่อนหมดจะต่อจากวันหมดอายุเดิม · แพ็กซื้อขาดปิดการขายแล้วเมื่อ 15 พ.ย. 69 ผู้ที่ซื้อไว้ใช้ได้ตลอดเหมือนเดิม</li>}
+            <li><b>รายปี</b> ใช้ได้ 12 เดือน · <b>รายรอบ</b> ใช้ได้ 3 เดือน นับจากวันที่ทีมงานเปิดสิทธิ์ ซื้อซ้ำก่อนหมดจะต่อจากวันหมดอายุเดิม · ผู้ที่ซื้อแบบตลอดชีพไว้ใช้ได้ตลอดเหมือนเดิม</li>
+            {life && <li><b>ตลอดชีพ</b> (โปรปีใหม่ เฉพาะแพ็กครบทุกภาค) จ่ายครั้งเดียวใช้ได้ทุกรอบสอบ ขายถึง {LIFETIME_LAST_DAY} 23:59 น.</li>}
             <li>ชุดที่มีเฉพาะหมวดในแพ็กของคุณ สร้างได้ไม่จำกัด ชุดละสูงสุด 200 ข้อ ส่วนหมวดนอกแพ็กใช้สิทธิ์ฟรี 3 ชุด</li>
             <li>แบนเนอร์เตือนขึ้นก่อนแพ็กรายรอบหมด 7 วัน</li>
             <li><b>เมื่อแพ็กรายรอบหมดอายุ:</b> ชุดที่สร้างจากแพ็กนั้นจะทำต่อไม่ได้จนกว่าจะต่ออายุ ผลคะแนนและประวัติทั้งหมดยังดูได้ ต่ออายุแล้วกลับมาทำต่อได้ทันที ส่วนชุดฟรีไม่ได้รับผลกระทบ</li>
@@ -177,9 +175,8 @@ export default function Guide() {
           <p>ซื้อภาค ข + วิชาเอกก่อนแล้วค่อยอัปเกรดได้ <b>จ่ายแค่ส่วนต่าง</b> ไม่ต้องจ่ายซ้ำ ระบบคำนวณให้เองในหน้าซื้อ (ตัวอย่างตามราคาปัจจุบัน)</p>
           <div className="pp-guide-table">
             <div><b>ภาค ข รายรอบ → ครบทุกภาค รายรอบ</b><span>จ่ายเพิ่มส่วนต่างจากราคาที่จ่ายไป (ตอนนี้ {baht(n("ALL", "round") - n("B", "round"))}) · สิทธิ์ครบทุกภาคหมดวันเดียวกับรอบเดิม</span></div>
-            {life && <div><b>ภาค ข ซื้อขาด → ครบทุกภาค ซื้อขาด</b><span>จ่ายเพิ่ม {baht(n("ALL", "lifetime") - n("B", "lifetime"))} (ถึง {LIFETIME_LAST_DAY})</span></div>}
-            {life && <div><b>ครบทุกภาค รายรอบ → ครบทุกภาค ซื้อขาด</b><span>จ่ายเพิ่ม {baht(n("ALL", "lifetime") - n("ALL", "round"))} (หักค่ารอบที่จ่ายไปแล้ว ถึง {LIFETIME_LAST_DAY})</span></div>}
-            {!life && <div><b>มีรายรอบอยู่ → ซื้อรายปี</b><span>รายปี 12 เดือนนับต่อจากวันหมดอายุเดิม ไม่เสียวันที่เหลือ</span></div>}
+            {life && <div><b>ครบทุกภาค รายรอบ / รายปี → ตลอดชีพ</b><span>จ่ายส่วนต่างจากราคาที่จ่ายไป เช่น จากรายรอบ {baht(n("ALL", "round"))} จ่ายเพิ่ม {baht(n("ALL", "lifetime") - n("ALL", "round"))} (ถึง {LIFETIME_LAST_DAY})</span></div>}
+            <div><b>มีรายรอบอยู่ → ซื้อรายปี</b><span>รายปี 12 เดือนนับต่อจากวันหมดอายุเดิม ไม่เสียวันที่เหลือ</span></div>
           </div>
           <p className="pp-muted small">ตัวเลือกที่ไม่ต้องซื้อหรือส่วนต่างน้อยเกินไป (ต่ำกว่า 20 บาท) ระบบจะไม่เปิดให้ซื้อ ในหน้าซื้อจะมีปุ่มอัปเกรดสีทองขึ้นให้เมื่อบัญชีของคุณอัปเกรดได้</p>
         </Sec>

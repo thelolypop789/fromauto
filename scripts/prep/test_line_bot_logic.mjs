@@ -16,16 +16,16 @@ t('sentence with keyword goes to AI', id('ซื้อแล้วใช้ไ�
 t('empty / only ครับ = no match', id('') === null && id('ครับ') === null);
 t('every keyword maps to its preset', L.PRESETS.every(p => p.keywords.every(k => id(k) === p.id)));
 t('no keyword in two presets', new Set(L.PRESETS.flatMap(p => p.keywords.map(k => L.normalize(k)))).size === L.PRESETS.flatMap(p => p.keywords).length);
-const BEFORE = Date.parse('2026-11-15T23:59:00+07:00'), AFTER = Date.parse('2026-11-16T00:00:00+07:00');
+const BEFORE = Date.parse('2026-12-29T23:59:00+07:00'), OPEN = Date.parse('2026-12-30T00:00:00+07:00'), LAST = Date.parse('2027-01-05T23:59:00+07:00'), AFTER = Date.parse('2027-01-06T00:00:00+07:00');
 const priced = L.priceText([{ package: 'ALL', term: 'round', amount: 89 }], BEFORE);
-t('price text uses DB price, fallback for the rest', priced.includes('รายรอบ 3 เดือน 89 บาท') && priced.includes('ซื้อขาด ใช้ได้ทุกรอบสอบ 179 บาท') && !priced.includes('ภาค ก\n'));
-t('price preset with live promos still shows pre-cutoff prices', (() => { const x = L.PRESETS.find(p => p.id === 'price').text([], [{ code: 'SOB10', amount_off: 10 }]); return Date.now() >= L.LIFETIME_UNTIL || (x.includes('ซื้อขาด') && !x.includes('รายปี 12 เดือน')); })());
+t('price text uses DB price, fallback for the rest', priced.includes('รายรอบ 3 เดือน 89 บาท') && priced.includes('รายปี 12 เดือน 219 บาท') && !priced.includes('ภาค ก\n'));
+t('price preset with live promos: lifetime only while on sale', L.PRESETS.find(p => p.id === 'price').text([], [{ code: 'SOB10', amount_off: 10 }]).includes('ตลอดชีพ') === L.lifetimeOpen());
 t('approve-all keyword', L.isApproveAllKeyword('อนุมัติทั้งหมด') && L.isApproveAllKeyword(' อนุมัติ ทั้งหมด ครับ') && L.isApproveAllKeyword('สั่ง: อนุมัติทั้งหมด') && !L.isApproveAllKeyword('อนุมัติ') && !L.isApproveAllKeyword('ไม่อนุมัติทั้งหมด'));
 t('approve-all: non-owner falls through to chat', L.approveAllReply({ error: 'not_owner' }) === null);
 t('approve-all reply lists done, failed, slips, expired', (() => { const x = L.approveAllReply({ decided: [{ title: 'ข้อ #1', ok: true }, { title: 'ข้อ #2', ok: false, error: 'used' }], slips: 2, expired: 1 });
   return x.includes('อนุมัติแล้ว 1 เรื่อง') && x.includes('• ข้อ #1') && x.includes('ไม่สำเร็จ 1 เรื่อง (used)') && x.includes('สลิปที่รอตรวจ 2 ใบ') && x.includes('หมดอายุ 1 เรื่อง'); })());
 t('approve-all with nothing waiting', L.approveAllReply({ decided: [], slips: 0, expired: 0 }) === 'ไม่มีเรื่องที่รออนุมัติตอนนี้');
-t('fallback price text = preset prices', L.priceText([], BEFORE).includes('179 บาท') && L.priceText([], BEFORE).includes('รายรอบ 69 บาท · ซื้อขาด 129 บาท'));
+t('fallback price text = preset prices', L.priceText([], BEFORE).includes('รายรอบ 3 เดือน 129 บาท') && L.priceText([], BEFORE).includes('รายปี 169 บาท · 3 เดือน 99 บาท'));
 t('every link carries src=line-oa', [L.WELCOME_TEXT, L.priceText([]), L.SLIP_TEXT, L.DEFAULT_TEXT, L.systemPrompt([]), ...L.PRESETS.map(p => p.text([]))]
   .every(s => (s.match(/https:\/\/\S+/g) ?? []).every(u => u.includes('?src=line-oa'))));
 t('prompt has live price, ภาค ก closed', /แพ็กภาค ข \+ วิชาเอก[^;\n]*\b59\b/.test(L.systemPrompt([{ package: 'B', term: 'round', amount: 59 }])) && L.systemPrompt([]).includes('แพ็กภาค ก ปิดการขายแล้ว'));
@@ -79,14 +79,14 @@ const live = { code: 'SOB10', kind: 'amount', value: 10, packages: null, expires
 const gone = { ...live, active: false, left: 0 };
 const pt = L.promoText([live], []);
 t('promo: keywords → promo preset, "โค้ด" alone → AI', id('โปร') === 'promo' && id('SOB10') === 'promo' && id('ส่วนลดครับ') === 'promo' && id('โค้ด') === null && id('คีย์') === 'key');
-t('promo text: prices after the code', pt.includes('เหลือ 89 บาท (จาก 99)') && !pt.includes('ภาค ก เหลือ') && pt.includes('ภาค ข + วิชาเอก เหลือ 59'));
+t('promo text: prices after the code', pt.includes('เหลือ 119 บาท (จาก 129)') && !pt.includes('ภาค ก เหลือ') && pt.includes('ภาค ข + วิชาเอก เหลือ 89'));
 t('promo text: left, until 14 พ.ย., link applies the code', pt.includes('เหลือ 37 สิทธิ์') && pt.includes('14 พ.ย.') && pt.includes('buy?promo=SOB10&src=line-oa'));
 t('promo text: used up → no code offered', !L.promoText([gone], []).includes('SOB10') && L.promoText([gone], []).includes('ยังไม่มีโค้ดส่วนลด'));
 t('promo preset uses live state', L.PRESETS.find(p => p.id === 'promo').text([], [live]).includes('SOB10'));
 t('prompt: live code listed, dead code forbidden', L.systemPrompt([], [live]).includes('โค้ด SOB10: ลด 10 บาท ทุกแพ็ก เหลือ 37 สิทธิ์') && L.systemPrompt([], [gone]).includes('ห้ามเสนอโค้ดนี้'));
 t('prompt: no promos', L.systemPrompt([]).includes('ไม่มีโค้ดส่วนลด'));
 t('app prompt: promo link not line-oa', L.appSystemPrompt([], {}, [live]).includes('promo=SOB10&src=app-chat'));
-t('percent code with package limit', L.promoText([{ ...live, kind: 'percent', value: 20, packages: ['ALL'] }], []).includes('เหลือ 79 บาท') && !L.promoText([{ ...live, kind: 'percent', value: 20, packages: ['ALL'] }], []).includes('ภาค ก เหลือ'));
+t('percent code with package limit', L.promoText([{ ...live, kind: 'percent', value: 20, packages: ['ALL'] }], []).includes('เหลือ 103 บาท') && !L.promoText([{ ...live, kind: 'percent', value: 20, packages: ['ALL'] }], []).includes('ภาค ก เหลือ'));
 
 // 2 พ.ย.: ข้อมูลจากสรุปแชท (โควตา ซื้อกลุ่ม แอป เปลี่ยนเอก) + ลิงก์ LINE เปิดเบราว์เซอร์นอก
 const topics = [{ code: 'B3-THAI', section: 'B', grp: 'B3', name: 'ภาษาไทย', available: 1203 }, { code: 'B3-CHN', section: 'B', grp: 'B3', name: 'ภาษาจีน', available: 100 },
@@ -103,11 +103,11 @@ t('prompt: group buy, change major, web app, not-yet features', ['2 คน ล�
 t('presets: แอป → install, ซื้อกลุ่ม → group', id('โหลดแอปค่ะ') === 'install' && id('ซื้อกลุ่ม') === 'group' && id('ซื้อคู่ครับ') === 'group');
 t('slip reply: steps + Failed to fetch tip', L.SLIP_TEXT.includes('Failed to fetch') && L.SLIP_TEXT.includes('ไม่ต้องโอนซ้ำ'));
 t('slip reply: what to do after approval', L.SLIP_TEXT.includes('อนุมัติแล้วเปิด https://sobprep.com/prep?src=line-oa') && L.SLIP_TEXT.includes('ไม่ต้องกรอกคีย์'));
-t('lifetime: sold until 15 Nov 23:59 Bangkok only', L.lifetimeOpen(BEFORE) && !L.lifetimeOpen(AFTER));
-t('lifetime: price text says the last day, then drops lifetime', L.priceText([], BEFORE).includes('ขายถึง 15 พ.ย. 69') && !L.priceText([], AFTER).includes('ซื้อขาด'));
+t('lifetime: on sale 30 Dec 00:00 – 5 Jan 23:59 Bangkok only', !L.lifetimeOpen(BEFORE) && L.lifetimeOpen(OPEN) && L.lifetimeOpen(LAST) && !L.lifetimeOpen(AFTER));
+t('lifetime: price text shows it with the last day only while on sale', L.priceText([], OPEN).includes('ตลอดชีพ 379 บาท') && L.priceText([], OPEN).includes('ถึง 5 ม.ค. 70') && !L.priceText([], BEFORE).includes('ตลอดชีพ') && !L.priceText([], AFTER).includes('ตลอดชีพ'));
 const after16 = [{ package: 'ALL', term: 'year', amount: 219 }, { package: 'ALL', term: 'round', amount: 129 }, { package: 'B', term: 'year', amount: 169 }, { package: 'B', term: 'round', amount: 99 }];
 t('new prices from 16 Nov: yearly + 3 months, no ภาค ก', L.priceText(after16, AFTER).includes('รายปี 12 เดือน 219 บาท') && L.priceText(after16, AFTER).includes('รายรอบ 3 เดือน 129 บาท') && L.priceText(after16, AFTER).includes('รายปี 169 บาท · 3 เดือน 99 บาท') && !L.priceText(after16, AFTER).includes('ภาค ก\n•') && !L.priceText(after16, AFTER).includes('📘'));
-t('before 16 Nov: announces the new yearly price, no ภาค ก pack', L.priceText([], BEFORE).includes('รายปี 219 บาท') && !L.priceText([], BEFORE).includes('📘'));
+t('no ภาค ก pack in the price text', !L.priceText([], BEFORE).includes('📘') && !L.priceText([], OPEN).includes('📘'));
 t('install: ขอลิ้งโหลดแอบครับ / แอบ / ลิงก์โหลด → install', id('ขอลิ้งโหลดแอบครับ') === 'install' && id('แอบ') === 'install' && id('ลิงก์โหลด') === 'install' && id('ขอราคาครับ') === 'price' && id('ขอบคุณครับ') === null);
 t('handoff: install/price answered, others silent', L.answerDuringHandoff(L.planBurst([T('ขอลิ้งโหลดแอบครับ')])) && L.answerDuringHandoff(L.planBurst([T('ราคา')])) && !L.answerDuringHandoff(L.planBurst([T('ซื้อ')])) && !L.answerDuringHandoff(L.planBurst([T('แอดมิน')])) && !L.answerDuringHandoff(L.planBurst([T('แอป'), M])));
 

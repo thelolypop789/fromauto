@@ -77,7 +77,7 @@ const ERRORS: Record<string, string> = {
   explanation_required: "เปลี่ยนเฉลยแล้ว ต้องแก้คำอธิบายให้ตรงกับเฉลยใหม่ด้วย",
   bad_picks: "ข้อมูลไพ่ไม่ถูกต้อง ลองเปิดหน้าใหม่แล้วสับไพ่อีกครั้ง",
   not_for_sale: "แพ็กนี้ปิดการขายแล้ว ลองเลือกแพ็กหรือแบบอื่น",
-  lifetime_closed: "แพ็กซื้อขาดปิดการขายแล้วเมื่อ 15 พ.ย. 69 เลือกแบบรายรอบแทนได้ครับ",
+  lifetime_closed: "ตอนนี้ไม่ได้เปิดขายแพ็กตลอดชีพ เลือกแบบรายปีหรือราย 3 เดือนแทนได้ครับ",
   bad_area: "ข้อมูลเขตไม่ครบหรือไม่ถูกต้อง ลองเลือกใหม่อีกครั้ง",
   recap_closed: "ช่วงเล่าข้อสอบปิดแล้ว",
   bad_recap: "ข้อมูลไม่ถูกต้อง ลองเปิดหน้าใหม่แล้วส่งอีกครั้ง",
@@ -283,7 +283,7 @@ export type Order = {
   status: "pending" | "approved" | "rejected"; admin_note: string | null; seats?: number; group_name?: string | null;
   created_at: string; reviewed_at: string | null; access_until?: string | null;
 };
-// รายรอบ 3 เดือน / รายปี 12 เดือน (เริ่ม 16 พ.ย. 69) / ซื้อขาด (ขายถึง 15 พ.ย. 69)
+// รายรอบ 3 เดือน / รายปี 12 เดือน (เริ่ม 16 พ.ย. 69) / ตลอดชีพ (เปิดขายเฉพาะช่วงโปร ดู config.ts)
 export type Term = "round" | "lifetime" | "year";
 export type Price = { package: PackageKey; term: Term; amount: number };
 // Server price for this account: credit is deducted when the buyer already holds part of the package.
@@ -361,7 +361,7 @@ export type MockPayload = {
   attempt_id: string; subject: string; name: string; minutes: number; started_at: string; deadline: string;
   server_now: string; submitted: boolean; free_trial: boolean; items: MockItem[]; result: MockResultData | null;
 };
-export const TERM_LABEL: Record<Term | "item", string> = { round: "รายรอบ 3 เดือน", year: "รายปี 12 เดือน", lifetime: "ซื้อขาด", item: "รายแผน" };
+export const TERM_LABEL: Record<Term | "item", string> = { round: "รายรอบ 3 เดือน", year: "รายปี 12 เดือน", lifetime: "ตลอดชีพ", item: "รายแผน" };
 
 // ---- Usage events: only three, one per user per day, no content. The link's ?src= (e.g. /prep?src=fb-post1) is kept so the
 // first visit after Google sign-in can still say where the user came from.

@@ -4,6 +4,7 @@ import { LIFETIME_LAST_DAY, PACKAGES, SHOP, saleTerms } from "./config";
 import { IconCheck } from "./icons";
 import { ask } from "./dialog";
 import { shrink } from "./slip";
+import { clearChoice, saveChoice, type BuyChoice } from "./buyChoice";
 
 const ORDER_STATUS: Record<Order["status"], [string, string]> = {
   pending: ["รอตรวจสอบ", "warn"], approved: ["อนุมัติแล้ว", "ok"], rejected: ["ไม่ผ่าน", "bad"],
@@ -14,9 +15,9 @@ const TERM_ORDER: Term[] = ["year", "round", "lifetime"];
 
 // `initial`: a package and term already picked on the price cards above the form (Buy.tsx remounts the form with it).
 export default function PayForm({ email, onApproved, initial = null }: {
-  email: string; onApproved: () => void; initial?: { pkg: PackageKey; term: Term } | null;
+  email: string; onApproved: () => void; initial?: BuyChoice | null;
 }) {
-  const [choice, setChoice] = useState<{ pkg: PackageKey; term: Term } | null>(initial);
+  const [choice, setChoice] = useState<{ pkg: PackageKey; term: Term } | null>(initial && { pkg: initial.pkg, term: initial.term });
   const [file, setFile] = useState<File | null>(null);
   const [preview, setPreview] = useState("");
   const [note, setNote] = useState("");
@@ -32,7 +33,7 @@ export default function PayForm({ email, onApproved, initial = null }: {
   const [pq, setPq] = useState<{ key: string; res: PromoQuote | null; err: string } | null>(null);
   // Group packs: pay once for N seats, get N keys to use or share.
   const [deals, setDeals] = useState<GroupQuote[]>([]);
-  const [seats, setSeats] = useState(1);
+  const [seats, setSeats] = useState(initial?.seats ?? 1);
   useEffect(() => { rpc<GroupQuote[]>("prep_group_quotes").then(setDeals).catch(() => setDeals([])); }, []);
 
   // Refresh the account when an order was approved since the page loaded data last.
@@ -62,6 +63,9 @@ export default function PayForm({ email, onApproved, initial = null }: {
   const { pkg, term } = valid ?? firstOpen ?? { pkg: "ALL" as PackageKey, term: "round" as Term };
   const TERMS = termsOf(pkg);
   const q = quoteOf(pkg, term);
+  // เก็บเฉพาะเมื่อผู้ซื้อเลือกเอง (ปุ่ม การ์ด หรือลิงก์) ให้กลับมาเจอตัวเลือกเดิมหลังสลับไปแอปธนาคาร
+  const chosen = !!choice || seats > 1;
+  useEffect(() => { if (quotes && chosen) saveChoice({ pkg, term, seats }); }, [quotes, chosen, pkg, term, seats]);
   const promoKey = applied ? `${applied}|${pkg}|${term}` : "";
   const promo = pq && pq.key === promoKey ? pq : null;      // only a result for the current choice counts
   const promoOk = promo?.res && !promo.res.error ? promo.res : null;
@@ -118,7 +122,7 @@ export default function PayForm({ email, onApproved, initial = null }: {
       if (up.error) throw up.error;
       await rpc("prep_submit_order", { p_package: pkg, p_term: term, p_amount: amount, p_slip_path: path, p_note: note.trim() || null, p_promo: !group && promoOk ? applied : null, p_seats: group ? seats : 1 });
       setMsg({ ok: true, text: "ส่งสลิปแล้ว ทีมงานจะตรวจและเปิดสิทธิ์ให้โดยเร็ว ดูสถานะได้ด้านล่าง" });
-      setFile(null); setPreview(""); setNote(""); setSeats(1); setApplied(""); setPromoText("");
+      setFile(null); setPreview(""); setNote(""); setSeats(1); setApplied(""); setPromoText(""); setChoice(null); clearChoice();
       try { localStorage.removeItem("pp-promo"); } catch { /* ignore */ }
       load();
       setBusy(false);

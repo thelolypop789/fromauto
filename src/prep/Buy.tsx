@@ -3,6 +3,7 @@ import { TERM_LABEL, rpc, type Me, type PackageKey, type Price, type Term } from
 import { LIFETIME_LAST_DAY, PACKAGES, SHOP, lifetimeOpen, saleTerms } from "./config";
 import { IconCheck, IconCrown } from "./icons";
 import PayForm from "./PayForm";
+import { restoreChoice, type BuyChoice } from "./buyChoice";
 
 const TERM_ORDER: Term[] = ["year", "round", "lifetime"];
 const isTerm = (t: string | null): t is Term => t === "round" || t === "year" || t === "lifetime";
@@ -12,12 +13,14 @@ const isTerm = (t: string | null): t is Term => t === "round" || t === "year" ||
 export default function Buy({ me, email, onChanged }: { me: Me; email: string; onChanged: () => void }) {
   const [prices, setPrices] = useState<Price[]>([]);
   // A link can pick the package and term (/prep/buy?pkg=ALL&term=lifetime, from the free-limit card or a campaign).
-  const [pick, setPick] = useState<{ pkg: PackageKey; term: Term; n: number } | null>(() => {
+  const [pick, setPick] = useState<(BuyChoice & { n: number }) | null>(() => {
     const q = new URLSearchParams(window.location.search);
     const pkg = q.get("pkg"), term = q.get("term");
-    if (!PACKAGES.some(p => p.key === pkg) || !isTerm(term)) return null;
+    const link = PACKAGES.some(p => p.key === pkg) && isTerm(term) ? { pkg: pkg as PackageKey, term } : null;
+    const c = restoreChoice(link);
+    if (!c || !PACKAGES.some(p => p.key === c.pkg) || !isTerm(c.term)) return null;
     // ลิงก์ที่ชี้แบบตลอดชีพนอกช่วงขาย → รายปี
-    return { pkg: pkg as PackageKey, term: term === "lifetime" && !lifetimeOpen() ? "year" : term, n: 1 };
+    return { ...c, term: c.term === "lifetime" && !lifetimeOpen() ? "year" : c.term, n: 1 };
   });
   const form = useRef<HTMLDivElement>(null);
   useEffect(() => { if (pick?.n === 1) window.setTimeout(() => form.current?.scrollIntoView({ block: "start" }), 300); }, []); // eslint-disable-line react-hooks/exhaustive-deps
@@ -103,7 +106,7 @@ export default function Buy({ me, email, onChanged }: { me: Me; email: string; o
         <li>ทีมงานตรวจยอดแล้วเปิดสิทธิ์ให้บัญชีนี้ ({email}) ไม่ต้องกรอกคีย์ สถานะการตรวจแสดงในฟอร์มด้านล่าง{SHOP.contactText ? ` · สอบถาม: ${SHOP.contactText}` : ""}</li>
       </ol>
       <div ref={form} className="pp-buy-form">
-        <PayForm key={pick?.n ?? 0} email={email} onApproved={onChanged} initial={pick && { pkg: pick.pkg, term: pick.term }} />
+        <PayForm key={pick?.n ?? 0} email={email} onApproved={onChanged} initial={pick} />
       </div>
       {SHOP.contactUrl && <a className="pp-btn pp-btn-gold" href={SHOP.contactUrl} target="_blank" rel="noopener noreferrer">ติดต่อซื้อ</a>}
     </div>

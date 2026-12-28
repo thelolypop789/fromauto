@@ -3,6 +3,7 @@ import Mascot, { type Mood } from "./Mascot";
 import { IconCheck, IconX } from "./icons";
 import type { Track } from "./api";
 import { navigate, useBackClose } from "./router";
+import { LIFETIME_FROM, LIFETIME_UNTIL } from "./config";
 
 // One-off notices on Home, each shown once per device until it expires. The first unseen one that applies opens;
 // add a notice with a new id. `track` limits a notice to สพฐ. ("obec") or สอศ. ("vec") users. `before`: only accounts
@@ -12,6 +13,20 @@ import { navigate, useBackClose } from "./router";
 type Notice = { id: string; until: string; before: string; track?: Track; title: string; intro: string; points: string[]; note: string;
   cta?: { label: string; to: string }; notOwner?: boolean; from?: string; tag?: string; mood?: Mood; ok?: string };
 const NOTICES: Notice[] = [
+  {
+    // โปรปีใหม่: ช่วงขายเดียวกับ LIFETIME_FROM / LIFETIME_UNTIL ใน config.ts
+    id: "2026-12-lifetime-newyear", from: LIFETIME_FROM, until: LIFETIME_UNTIL, before: "2099-01-01T00:00:00+07:00", notOwner: true,
+    tag: "โปรปีใหม่", mood: "cheer",
+    title: "แพ็กตลอดชีพกลับมาแล้ว 379 บาท",
+    intro: "จ่ายครั้งเดียว ใช้แพ็กครบทุกภาคได้ทุกรอบสอบ ไม่ต้องต่ออายุ เปิดขายถึง 4 มกราคม 2570 เวลา 23:59 น.",
+    points: [
+      "ได้ครบทั้งภาค ก ภาค ข และวิชาเอก รวมข้อสอบที่เพิ่มใหม่",
+      "มีแพ็กอยู่แล้ว จ่ายแค่ส่วนต่าง ระบบคิดยอดให้ในหน้าซื้อ",
+      "แบบ 3 เดือนและรายปียังซื้อได้ราคาเดิม",
+    ],
+    note: "ส่งสลิปในแอปภายใน 23:59 น. ของวันที่ 4 ม.ค. แม้จะอนุมัติหลังเที่ยงคืนก็ได้สิทธิ์ตลอดชีพ",
+    cta: { label: "ดูแพ็กตลอดชีพ", to: "/prep/buy?pkg=ALL&term=lifetime" },
+  },
   {
     // ขอบคุณ + ให้กำลังใจคืนก่อนสอบ (ตัวเลขจากระบบ 13 พ.ย. 2569 08:47 น.) — ขึ้นก่อนประกาศซื้อขาด ไม่ขายของ
     id: "2026-11-thanks-exam", from: "2026-11-13T18:00:00+07:00", until: "2026-11-16T00:00:00+07:00", before: "2099-01-01T00:00:00+07:00",

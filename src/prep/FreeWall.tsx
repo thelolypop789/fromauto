@@ -26,7 +26,7 @@ export default function FreeWall() {
     track("paywall_click");
     navigate(term ? `/prep/buy?pkg=ALL&term=${term}` : "/prep/buy");
   };
-  // ราคามาจากเซิร์ฟเวอร์เฉพาะแบบที่เปิดขาย: ซื้อขาดถึง 15 พ.ย. 69, รายปีตั้งแต่ 16 พ.ย.
+  // ราคามาจากเซิร์ฟเวอร์เฉพาะแบบที่เปิดขาย: ตลอดชีพเฉพาะช่วงโปร (config.ts)
   const round = price("round"), life = lifetimeOpen() ? price("lifetime") : null, year = price("year");
   const days = plan?.days_left;
 
@@ -49,7 +49,7 @@ export default function FreeWall() {
         <div className="pp-wall-buy">
           {round && <button className="pp-btn pp-btn-outline" onClick={() => buy("round")}><span>ครบทุกภาค · รายรอบ 3 เดือน</span><b>{round} บาท</b></button>}
           {year && <button className="pp-btn pp-btn-gold" onClick={() => buy("year")}><span>ครบทุกภาค · รายปี 12 เดือน</span><b>{year} บาท</b></button>}
-          {life && <button className="pp-btn pp-btn-gold" onClick={() => buy("lifetime")}><span>ครบทุกภาค · ซื้อขาด ใช้ได้ทุกรอบ · ขายถึง {LIFETIME_LAST_DAY}</span><b>{life} บาท</b></button>}
+          {life && <button className="pp-btn pp-btn-gold" onClick={() => buy("lifetime")}><span>ครบทุกภาค · ตลอดชีพ ใช้ได้ทุกรอบ · ขายถึง {LIFETIME_LAST_DAY}</span><b>{life} บาท</b></button>}
         </div>
       ) : (
         <button className="pp-btn pp-btn-gold" onClick={() => buy()}><IconCrown size={20} />ดูแพ็ก</button>

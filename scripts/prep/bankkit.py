@@ -6,7 +6,12 @@
 """
 import json
 import random
+import re
 from collections import Counter
+
+
+# โหมดฝึกสลับลำดับตัวเลือก (choiceOrder ใน src/prep/api.ts) จึงห้ามอ้างตำแหน่งตัวเลือก
+POSITIONAL = re.compile(r"(ข้อ|ตัวเลือก|ตัวลวง) [กขคง]([ .,)]|$)|(ตัวเลือก|ตัวลวง)(ข้อ|ที่)? ?(แรก|สอง|สาม|สี่|สุดท้าย)|(ตัวเลือก|ตัวลวง)ที่ ?[0-4]|ถูกทุกข้อ|ผิดทุกข้อ")
 
 
 class Bank:
@@ -21,6 +26,8 @@ class Bank:
         assert "\n\n" not in stem and "   " not in stem, stem[:60]
         ch = [str(correct)] + [str(w) for w in wrong]
         assert len(ch) == 4 and len(set(ch)) == 4, (ask, ch)
+        for t in [why, *ch]:
+            assert not POSITIONAL.search(t), ("อ้างตำแหน่งตัวเลือก", t)
         self.q.append(dict(topic=topic, subtopic=sub, level=level, stem=stem, correct=str(correct), wrong=[str(w) for w in wrong],
                            explanation=why, law_ref=law_ref, ref=ref))
 

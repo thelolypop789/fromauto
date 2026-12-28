@@ -16,7 +16,7 @@ t('sentence with keyword goes to AI', id('ซื้อแล้วใช้ไ�
 t('empty / only ครับ = no match', id('') === null && id('ครับ') === null);
 t('every keyword maps to its preset', L.PRESETS.every(p => p.keywords.every(k => id(k) === p.id)));
 t('no keyword in two presets', new Set(L.PRESETS.flatMap(p => p.keywords.map(k => L.normalize(k)))).size === L.PRESETS.flatMap(p => p.keywords).length);
-const BEFORE = Date.parse('2026-12-29T23:59:00+07:00'), OPEN = Date.parse('2026-12-30T00:00:00+07:00'), LAST = Date.parse('2027-01-05T23:59:00+07:00'), AFTER = Date.parse('2027-01-06T00:00:00+07:00');
+const BEFORE = Date.parse("2026-12-27T23:59:00+07:00"), OPEN = Date.parse("2026-12-28T00:00:00+07:00"), LAST = Date.parse("2027-01-04T23:59:00+07:00"), AFTER = Date.parse("2027-01-05T00:00:00+07:00");
 const priced = L.priceText([{ package: 'ALL', term: 'round', amount: 89 }], BEFORE);
 t('price text uses DB price, fallback for the rest', priced.includes('รายรอบ 3 เดือน 89 บาท') && priced.includes('รายปี 12 เดือน 219 บาท') && !priced.includes('ภาค ก\n'));
 t('price preset with live promos: lifetime only while on sale', L.PRESETS.find(p => p.id === 'price').text([], [{ code: 'SOB10', amount_off: 10 }]).includes('ตลอดชีพ') === L.lifetimeOpen());
@@ -103,8 +103,8 @@ t('prompt: group buy, change major, web app, not-yet features', ['2 คน ล�
 t('presets: แอป → install, ซื้อกลุ่ม → group', id('โหลดแอปค่ะ') === 'install' && id('ซื้อกลุ่ม') === 'group' && id('ซื้อคู่ครับ') === 'group');
 t('slip reply: steps + Failed to fetch tip', L.SLIP_TEXT.includes('Failed to fetch') && L.SLIP_TEXT.includes('ไม่ต้องโอนซ้ำ'));
 t('slip reply: what to do after approval', L.SLIP_TEXT.includes('อนุมัติแล้วเปิด https://sobprep.com/prep?src=line-oa') && L.SLIP_TEXT.includes('ไม่ต้องกรอกคีย์'));
-t('lifetime: on sale 30 Dec 00:00 – 5 Jan 23:59 Bangkok only', !L.lifetimeOpen(BEFORE) && L.lifetimeOpen(OPEN) && L.lifetimeOpen(LAST) && !L.lifetimeOpen(AFTER));
-t('lifetime: price text shows it with the last day only while on sale', L.priceText([], OPEN).includes('ตลอดชีพ 379 บาท') && L.priceText([], OPEN).includes('ถึง 5 ม.ค. 70') && !L.priceText([], BEFORE).includes('ตลอดชีพ') && !L.priceText([], AFTER).includes('ตลอดชีพ'));
+t('lifetime: on sale 28 Dec 00:00 – 4 Jan 23:59 Bangkok only', !L.lifetimeOpen(BEFORE) && L.lifetimeOpen(OPEN) && L.lifetimeOpen(LAST) && !L.lifetimeOpen(AFTER));
+t('lifetime: price text shows it with the last day only while on sale', L.priceText([], OPEN).includes('ตลอดชีพ 379 บาท') && L.priceText([], OPEN).includes('ถึง 4 ม.ค. 70') && !L.priceText([], BEFORE).includes('ตลอดชีพ') && !L.priceText([], AFTER).includes('ตลอดชีพ'));
 const after16 = [{ package: 'ALL', term: 'year', amount: 219 }, { package: 'ALL', term: 'round', amount: 129 }, { package: 'B', term: 'year', amount: 169 }, { package: 'B', term: 'round', amount: 99 }];
 t('new prices from 16 Nov: yearly + 3 months, no ภาค ก', L.priceText(after16, AFTER).includes('รายปี 12 เดือน 219 บาท') && L.priceText(after16, AFTER).includes('รายรอบ 3 เดือน 129 บาท') && L.priceText(after16, AFTER).includes('รายปี 169 บาท · 3 เดือน 99 บาท') && !L.priceText(after16, AFTER).includes('ภาค ก\n•') && !L.priceText(after16, AFTER).includes('📘'));
 t('no ภาค ก pack in the price text', !L.priceText([], BEFORE).includes('📘') && !L.priceText([], OPEN).includes('📘'));

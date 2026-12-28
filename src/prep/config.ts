@@ -23,11 +23,11 @@ export const COMMUNITY = {
   openchat: "",   // https://line.me/ti/g2/...
 };
 
-// แพ็กตลอดชีพ (term = 'lifetime') เปิดขายเฉพาะช่วงโปร: รอบแรกถึง 15 พ.ย. 69 · รอบปีใหม่ 30 ธ.ค. 69 – 5 ม.ค. 70 เฉพาะแพ็กครบทุกภาค 379 บาท
-// ฐานข้อมูลเปิด/ปิดราคาและกันคำสั่งซื้อนอกช่วงด้วยเวลาเดียวกัน (migration 20261228100000_prep_lifetime_newyear.sql)
-export const LIFETIME_FROM = "2026-12-30T00:00:00+07:00";
-export const LIFETIME_UNTIL = "2027-01-06T00:00:00+07:00";
+// แพ็กตลอดชีพ (term = 'lifetime') เปิดขายเฉพาะช่วงโปร: รอบแรกถึง 15 พ.ย. 69 · รอบปีใหม่ 28 ธ.ค. 69 – 4 ม.ค. 70 เฉพาะแพ็กครบทุกภาค 379 บาท
+// ฐานข้อมูลเปิด/ปิดราคาและกันคำสั่งซื้อนอกช่วงด้วยเวลาเดียวกัน (migration 20261228110000_prep_lifetime_newyear_dates.sql)
+export const LIFETIME_FROM = "2026-12-28T00:00:00+07:00";
+export const LIFETIME_UNTIL = "2027-01-05T00:00:00+07:00";
 export const lifetimeOpen = () => Date.now() >= new Date(LIFETIME_FROM).getTime() && Date.now() < new Date(LIFETIME_UNTIL).getTime();
-export const LIFETIME_LAST_DAY = "5 ม.ค. 70";
+export const LIFETIME_LAST_DAY = "4 ม.ค. 70";
 // แบบที่ขายต่อแพ็ก ใช้เมื่อยังไม่มีราคาจากเซิร์ฟเวอร์
 export const saleTerms = (pkg: string): ("year" | "round" | "lifetime")[] => pkg === "ALL" && lifetimeOpen() ? ["year", "round", "lifetime"] : ["year", "round"];

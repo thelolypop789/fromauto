@@ -22,6 +22,7 @@ import { IconCalendar, IconChart, IconCrown, IconHome, IconMap, IconShield, Icon
 import Feedback from "./Feedback";
 import ChatButton from "./Chat";
 import { setupPwa } from "./pwa";
+import { syncPush } from "./push";
 import { goBack, navigate, usePath } from "./router";
 import Waiting from "./Waiting";
 import PastExams from "./PastExams";
@@ -107,6 +108,8 @@ function PrepShell() {
   const changeProfile = (p: Profile) => { setProfile(p); setReloadKey(k => k + 1); };
 
   useEffect(() => { if (session) { refreshMe(); track("visit"); } else setMe(null); }, [session, refreshMe]);
+  const uid = session?.user.id;
+  useEffect(() => { if (uid) syncPush(); }, [uid]);
   // Opened an invite link (?ref=): tie this account to the friend once. The server accepts it only for a new account
   // and rewards both when this account finishes its first set; any answer means the code is spent.
   useEffect(() => {

@@ -267,6 +267,10 @@ body { background: var(--pp-bg); }
 .pp-install-t { flex: 1; font-size: 14px; line-height: 1.45; }
 .pp-install-t b { display: block; color: var(--pp-brand-ink); }
 .pp-install .pp-btn { min-height: 40px; padding: 8px 14px; font-size: 14px; }
+.pp-push-ic { flex: none; width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; background: var(--pp-line); color: var(--pp-brand-ink); }
+.pp-push-err { display: block; color: #B42318; }
+.pp-pushform { display: grid; gap: 8px; }
+.pp-pushform .pp-seg-2 { display: grid; grid-template-columns: 1fr 1fr; }
 .pp-x { border: 0; background: none; color: var(--pp-muted); cursor: pointer; padding: 6px; display: grid; place-items: center; }
 
 /* ---------- home ---------- */

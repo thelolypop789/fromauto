@@ -3,6 +3,8 @@ import { PACKAGE_LABEL, TRACK_LABEL, fmtUntil, rpc, supabase, thaiError, type Me
 import MajorPicker from "./MajorPicker";
 import { IconCrown, IconLogout } from "./icons";
 import InstallBanner from "./InstallBanner";
+import PushCard from "./PushCard";
+import { detachPush } from "./push";
 import MyReports from "./MyReports";
 import Notifications from "./Notifications";
 import Invite from "./Invite";
@@ -57,7 +59,7 @@ export default function Account({ me, email, profile, onMajor, onProfile, onChan
             <b>{email}</b>
             <span className="pp-muted small">{me.plan === "paid" ? "สมาชิก" : `บัญชีฟรี · ใช้ไป ${me.free_sets_used}/${me.free_sets_limit} ชุด`}</span>
           </div>
-          <button className="pp-btn pp-btn-ghost" onClick={() => supabase.auth.signOut()} aria-label="ออกจากระบบ"><IconLogout />ออก</button>
+          <button className="pp-btn pp-btn-ghost" onClick={() => detachPush().finally(() => supabase.auth.signOut())} aria-label="ออกจากระบบ"><IconLogout />ออก</button>
         </div>
       </div>
 
@@ -76,6 +78,7 @@ export default function Account({ me, email, profile, onMajor, onProfile, onChan
 
       <ThemePicker />
       <InstallBanner always />
+      <PushCard where="account" />
       <Notifications onRead={onNotifRead ?? noop} />
       <Invite paid={me.plan === "paid"} />
       <MyReports />

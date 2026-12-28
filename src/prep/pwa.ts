@@ -90,7 +90,7 @@ export const isInApp = () => /FBAN|FBAV|FB_IAB|Instagram|Line\/|musical_ly|Byted
 
 export const isLineApp = () => /Line\//i.test(navigator.userAgent);
 export const isAndroid = () => /android/i.test(navigator.userAgent);
-const isIos = () => /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+export const isIos = () => /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
 
 // "prompt": Chrome/Edge/Android can show the native install dialog.
 // "ios": Safari needs manual Share → Add to Home Screen.

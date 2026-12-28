@@ -60,3 +60,27 @@ self.addEventListener("fetch", event => {
     })),
   );
 });
+
+// Web Push (sent by the prep-push edge function). iOS requires every push to show a notification.
+self.addEventListener("push", event => {
+  let d = {};
+  try { d = event.data ? event.data.json() : {}; } catch { /* bad payload: show the generic text */ }
+  event.waitUntil(self.registration.showNotification(d.title || "ซ้อมสอบ SOBPREP", {
+    body: d.body || "มีข่าวใหม่ แตะเพื่อดู", icon: "/prep-icons/icon-192.png", tag: d.tag || undefined, data: { url: d.url || "/prep" },
+  }));
+});
+
+self.addEventListener("notificationclick", event => {
+  event.notification.close();
+  let url = new URL(event.notification.data?.url || "/prep", location.origin);
+  if (url.origin !== location.origin) url = new URL("/prep", location.origin);
+  event.waitUntil((async () => {
+    const wins = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
+    const win = wins.find(w => /^\/prep(\/|$)/.test(new URL(w.url).pathname) && !isStatic(new URL(w.url).pathname));
+    if (!win) return self.clients.openWindow(url.href);
+    const front = await win.focus().catch(() => win);
+    // A round or mock exam in progress lives in that page's memory: bring it forward, never navigate away from it.
+    if (/^\/prep\/(play|mock\/play)/.test(new URL(win.url).pathname)) return undefined;
+    return front.navigate(url.href).catch(() => self.clients.openWindow(url.href));
+  })());
+});

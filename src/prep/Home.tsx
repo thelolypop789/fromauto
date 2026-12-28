@@ -4,6 +4,7 @@ import MajorPicker from "./MajorPicker";
 import type { Preset } from "./CreateSet";
 import { IconCheck, IconCrown, IconPlus } from "./icons";
 import InstallBanner from "./InstallBanner";
+import PushCard from "./PushCard";
 import InstallSheet from "./InstallSheet";
 import Announcement from "./Announcement";
 import { setAppBadge, useAutoInstallSheet } from "./pwa";
@@ -74,6 +75,7 @@ export default function Home({ me, profile, onMajor, onProfile, onCreate, onStar
     <>
       <ExpiryBanner me={me} onRenew={onUpgrade} />
       <InstallBanner />
+      <PushCard where="home" />
       {installSheet.open && <InstallSheet onClose={() => installSheet.setOpen(false)} />}
       <Announcement track={profile.track} joined={joined} lifetimeOwner={(me.packages ?? []).some(p => p.package === "ALL" && !p.expires_at)} />
       <ExamFollowup />

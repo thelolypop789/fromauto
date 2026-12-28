@@ -3,6 +3,7 @@ import { PACKAGE_LABEL, TERM_LABEL, fmtUntil, rpc, supabase, thaiError, track, t
 import { LIFETIME_LAST_DAY, PACKAGES, SHOP, saleTerms } from "./config";
 import { IconCheck } from "./icons";
 import { ask } from "./dialog";
+import PushCard from "./PushCard";
 import { shrink } from "./slip";
 import { clearChoice, saveChoice, type BuyChoice } from "./buyChoice";
 
@@ -150,9 +151,12 @@ export default function PayForm({ email, onApproved, initial = null }: {
         </div>
       )}
       {pending > 0 && (
+        <>
         <div className="pp-note pp-pending">
           <b>มีสลิปรอตรวจ {pending} รายการ ไม่ต้องส่งซ้ำ</b> ทีมงานจะเปิดสิทธิ์ให้เมื่อตรวจเสร็จ (ปกติไม่กี่นาทีถึงไม่กี่ชั่วโมง) ดูสถานะได้ด้านล่าง
         </div>
+        <PushCard where="order" />
+        </>
       )}
       <label className="small pp-muted"><span className="pp-step">1</span>เลือกแพ็ก</label>
       <div className="pp-seg">

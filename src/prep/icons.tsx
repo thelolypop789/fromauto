@@ -13,6 +13,7 @@ export const IconMap = ({ size = 22 }: P) => svg(size, <><path d="M12 6.5C10.3 5
 export const IconCrown = ({ size = 22 }: P) => svg(size, <><path d="m3 7 4.5 4L12 4l4.5 7L21 7l-2 12H5z" /></>);
 export const IconUser = ({ size = 22 }: P) => svg(size, <><circle cx="12" cy="8" r="4" /><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6" /></>);
 export const IconChat = ({ size = 22 }: P) => svg(size, <><path d="M4 5h16v11H9l-5 4z" /><path d="M8 9.5h8" /><path d="M8 12.5h5" /></>);
+export const IconBell = ({ size = 22 }: P) => svg(size, <><path d="M6 9a6 6 0 0 1 12 0c0 6 2 7 2 8H4c0-1 2-2 2-8Z" /><path d="M10 20.5a2.2 2.2 0 0 0 4 0" /></>);
 export const IconShield = ({ size = 22 }: P) => svg(size, <><path d="M12 3 4 6v6c0 4.5 3.4 8 8 9 4.6-1 8-4.5 8-9V6z" /><path d="m9 12 2 2 4-4" /></>);
 export const IconPlus = ({ size = 20 }: P) => svg(size, <><path d="M12 5v14" /><path d="M5 12h14" /></>);
 export const IconBack = ({ size = 20 }: P) => svg(size, <path d="M15 18 9 12l6-6" />);
